@@ -26,6 +26,9 @@ warnings.filterwarnings("ignore", message="Converting a tensor to a Python boole
 m = build_model(a.model, 9, pretrained=False)
 m.load_state_dict(torch.load(a.ckpt, map_location="cpu"))
 m.eval()
+# fold re-parameterisable branches (MobileOne, FastViT, RepViT) into single convs; no-op for other models
+from timm.utils import reparameterize_model  # noqa: E402
+m = reparameterize_model(m)
 x = torch.randn(1, 3, a.img, a.img)
 Path(a.out).parent.mkdir(parents=True, exist_ok=True)
 torch.onnx.export(m, x, a.out, input_names=["input"], output_names=["logits"], opset_version=a.opset,

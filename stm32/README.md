@@ -14,8 +14,15 @@ Run the analysis on every exported model: the student and each teacher/baseline,
 ```bash
 stedgeai analyze --model deploy/student_int8.onnx  --target stm32n6 --st-neural-art
 stedgeai analyze --model deploy/teachers/mambavision_t_int8.onnx --target stm32n6 --st-neural-art
+stedgeai analyze --model deploy/teachers/vmamba_t_int8.onnx --target stm32n6 --st-neural-art
 stedgeai analyze --model deploy/baselines/mobilenetv3_s_int8.onnx --target stm32n6 --st-neural-art
+stedgeai analyze --model deploy/baselines/mobilenetv4_m_int8.onnx --target stm32n6 --st-neural-art
+# same for each deploy/baselines/<model>_int8.onnx (MobileNetV4-Conv-S, MobileOne-S0, EfficientNet-Lite0, RepViT-M0.9, FastViT-T8)
 ```
+
+The ONNX files come from the "Export + INT8" and "Tier B" sections of `run_all.sh`. If a teacher's
+export or INT8 quantization fails, that failure is the Tier-B result: record it in the table.
+(For reference, the FP32 VMamba-T graph with the pure-PyTorch scan has about 80 k nodes and is about 184 MB.)
 
 From each report, copy these values into **Table: Deployability** in the paper:
 
@@ -65,4 +72,4 @@ Report the following:
 - Use the same input size (224×224×3) and the same INT8 QDQ per-channel scheme for every deployed model.
 - Calibrate on 512 training patches from the same fold.
 - Use the same compiler version and options.
-- Report the baselines (MobileNetV3-S, MobileNetV4-Conv-S and the `micropathmamba_cnn` ablation without SSM blocks) on the same board.
+- Report the baselines (MobileNetV3-S, MobileNetV4-Conv-S, MobileOne-S0, EfficientNet-Lite0, RepViT-M0.9, FastViT-T8 and the `micropathmamba_cnn` ablation without SSM blocks) on the same board.
