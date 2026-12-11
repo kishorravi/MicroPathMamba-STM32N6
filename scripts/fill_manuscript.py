@@ -30,6 +30,10 @@ NAMES = {  # run-folder name -> label in the paper, in table order
     "mobilenetv3_s": "MobileNetV3-Small", "micropathmamba_tiny": "MicroPathMamba-tiny (from scratch)",
     "micropathmamba_cnn": "MicroPathMamba-CNN (no SSM)", "micropathmamba": "MicroPathMamba (no KD)",
 }
+# lightweight on-device baselines: Tier B (deployability) and Tier C (on-board) tables only
+LIGHT = {"mobilenetv4_s": "MobileNetV4-Conv-S", "mobilenetv2_100": "MobileNetV2-1.0",
+         "efficientnet_lite0": "EfficientNet-Lite0", "resnet18": "ResNet-18",
+         "efficientformerv2_s0": "EfficientFormerV2-S0"}
 MAMBA_TEACHERS = ["vmamba_t", "mambavision_t", "mambavision_t2", "mambavision_s"]
 # fvcore cannot count selective-scan kernels: use the authors' published GMACs for these (dagger in table)
 PUBLISHED_GMACS = {"vmamba_t": 4.9, "mambavision_t": 4.4, "mambavision_t2": 5.1, "mambavision_s": 7.5}
@@ -120,8 +124,8 @@ def main():
     rows = []
     # The analysed student is the deployed INT8 model (deploy/student_int8.onnx), exported from the
     # distilled checkpoint; deployability depends on the architecture, not on whether KD was used.
-    tier_b_names = {**NAMES, "micropathmamba": "MicroPathMamba (ours)"}
-    for m in ["vmamba_t", "mambavision_t", "mobilenetv3_s", "mobilenetv4_m", "micropathmamba"]:
+    tier_b_names = {**NAMES, **LIGHT, "micropathmamba": "MicroPathMamba (ours)"}
+    for m in ["vmamba_t", "mambavision_t", "mobilenetv3_s", "mobilenetv4_m", *LIGHT, "micropathmamba"]:
         d = dep.get(m, {})
         w, act = d.get("weights_mb"), d.get("activations_mb")
         fits = XX if w is None or act is None else ("yes" if (act + (w if d.get("weights_internal", True) else 0)) <= 4.2 else "no")
@@ -135,7 +139,7 @@ def main():
     # ---------------- Tier C ----------------
     dev = st.get("on_device", {})
     rows = []
-    for m, label in [("mobilenetv3_s", "MobileNetV3-Small"), ("mobilenetv4_s", "MobileNetV4-Conv-S"),
+    for m, label in [("mobilenetv3_s", "MobileNetV3-Small"), *LIGHT.items(),
                      ("micropathmamba_cnn", "MicroPathMamba-CNN"), ("micropathmamba_int8", "MicroPathMamba (INT8)"),
                      ("micropathmamba_decayfp", "MicroPathMamba (decay FP)")]:
         d = dev.get(m, {})

@@ -25,7 +25,10 @@ for F in $FOLDS; do for S in $SEEDS; do
   python train.py --model micropathmamba --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"
   python train.py --model micropathmamba_cnn --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"    # no-SSM ablation
   python train.py --model micropathmamba_tiny --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"   # from-scratch backbone
-  python train.py --model mobilenetv4_s --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"         # on-device baseline
+  # on-device baselines: MobileNetV4-S, MobileNetV2-1.0, EfficientNet-Lite0, ResNet-18, EfficientFormerV2-S0
+  for M in mobilenetv4_s mobilenetv2_100 efficientnet_lite0 resnet18 efficientformerv2_s0; do
+    python train.py --model $M --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"
+  done
   python train.py --model micropathmamba --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS" \
       --teacher $TEACHER --teacher-ckpt "$RUNS/$TEACHER/f${F}_s${S}/best.pt"
 done; done
@@ -42,7 +45,7 @@ python evaluate.py --onnx deploy/student_int8.onnx --data $EXT --out results/stu
 python evaluate.py --onnx deploy/student_int8_decayfp.onnx --data $EXT --out results/student_int8_decayfp
 
 # On-device baselines for Table C (same QDQ per-channel scheme, same calibration fold)
-for M in micropathmamba_cnn mobilenetv3_s mobilenetv4_s; do
+for M in micropathmamba_cnn mobilenetv3_s mobilenetv4_s mobilenetv2_100 efficientnet_lite0 resnet18 efficientformerv2_s0; do
   python scripts/export_onnx.py --model $M --ckpt "$RUNS/$M/f0_s1/best.pt" --out deploy/baselines/${M}_fp32.onnx
   python scripts/quantize_onnx.py --fp32 deploy/baselines/${M}_fp32.onnx --out deploy/baselines/${M}_int8.onnx --fold 0
   python evaluate.py --onnx deploy/baselines/${M}_int8.onnx --data $EXT --out results/${M}_int8
@@ -59,11 +62,12 @@ python scripts/export_onnx.py --model mobilenetv4_m --ckpt "$RUNS/mobilenetv4_m/
     --out deploy/baselines/mobilenetv4_m_fp32.onnx
 python scripts/quantize_onnx.py --fp32 deploy/baselines/mobilenetv4_m_fp32.onnx \
     --out deploy/baselines/mobilenetv4_m_int8.onnx --fold 0
-# mobilenetv3_s and the student INT8 models for Tier B come from the sections above.
+# The student and the on-device baselines' INT8 models for Tier B come from the sections above.
 
 # ---- Complexity and statistics ----
 python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropathmamba_tiny mambavision_t mambavision_t2 \
-    mambavision_s vmamba_t convnextv2_t swin_t efficientvit_b1 mobilenetv4_m mobilenetv4_s mobilenetv3_s resnet50
+    mambavision_s vmamba_t convnextv2_t swin_t efficientvit_b1 mobilenetv4_m mobilenetv4_s mobilenetv3_s resnet50 \
+    mobilenetv2_100 efficientnet_lite0 resnet18 efficientformerv2_s0
 python scripts/stats.py --runs "$RUNS" --ref micropathmamba_kd-$TEACHER
 python scripts/fill_manuscript.py --runs "$RUNS"
 # ---- Then follow stm32/README.md for on-board latency, energy and agreement ----
