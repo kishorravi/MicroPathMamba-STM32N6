@@ -45,4 +45,7 @@ sess = ort.InferenceSession(a.out, providers=["CPUExecutionProvider"])
 with torch.no_grad():
     ref = m(x).numpy()
 got = sess.run(None, {"input": x.numpy()})[0]
-print(f"max |torch - onnx| = {np.abs(ref - got).max():.2e}")
+err = np.abs(ref - got).max()
+print(f"max |torch - onnx| = {err:.2e}")
+if bad:
+    sys.exit(f"FAIL: {sorted(bad)} in the graph; ST Edge AI cannot map these statically")

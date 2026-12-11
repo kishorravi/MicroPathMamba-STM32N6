@@ -40,6 +40,10 @@ On a Mac:
 
 ## Phase 0: setup and smoke test (≈ 1 hour)
 
+**On Kaggle (recommended).** Open `kaggle/micropathmamba_kaggle.ipynb` on Kaggle, keep `SMOKE = True` in the configuration cell, and Save & Run All. It runs everything below on a T4, including the distilled student, and ends with a **SMOKE TEST PASSED / FAILED** list. Download `kaggle_smoke_results.zip` from the Output tab. Then set `SMOKE = False` for Phase 1.
+
+**On your own GPU machine**, run the same steps by hand:
+
 ```bash
 conda create -n mambapath python=3.10 -y && conda activate mambapath
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
@@ -67,6 +71,17 @@ What to check before moving on:
   It must print `dynamic/control-flow ops: none`.
 
 **Send me anything that fails.** The PyTorch code compiles, but it has never run on a GPU.
+
+## Where trained models are kept
+
+Checkpoints are too large for the repository: MambaVision-T alone is about 120 MB, over GitHub's 100 MB limit, and `.gitignore` excludes `*.pt` and `*.onnx`. They live in Google Drive instead:
+
+1. After each Kaggle session, upload `kaggle_results.zip` unchanged to the project's Drive folder, named by phase and date, for example `phase1_f0_s1_2026-12-12.zip`.
+2. On the Mac, unzip it into this folder as usual, so `runs/` holds the checkpoints for export and INT8.
+3. Upload the final deployable files (`deploy/student_fp32.onnx`, `deploy/student_int8.onnx`) to the same Drive folder.
+4. Commit only the small results that the paper is built from: `paper/tables/*.tex`, `paper/results_macros.tex` and, if you like, the `metrics.json` files.
+
+Note the Drive link of each zip in your lab notes so every number in the paper can be traced to a checkpoint.
 
 ## Phase 1: first real numbers (≈ 10–14 GPU hours, fold 0, seed 1)
 
