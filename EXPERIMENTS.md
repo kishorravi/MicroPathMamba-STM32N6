@@ -104,10 +104,10 @@ Everything else can stay at seed 1. The `runs` column in Table 1 shows readers h
 ## Phase 3: STM32N6 (≈ 1–2 days with the board)
 
 1. Export and quantize the student, and evaluate the INT8 model on the host. The commands are in `run_all.sh` under "Export + INT8".
-2. Repeat the export and quantization for the MobileNetV3-Small baseline:
-   - export its fold-0 checkpoint with `export_onnx.py`;
-   - quantize it with `quantize_onnx.py`;
-   - evaluate it with `evaluate.py --onnx`, writing to `results/mobilenetv3_s_int8`.
+2. Repeat the export and quantization for the on-device baselines (`micropathmamba_cnn`, MobileNetV3-Small,
+   MobileNetV4-Conv-S) and the Tier-B models (MambaVision-T, VMamba-T, MobileNetV4-Conv-M). The commands are in
+   `run_all.sh` under "On-device baselines" and "Tier B". Set `RUNS=` to the folder that holds the checkpoints
+   (for example the synced Google Drive folder) if they are not in `runs/`.
 3. Run the ST Edge AI analyse / generate / validate steps and the energy measurement in `stm32/README.md`.
 4. Copy `results_template/stm32_measurements.json` to `results/stm32_measurements.json` and type in the measured values. Leave `null` for anything you have not measured.
 5. Run `python scripts/fill_manuscript.py` again.

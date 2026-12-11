@@ -11,8 +11,8 @@
   },
   "on_device": {
     "mobilenetv3_s":          {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/mobilenetv3_s_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
-    "mobilenetv4_s":          {"fp32_acc": null, "int8_acc": null, "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
-    "micropathmamba_cnn":     {"fp32_acc": null, "int8_acc": null, "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "mobilenetv4_s":          {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/mobilenetv4_s_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "micropathmamba_cnn":     {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/micropathmamba_cnn_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
     "micropathmamba_int8":    {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/student_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
     "micropathmamba_decayfp": {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/student_int8_decayfp/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null}
   }

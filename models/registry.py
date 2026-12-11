@@ -3,7 +3,7 @@
 Teachers / baselines and where they come from
   mambavision_t / _t2 / _s / _b : `pip install mambavision`  (NVIDIA, CVPR 2025)
   vmamba_t                       : official repo github.com/MzeroMiko/VMamba (set VMAMBA_REPO)
-  convnextv2_t, swin_t, efficientvit_b1, mobilenetv4_m, mobilenetv3_s, resnet50 : timm
+  convnextv2_t, swin_t, efficientvit_b1, mobilenetv4_m, mobilenetv4_s, mobilenetv3_s, resnet50 : timm
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ TIMM = {
     "swin_t": "swin_tiny_patch4_window7_224.ms_in1k",
     "efficientvit_b1": "efficientvit_b1.r224_in1k",
     "mobilenetv4_m": "mobilenetv4_conv_medium.e500_r224_in1k",
+    "mobilenetv4_s": "mobilenetv4_conv_small.e2400_r224_in1k",   # on-device baseline (Tier C table)
     "mobilenetv3_s": "mobilenetv3_small_100.lamb_in1k",
     "resnet50": "resnet50.a1_in1k",
     "deit_t": "deit_tiny_patch16_224.fb_in1k",
@@ -33,6 +34,8 @@ STUDENTS = {
     "micropathmamba": dict(backbone="mnv2"),                    # ImageNet-pretrained MobileNetV2 + 2 SSD-Mamba blocks
     "micropathmamba_cnn": dict(backbone="mnv2", depth_ssm=0),   # ablation: same student without SSM blocks
     "micropathmamba_tiny": dict(backbone="custom"),             # ablation: 0.95 M from-scratch backbone
+    # larger student (fallback if the 2.35 M student under-fits): 1.5x the SSM stage and head width
+    "micropathmamba_w15": dict(backbone="mnv2", dim=240, width=1.5),
 }
 
 
@@ -44,6 +47,10 @@ def _replace_head(m: nn.Module, num_classes: int) -> nn.Module:
         h = getattr(m, attr, None)
         if isinstance(h, nn.Linear):
             setattr(m, attr, nn.Linear(h.in_features, num_classes))
+            return m
+        # VMamba: classifier = Sequential(norm, permute, avgpool, flatten, head=Linear)
+        if isinstance(h, nn.Sequential) and isinstance(getattr(h, "head", None), nn.Linear):
+            h.head = nn.Linear(h.head.in_features, num_classes)
             return m
     raise RuntimeError("could not find classifier head to replace")
 

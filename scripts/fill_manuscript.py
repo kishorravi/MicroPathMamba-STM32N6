@@ -118,11 +118,14 @@ def main():
     # ---------------- Tier B ----------------
     dep = st.get("deployability", {})
     rows = []
+    # The analysed student is the deployed INT8 model (deploy/student_int8.onnx), exported from the
+    # distilled checkpoint; deployability depends on the architecture, not on whether KD was used.
+    tier_b_names = {**NAMES, "micropathmamba": "MicroPathMamba (ours)"}
     for m in ["vmamba_t", "mambavision_t", "mobilenetv3_s", "mobilenetv4_m", "micropathmamba"]:
         d = dep.get(m, {})
         w, act = d.get("weights_mb"), d.get("activations_mb")
         fits = XX if w is None or act is None else ("yes" if (act + (w if d.get("weights_internal", True) else 0)) <= 4.2 else "no")
-        rows.append(f"{NAMES.get(m, m).replace(' (scratch)', '')} & {d.get('status') or XX} & {fmt(w)} & {fmt(act)} & {fits} & "
+        rows.append(f"{tier_b_names.get(m, m)} & {d.get('status') or XX} & {fmt(w)} & {fmt(act)} & {fits} & "
                     f"{fmt(d.get('npu_epochs_pct'), 0)} & {d.get('fallback_ops') or XX} \\\\")
     (paper / "tables" / "tierB.tex").write_text(
         "\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lcccccc}\n\\toprule\n"

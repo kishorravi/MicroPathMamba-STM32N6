@@ -72,7 +72,7 @@ else
   echo "No trained student yet. Copy the Kaggle 'runs' folder into this project, then run this script again."
 fi
 python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropathmamba_tiny mobilenetv3_s \
-    mobilenetv4_m convnextv2_t swin_t efficientvit_b1 resnet50 --out results/complexity.csv
+    mobilenetv4_m mobilenetv4_s convnextv2_t swin_t efficientvit_b1 resnet50 --out results/complexity.csv
 python scripts/stats.py --runs runs --ref "$(basename "$(dirname "${STUDENT:-runs/none/f0_s1}")")" || echo "(stats skipped: not enough runs yet)"
 python scripts/fill_manuscript.py
 stamp "DONE. Log: $LOG"

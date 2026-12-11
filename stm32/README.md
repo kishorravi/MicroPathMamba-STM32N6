@@ -14,8 +14,14 @@ Run the analysis on every exported model: the student and each teacher/baseline,
 ```bash
 stedgeai analyze --model deploy/student_int8.onnx  --target stm32n6 --st-neural-art
 stedgeai analyze --model deploy/teachers/mambavision_t_int8.onnx --target stm32n6 --st-neural-art
+stedgeai analyze --model deploy/teachers/vmamba_t_int8.onnx --target stm32n6 --st-neural-art
 stedgeai analyze --model deploy/baselines/mobilenetv3_s_int8.onnx --target stm32n6 --st-neural-art
+stedgeai analyze --model deploy/baselines/mobilenetv4_m_int8.onnx --target stm32n6 --st-neural-art
 ```
+
+The ONNX files come from the "Export + INT8" and "Tier B" sections of `run_all.sh`. If a teacher's
+export or INT8 quantization fails, that failure is the Tier-B result: record it in the table.
+(For reference, the FP32 VMamba-T graph with the pure-PyTorch scan has about 80 k nodes and is about 184 MB.)
 
 From each report, copy these values into **Table: Deployability** in the paper:
 

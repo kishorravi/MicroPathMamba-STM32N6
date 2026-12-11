@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Full experiment plan. Run on Linux with an NVIDIA GPU (MambaVision/VMamba need mamba-ssm CUDA kernels).
-# Edit the two dataset paths, then run sections one at a time; each run writes runs/<model>/f<fold>_s<seed>/.
+# Edit the two dataset paths, then run sections one at a time; each run writes $RUNS/<model>/f<fold>_s<seed>/.
+# RUNS can point at a synced Google Drive folder that holds the trained checkpoints, e.g.
+#   RUNS="$HOME/Google Drive/My Drive/MicroPathMamba/runs" bash run_all.sh
 set -euo pipefail
 DATA=/data/NCT-CRC-HE-100K
 EXT=/data/CRC-VAL-HE-7K
+RUNS="${RUNS:-runs}"
 SEEDS="1 2 3"; FOLDS="0 1 2"
 
 python scripts/make_folds.py --data $DATA --out folds.csv --seed 123
@@ -12,33 +15,55 @@ python scripts/make_folds.py --data $DATA --out folds.csv --seed 123
 for M in mambavision_t mambavision_t2 mambavision_s vmamba_t convnextv2_t swin_t efficientvit_b1 \
          mobilenetv4_m mobilenetv3_s resnet50; do
   for F in $FOLDS; do for S in $SEEDS; do
-    python train.py --model $M --fold $F --seed $S --data $DATA --ext $EXT
+    python train.py --model $M --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"
   done; done
 done
 
-# ---- Tier C: student from scratch, student with distillation, and the no-SSM ablation ----
+# ---- Tier C: student from scratch, with distillation, and the ablations ----
 TEACHER=mambavision_t   # replace with the best Tier-A Mamba teacher on the external set
 for F in $FOLDS; do for S in $SEEDS; do
-  python train.py --model micropathmamba --fold $F --seed $S --data $DATA --ext $EXT
-  python train.py --model micropathmamba_cnn --fold $F --seed $S --data $DATA --ext $EXT
-  python train.py --model micropathmamba --fold $F --seed $S --data $DATA --ext $EXT \
-      --teacher $TEACHER --teacher-ckpt runs/$TEACHER/f${F}_s${S}/best.pt
+  python train.py --model micropathmamba --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"
+  python train.py --model micropathmamba_cnn --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"    # no-SSM ablation
+  python train.py --model micropathmamba_tiny --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"   # from-scratch backbone
+  python train.py --model mobilenetv4_s --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS"         # on-device baseline
+  python train.py --model micropathmamba --fold $F --seed $S --data $DATA --ext $EXT --out "$RUNS" \
+      --teacher $TEACHER --teacher-ckpt "$RUNS/$TEACHER/f${F}_s${S}/best.pt"
 done; done
+# Only if Phase 1 shows the 2.35 M student under-fits (EXPERIMENTS.md): the 2.96 M wider student
+# python train.py --model micropathmamba_w15 --fold 0 --seed 1 --data $DATA --ext $EXT --out "$RUNS" \
+#     --teacher $TEACHER --teacher-ckpt "$RUNS/$TEACHER/f0_s1/best.pt"
 
 # ---- Export + INT8 (fold 0, seed 1 model is the deployed one) ----
-CK=runs/micropathmamba_kd-$TEACHER/f0_s1/best.pt
-python scripts/export_onnx.py --model micropathmamba --ckpt $CK --out deploy/student_fp32.onnx
+CK="$RUNS/micropathmamba_kd-$TEACHER/f0_s1/best.pt"
+python scripts/export_onnx.py --model micropathmamba --ckpt "$CK" --out deploy/student_fp32.onnx
 python scripts/quantize_onnx.py --fp32 deploy/student_fp32.onnx --out deploy/student_int8.onnx --fold 0
 python scripts/quantize_onnx.py --fp32 deploy/student_fp32.onnx --out deploy/student_int8_decayfp.onnx --fold 0 --keep-decay-float
 python evaluate.py --onnx deploy/student_int8.onnx --data $EXT --out results/student_int8
 python evaluate.py --onnx deploy/student_int8_decayfp.onnx --data $EXT --out results/student_int8_decayfp
 
-# ---- Tier B: teacher exports for the deployability table ----
-python scripts/export_teacher_onnx.py --model mambavision_t --ckpt runs/mambavision_t/f0_s1/best.pt \
-    --out deploy/teachers/mambavision_t_fp32.onnx || echo "export failed: record this in Table Deployability"
+# On-device baselines for Table C (same QDQ per-channel scheme, same calibration fold)
+for M in micropathmamba_cnn mobilenetv3_s mobilenetv4_s; do
+  python scripts/export_onnx.py --model $M --ckpt "$RUNS/$M/f0_s1/best.pt" --out deploy/baselines/${M}_fp32.onnx
+  python scripts/quantize_onnx.py --fp32 deploy/baselines/${M}_fp32.onnx --out deploy/baselines/${M}_int8.onnx --fold 0
+  python evaluate.py --onnx deploy/baselines/${M}_int8.onnx --data $EXT --out results/${M}_int8
+done
+
+# ---- Tier B: exports for the deployability table (failures are results: record them) ----
+for M in mambavision_t vmamba_t; do   # vmamba_t needs VMAMBA_REPO / VMAMBA_CFG exported as for training
+  python scripts/export_teacher_onnx.py --model $M --ckpt "$RUNS/$M/f0_s1/best.pt" \
+      --out deploy/teachers/${M}_fp32.onnx || { echo "$M export failed: record this in Table Deployability"; continue; }
+  python scripts/quantize_onnx.py --fp32 deploy/teachers/${M}_fp32.onnx --out deploy/teachers/${M}_int8.onnx --fold 0 \
+      || echo "$M INT8 quantization failed: record this in Table Deployability"
+done
+python scripts/export_onnx.py --model mobilenetv4_m --ckpt "$RUNS/mobilenetv4_m/f0_s1/best.pt" \
+    --out deploy/baselines/mobilenetv4_m_fp32.onnx
+python scripts/quantize_onnx.py --fp32 deploy/baselines/mobilenetv4_m_fp32.onnx \
+    --out deploy/baselines/mobilenetv4_m_int8.onnx --fold 0
+# mobilenetv3_s and the student INT8 models for Tier B come from the sections above.
 
 # ---- Complexity and statistics ----
-python scripts/complexity.py --models micropathmamba micropathmamba_cnn mambavision_t mambavision_t2 \
-    mambavision_s vmamba_t convnextv2_t swin_t efficientvit_b1 mobilenetv4_m mobilenetv3_s resnet50
-python scripts/stats.py --runs runs --ref micropathmamba_kd-$TEACHER
+python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropathmamba_tiny mambavision_t mambavision_t2 \
+    mambavision_s vmamba_t convnextv2_t swin_t efficientvit_b1 mobilenetv4_m mobilenetv4_s mobilenetv3_s resnet50
+python scripts/stats.py --runs "$RUNS" --ref micropathmamba_kd-$TEACHER
+python scripts/fill_manuscript.py --runs "$RUNS"
 # ---- Then follow stm32/README.md for on-board latency, energy and agreement ----
