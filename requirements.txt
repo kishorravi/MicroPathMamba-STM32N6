@@ -14,3 +14,5 @@ pandas
 matplotlib
 pillow
 # VMamba: clone github.com/MzeroMiko/VMamba and build its kernels (see README)
+google-api-python-client   # Kaggle -> Google Drive upload (scripts/drive_upload.py)
+google-auth-oauthlib       # one-time Drive sign-in (scripts/drive_auth.py)

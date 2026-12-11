@@ -40,6 +40,10 @@ On a Mac:
 
 ## Phase 0: setup and smoke test (≈ 1 hour)
 
+**On Kaggle (recommended).** Open `kaggle/micropathmamba_kaggle.ipynb` on Kaggle, keep `SMOKE = True` in the configuration cell, and Save & Run All. It runs everything below on a T4, including the distilled student, and ends with a **SMOKE TEST PASSED / FAILED** list. Download `kaggle_smoke_results.zip` from the Output tab. Then set `SMOKE = False` for Phase 1.
+
+**On your own GPU machine**, run the same steps by hand:
+
 ```bash
 conda create -n mambapath python=3.10 -y && conda activate mambapath
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
@@ -67,6 +71,36 @@ What to check before moving on:
   It must print `dynamic/control-flow ops: none`.
 
 **Send me anything that fails.** The PyTorch code compiles, but it has never run on a GPU.
+
+## Where trained models are kept
+
+Checkpoints are too large for the repository: MambaVision-T alone is about 120 MB, over GitHub's 100 MB limit, and `.gitignore` excludes `*.pt` and `*.onnx`. The Kaggle notebook uploads them straight to Google Drive:
+
+- after **each** run: `MicroPathMamba/<smoke|runs>/<date_time>/<model>_f<fold>_s<seed>.zip` (checkpoint, metrics, history, log), so a session that stops at 12 hours keeps every finished run;
+- at the end: the whole `kaggle_results.zip` in the same folder.
+
+The upload uses the `drive.file` permission, so it can only see the `MicroPathMamba` folder it created, not the rest of your Drive.
+
+### One-time setup (about 15 minutes)
+
+1. **Google Cloud project.** Go to [console.cloud.google.com](https://console.cloud.google.com), create a project (e.g. `micropathmamba`), then open *APIs & Services > Library* and enable **Google Drive API**.
+2. **Consent screen.** In *Google Auth Platform* (or *APIs & Services > OAuth consent screen*), choose **External**, fill in the app name and your email, and add the scope `.../auth/drive.file`. Then click **Publish app** (*In production*). Leaving it in *Testing* makes the token expire after 7 days. `drive.file` is a non-sensitive scope, so no Google review is needed; you will see an "unverified app" warning once when signing in, which is expected because you are the app's author.
+3. **Client.** *Clients* (or *Credentials*) > **Create client** > **Desktop app**. Download the JSON file.
+4. **Sign in once on the Mac:**
+   ```bash
+   pip install google-auth-oauthlib
+   python scripts/drive_auth.py --client-secret ~/Downloads/client_secret_XXXX.json
+   ```
+   A browser opens; allow access. The script prints `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` and `GDRIVE_REFRESH_TOKEN`.
+5. **Kaggle Secrets.** In the notebook editor open **Add-ons > Secrets**, add the three values with exactly those names, and tick each one so it is attached to this notebook. Delete the downloaded JSON afterwards, or keep it somewhere private. Never commit any of these values.
+
+The notebook prints `Drive upload ON -> ...` in its first cell when the secrets are found. Without them it prints `OFF` and runs normally.
+
+To test the upload on the Mac, export the three values in your shell and run `python scripts/drive_upload.py --folder MicroPathMamba/test README.md`.
+
+### What goes in git
+
+Commit only the small results that the paper is built from: `paper/tables/*.tex`, `paper/results_macros.tex` and, if you like, the `metrics.json` files. Put the final `deploy/student_fp32.onnx` and `deploy/student_int8.onnx` in Drive too, for example with `drive_upload.py --folder MicroPathMamba/deploy`.
 
 ## Phase 1: first real numbers (≈ 10–14 GPU hours, fold 0, seed 1)
 
