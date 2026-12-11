@@ -60,7 +60,9 @@ Moving these models to microcontrollers is not straightforward. Their selective 
 %% ------------------------------------------------------------------------------
 \section{Related work}
 \paragraph{Colorectal tissue classification}
-The NCT-CRC-HE-100K and CRC-VAL-HE-7K datasets~\cite{kather2019} are the standard benchmark for nine-class colorectal tissue classification. CNNs~\cite{he2016resnet}, vision Transformers~\cite{dosovitskiy2021vit,liu2021swin} and pathology foundation models~\cite{chen2024uni} all report high accuracy on them. Because internal accuracy is close to saturation, external validation and efficiency are now the more informative axes. \todo{add 6--8 recent CRC patch-classification papers, 2023--2026}
+The NCT-CRC-HE-100K and CRC-VAL-HE-7K datasets~\cite{kather2019} are the standard benchmark for nine-class colorectal tissue classification. CNNs~\cite{he2016resnet}, vision Transformers~\cite{dosovitskiy2021vit,liu2021swin} and pathology foundation models~\cite{chen2024uni} all report high accuracy on them. Recent supervised models push the numbers further: EfficientNet-B0 with an adaptive learning-rate schedule~\cite{abdelghany2024efficientnet}, the hybrid CNN--Transformer TransNetV~\cite{tanveer2024transnetv} and the multi-scale residual-attention MSRANetV2~\cite{sarkar2025msranetv2} all report around 99\% accuracy on CRC-VAL-HE-7K. Pathology foundation models such as CONCH~\cite{lu2024conch} and Virchow~\cite{vorontsov2024virchow} include CRC-100K among their downstream tasks, and they are increasingly used as frozen feature extractors across computational pathology~\cite{neidlinger2025benchmark}. These models have hundreds of millions of parameters, far beyond the memory of a microcontroller.
+
+Two lines of work qualify these numbers. First, the datasets carry shortcuts. Ignatov and Malivenko~\cite{ignatov2024nctcrc} showed that class-dependent JPEG artefacts and residual colour bias let a random forest on colour histograms reach 82\% external accuracy, and Brito-Pacheco et al.~\cite{britopacheco2025inconsistencies} found that the feature distributions of NCT-CRC-HE-100K and CRC-VAL-HE-7K differ, with the external set appearing easier to separate. Second, small models generalise less well than their internal scores suggest. A 4.4\,M-parameter CNN~\cite{li2025lightweight} and sub-megabyte CNNs~\cite{hanif2026compact} report near-perfect internal accuracy, and the latter collapse to about 50\% on an independent test split of a related colon dataset. Few studies report calibration, statistical tests against baselines or memory and latency on a real device. We therefore lead with external results, report calibration and McNemar tests, and measure efficiency on hardware rather than by parameter count alone.
 
 \paragraph{Vision state space models}
 Mamba~\cite{gu2023mamba} introduced input-dependent (selective) SSM parameters. Mamba-2~\cite{dao2024ssd} showed that selective SSMs with scalar decay are equivalent to a structured masked attention, a property known as state space duality (SSD). For images, Vim~\cite{zhu2024vim} scans bidirectionally, VMamba~\cite{liu2024vmamba} uses four-direction 2D selective scanning, and MambaVision~\cite{hatamizadeh2025mambavision} combines convolutional early stages with Mamba and attention blocks in later stages.
@@ -131,8 +133,22 @@ Three choices make the network quantization-friendly:
 The network has \resStudentParams\,M parameters (\resStudentIntEightMB\,MB of INT8 weights). Two ablations isolate the design choices: the same network without the SSM blocks (\emph{MicroPathMamba-CNN}), and a 0.95\,M-parameter variant with a smaller backbone trained from scratch (\emph{MicroPathMamba-tiny}).
 
 \begin{figure}[t]\centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{2.5cm}\todo{Fig.~1: architecture diagram (CNN stages $\rightarrow$ 2$\times$ SSD-Mamba blocks $\rightarrow$ head) with the matrix-form mixer inset}\vspace{2.5cm}}}
-\caption{MicroPathMamba. The selective scan in the mixer is computed as the static matrix product of Eq.~\eqref{eq:bi}.}
+%% Fig. 1 outline (replace the box with the drawn figure, e.g. fig1_arch.pdf):
+%% (a) Top row, left to right, tensor shapes under each box:
+%%     H&E patch 224x224x3 -> MobileNetV2-1.0 stages (ImageNet-pretrained; inverted residuals,
+%%     BN, ReLU6) 7x7x320 -> 1x1 conv + BN 7x7x160 -> 2x SSD-Mamba block 7x7x160 ->
+%%     1x1 conv 320 -> global average pool -> dropout -> FC (9 classes).
+%%     Shade every NPU-mapped box one colour; mark the 49 tokens as a 7x7 grid.
+%% (b) Middle: one SSD-Mamba block. BN -> SSD mixer -> (+) residual; BN -> conv MLP
+%%     (1x1, ReLU6, 1x1) -> (+) residual.
+%% (c) SSD mixer: 1x1 in-projection split into two halves. SSM half: 3x3 DW conv + BN, SiLU,
+%%     1x1 conv to (B, C, Delta); Delta = Delta_max*sigmoid(.). Symmetric half: 3x3 DW conv
+%%     + BN, SiLU. Concatenate -> 1x1 out-projection -> BN.
+%% (d) Inset: matrix form of Eq. (bi). c = (Delta.A) U; decay matrix exp(-|c_i - c_j|) drawn as
+%%     a 49x49 heat map, Hadamard with C B^T (49x49), MatMul with Delta.X. Label the operators
+%%     MatMul / Mul / Sub / Abs / Exp / Sigmoid, and strike through Loop, Scan, CumSum.
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.5cm}\todo{Fig.~1 placeholder. (a) pipeline 224$^2$ patch $\rightarrow$ MobileNetV2 stages (7$\times$7$\times$320) $\rightarrow$ 1$\times$1 projection (160) $\rightarrow$ 2$\times$ SSD-Mamba blocks $\rightarrow$ head (9 classes); (b) one SSD-Mamba block; (c) SSD mixer with SSM and symmetric halves; (d) inset: matrix-form scan of Eq.~\eqref{eq:bi} with its 49$\times$49 decay matrix. See the comment above for the full outline.}\vspace{1.5cm}}}
+\caption{MicroPathMamba. (a) An ImageNet-pretrained MobileNetV2 feature extractor reduces a $224\times224$ H\&E patch to $7\times7$ tokens, which a $1\times1$ convolution projects to 160 channels. Two SSD-Mamba blocks and a classification head follow. (b) Each block combines the SSD mixer and a convolutional MLP, each with BatchNorm and a residual connection. (c) Inside the mixer, half of the channels pass through the selective state space model and half through a symmetric depthwise-convolution branch. (d) The bidirectional selective scan is computed as the static matrix product of Eq.~\eqref{eq:bi}, using only MatMul, Mul, Sub, Abs, Exp and Sigmoid on a fixed $49\times49$ matrix.}
 \label{fig:arch}
 \end{figure}
 
@@ -185,7 +201,52 @@ We measure latency with on-target validation (mean, SD and p95 over 100 runs). E
 \end{table}
 
 \subsection{Ablations}
-\todo{(i) number of SSM blocks 0/1/2/3; (ii) state size $N\in\{8,16,32\}$; (iii) causal vs bidirectional mixer; (iv) KD teacher: MambaVision-T vs VMamba-T vs ConvNeXt V2-T; (v) $\Delta$ parameterisation: sigmoid vs softplus under INT8.}
+Each ablation changes one design choice of the distilled student and keeps everything else fixed: the backbone, the training recipe, the distillation loss and the INT8 calibration. We report external accuracy and macro-F1 in FP32 and INT8, with the INT8 drop and, where the graph changes, NPU latency and memory (Table~\ref{tab:ablation}). Because the differences are small, every ablation is run on all three folds, and we compare each variant with the default student by McNemar's test on the external set.
+
+\paragraph{(i) Number of SSM blocks}
+We vary the number of SSD-Mamba blocks from 0 to 3. With 0 blocks the network is MicroPathMamba-CNN, which isolates the contribution of the state space mixer from that of the pretrained backbone. Each block adds about \XX\,k parameters and \XX\,ms of NPU latency. External accuracy is \XX, \XX, \XX\ and \XX\% for 0, 1, 2 and 3 blocks. \todo{state whether the gain from 0 to 2 blocks is significant, and whether the third block helps or only adds latency.}
+
+\paragraph{(ii) State size}
+We train the student with state size $N\in\{8,16,32\}$. $N$ sets the width of $B$ and $C$ and therefore the rank of the $49\times49$ score matrix $CB^{\top}$, but it barely changes the parameter count, because the projection that produces $B$, $C$ and $\Delta$ is a single $1\times1$ convolution. External accuracy is \XX, \XX\ and \XX\%, and the INT8 drop is \XX, \XX\ and \XX\ percentage points. \todo{state whether a larger $N$ helps once only 49 tokens are mixed.}
+
+\paragraph{(iii) Causal versus bidirectional mixer}
+A causal mixer keeps only the forward recurrence, that is, the lower triangle $M_{ij}=e^{c_i-c_j}$ for $i\ge j$, which we implement by multiplying the decay matrix with a constant lower-triangular mask. It has the same operators and cost as the bidirectional form, so any difference comes from the receptive field alone: with a raster scan, a causal token at the top of the patch never sees tissue below it. External accuracy is \XX\% for the causal mixer against \XX\% for the bidirectional one. \todo{one sentence on whether the order of the 7$\times$7 tokens matters once the mixer is bidirectional.}
+
+\paragraph{(iv) Distillation teacher}
+We distil the same student from three teachers: MambaVision-T, VMamba-T and a convolutional baseline of similar size, ConvNeXt~V2-T. Each teacher is trained on the same fold and seed as the student, and the student is also trained without distillation. This separates the benefit of distillation itself from the benefit of a Mamba teacher. External accuracy is \XX\% (MambaVision-T), \XX\% (VMamba-T), \XX\% (ConvNeXt~V2-T) and \XX\% (no distillation). \todo{state whether a Mamba teacher transfers more than a CNN teacher of similar accuracy, and relate the result to the teachers' own calibration (ECE).}
+
+\paragraph{(v) Step-size parameterisation under INT8}
+The default student bounds the step size as $\Delta=\Delta_{\max}\sigma(\cdot)$. We compare it with the softplus parameterisation of Mamba~\cite{gu2023mamba}, $\Delta=\log(1+e^{(\cdot)})$, which is unbounded. Softplus lets a few tokens take very large steps. These steps widen the range of the cumulative log-decay $c$, and with it the range that per-tensor INT8 quantization of the decay sub-graph must cover, which is the activation sensitivity reported for SSMs by Quamba~\cite{chiang2025quamba}. In FP32 the two variants reach \XX\% and \XX\% external accuracy. After INT8 quantization they reach \XX\% and \XX\%, a drop of \XX\ and \XX\ percentage points. We also report the range of $c$ observed on the calibration set (\XX\ versus \XX). \todo{state whether the bounded step size is what makes full-INT8 deployment possible, or whether the floating-point decay sub-graph variant is also needed.}
+
+\begin{table}[t]\centering\small
+\caption{Ablations of MicroPathMamba on CRC-VAL-HE-7K (mean $\pm$ SD over three folds). Default settings in bold; the default teacher is the best Tier-A Mamba model. $\Delta_{\mathrm{INT8}}$: accuracy change after INT8 quantization, in percentage points. Latency on the STM32N6570-DK.}
+\label{tab:ablation}
+\begin{tabular}{llcccc}
+\toprule
+Ablation & Setting & Acc. FP32 (\%) & Acc. INT8 (\%) & $\Delta_{\mathrm{INT8}}$ & Latency (ms) \\
+\midrule
+(i) SSM blocks & 0 (CNN) & \XX & \XX & \XX & \XX \\
+ & 1 & \XX & \XX & \XX & \XX \\
+ & \textbf{2} & \XX & \XX & \XX & \XX \\
+ & 3 & \XX & \XX & \XX & \XX \\
+\midrule
+(ii) State size $N$ & 8 & \XX & \XX & \XX & \XX \\
+ & \textbf{16} & \XX & \XX & \XX & \XX \\
+ & 32 & \XX & \XX & \XX & \XX \\
+\midrule
+(iii) Mixer & causal & \XX & \XX & \XX & \XX \\
+ & \textbf{bidirectional} & \XX & \XX & \XX & \XX \\
+\midrule
+(iv) Teacher & none & \XX & \XX & \XX & -- \\
+ & MambaVision-T & \XX & \XX & \XX & -- \\
+ & VMamba-T & \XX & \XX & \XX & -- \\
+ & ConvNeXt~V2-T & \XX & \XX & \XX & -- \\
+\midrule
+(v) Step size & softplus & \XX & \XX & \XX & \XX \\
+ & \textbf{$\Delta_{\max}\sigma(\cdot)$} & \XX & \XX & \XX & \XX \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %% ------------------------------------------------------------------------------
 \section{Discussion}
@@ -220,8 +281,8 @@ The authors declare no known competing financial interests or personal relations
 \section*{Data and code availability}
 NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456). Code, trained weights, ONNX/INT8 models and ST Edge AI reports are available at \url{https://github.com/kishorravi/MicroPathMamba-STM32N6}.
 
-\section*{Declaration of generative AI use}
-\todo{Elsevier requires a statement if AI tools were used in preparing the manuscript; describe the use and confirm the authors reviewed and take responsibility for the content.}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export and analysis scripts. \todo{authors: confirm or narrow this list, and add any other tools used.} After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from the released code and logs.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
