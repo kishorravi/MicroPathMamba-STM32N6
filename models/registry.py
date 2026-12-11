@@ -3,7 +3,8 @@
 Teachers / baselines and where they come from
   mambavision_t / _t2 / _s / _b : `pip install mambavision`  (NVIDIA, CVPR 2025)
   vmamba_t                       : official repo github.com/MzeroMiko/VMamba (set VMAMBA_REPO)
-  convnextv2_t, swin_t, efficientvit_b1, mobilenetv4_m, mobilenetv3_s, resnet50 : timm
+  convnextv2_t, swin_t, efficientvit_b1, mobilenetv4_m, mobilenetv4_s, mobilenetv3_s, resnet50,
+  mobileone_s0, efficientnet_lite0, repvit_m0_9, fastvit_t8, efficientformerv2_s0 : timm
 """
 from __future__ import annotations
 
@@ -19,9 +20,15 @@ TIMM = {
     "swin_t": "swin_tiny_patch4_window7_224.ms_in1k",
     "efficientvit_b1": "efficientvit_b1.r224_in1k",
     "mobilenetv4_m": "mobilenetv4_conv_medium.e500_r224_in1k",
-    "mobilenetv3_s": "mobilenetv3_small_100.lamb_in1k",
-    "resnet50": "resnet50.a1_in1k",
-    "deit_t": "deit_tiny_patch16_224.fb_in1k",
+    "mobilenetv4_s": "mobilenetv4_conv_small.e2400_r224_in1k",   # on-device baseline (Tier C table)
+    # Five lightweight on-device baselines (Tier B/C). All are convolution-only at inference after
+    # re-parameterisation (no attention Transpose/MatMul/Softmax), so they stay on the safe STM32N6 path.
+    "mobileone_s0": "mobileone_s0.apple_in1k",                   # CVPR 2023, re-parameterised CNN
+    "efficientnet_lite0": "efficientnet_lite0.ra_in1k",          # EfficientNet without SE/swish, built for INT8 edge
+    "repvit_m0_9": "repvit_m0_9.dist_450e_in1k",                 # CVPR 2024, MobileNet redesigned with ViT macro-design
+    "fastvit_t8": "fastvit_t8.apple_in1k",                       # ICCV 2023, hybrid ViT with RepMixer token mixing
+    # optional, NOT in the default runs: real self-attention, which ST says the N6 NPU does not fully support
+    "efficientformerv2_s0": "efficientformerv2_s0.snap_dist_in1k",
 }
 MAMBAVISION = {
     "mambavision_t": "mambavision_tiny_1k",
@@ -33,6 +40,8 @@ STUDENTS = {
     "micropathmamba": dict(backbone="mnv2"),                    # ImageNet-pretrained MobileNetV2 + 2 SSD-Mamba blocks
     "micropathmamba_cnn": dict(backbone="mnv2", depth_ssm=0),   # ablation: same student without SSM blocks
     "micropathmamba_tiny": dict(backbone="custom"),             # ablation: 0.95 M from-scratch backbone
+    # larger student (fallback if the 2.35 M student under-fits): 1.5x the SSM stage and head width
+    "micropathmamba_w15": dict(backbone="mnv2", dim=240, width=1.5),
 }
 
 
@@ -44,6 +53,10 @@ def _replace_head(m: nn.Module, num_classes: int) -> nn.Module:
         h = getattr(m, attr, None)
         if isinstance(h, nn.Linear):
             setattr(m, attr, nn.Linear(h.in_features, num_classes))
+            return m
+        # VMamba: classifier = Sequential(norm, permute, avgpool, flatten, head=Linear)
+        if isinstance(h, nn.Sequential) and isinstance(getattr(h, "head", None), nn.Linear):
+            h.head = nn.Linear(h.head.in_features, num_classes)
             return m
     raise RuntimeError("could not find classifier head to replace")
 

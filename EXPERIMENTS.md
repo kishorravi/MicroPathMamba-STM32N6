@@ -74,14 +74,33 @@ What to check before moving on:
 
 ## Where trained models are kept
 
-Checkpoints are too large for the repository: MambaVision-T alone is about 120 MB, over GitHub's 100 MB limit, and `.gitignore` excludes `*.pt` and `*.onnx`. They live in Google Drive instead:
+Checkpoints are too large for the repository: MambaVision-T alone is about 120 MB, over GitHub's 100 MB limit, and `.gitignore` excludes `*.pt` and `*.onnx`. The Kaggle notebook uploads them straight to Google Drive:
 
-1. After each Kaggle session, upload `kaggle_results.zip` unchanged to the project's Drive folder, named by phase and date, for example `phase1_f0_s1_2026-12-12.zip`.
-2. On the Mac, unzip it into this folder as usual, so `runs/` holds the checkpoints for export and INT8.
-3. Upload the final deployable files (`deploy/student_fp32.onnx`, `deploy/student_int8.onnx`) to the same Drive folder.
-4. Commit only the small results that the paper is built from: `paper/tables/*.tex`, `paper/results_macros.tex` and, if you like, the `metrics.json` files.
+- after **each** run: `MicroPathMamba/<smoke|runs>/<date_time>/<model>_f<fold>_s<seed>.zip` (checkpoint, metrics, history, log), so a session that stops at 12 hours keeps every finished run;
+- at the end: the whole `kaggle_results.zip` in the same folder.
 
-Note the Drive link of each zip in your lab notes so every number in the paper can be traced to a checkpoint.
+The upload uses the `drive.file` permission, so it can only see the `MicroPathMamba` folder it created, not the rest of your Drive.
+
+### One-time setup (about 15 minutes)
+
+1. **Google Cloud project.** Go to [console.cloud.google.com](https://console.cloud.google.com), create a project (e.g. `micropathmamba`), then open *APIs & Services > Library* and enable **Google Drive API**.
+2. **Consent screen.** In *Google Auth Platform* (or *APIs & Services > OAuth consent screen*), choose **External**, fill in the app name and your email, and add the scope `.../auth/drive.file`. Then click **Publish app** (*In production*). Leaving it in *Testing* makes the token expire after 7 days. `drive.file` is a non-sensitive scope, so no Google review is needed; you will see an "unverified app" warning once when signing in, which is expected because you are the app's author.
+3. **Client.** *Clients* (or *Credentials*) > **Create client** > **Desktop app**. Download the JSON file.
+4. **Sign in once on the Mac:**
+   ```bash
+   pip install google-auth-oauthlib
+   python scripts/drive_auth.py --client-secret ~/Downloads/client_secret_XXXX.json
+   ```
+   A browser opens; allow access. The script prints `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` and `GDRIVE_REFRESH_TOKEN`.
+5. **Kaggle Secrets.** In the notebook editor open **Add-ons > Secrets**, add the three values with exactly those names, and tick each one so it is attached to this notebook. Delete the downloaded JSON afterwards, or keep it somewhere private. Never commit any of these values.
+
+The notebook prints `Drive upload ON -> ...` in its first cell when the secrets are found. Without them it prints `OFF` and runs normally.
+
+To test the upload on the Mac, export the three values in your shell and run `python scripts/drive_upload.py --folder MicroPathMamba/test README.md`.
+
+### What goes in git
+
+Commit only the small results that the paper is built from: `paper/tables/*.tex`, `paper/results_macros.tex` and, if you like, the `metrics.json` files. Put the final `deploy/student_fp32.onnx` and `deploy/student_int8.onnx` in Drive too, for example with `drive_upload.py --folder MicroPathMamba/deploy`.
 
 ## Phase 1: first real numbers (≈ 10–14 GPU hours, fold 0, seed 1)
 
@@ -119,10 +138,10 @@ Everything else can stay at seed 1. The `runs` column in Table 1 shows readers h
 ## Phase 3: STM32N6 (≈ 1–2 days with the board)
 
 1. Export and quantize the student, and evaluate the INT8 model on the host. The commands are in `run_all.sh` under "Export + INT8".
-2. Repeat the export and quantization for the MobileNetV3-Small baseline:
-   - export its fold-0 checkpoint with `export_onnx.py`;
-   - quantize it with `quantize_onnx.py`;
-   - evaluate it with `evaluate.py --onnx`, writing to `results/mobilenetv3_s_int8`.
+2. Repeat the export and quantization for the on-device baselines (`micropathmamba_cnn`, MobileNetV3-Small,
+   MobileNetV4-Conv-S) and the Tier-B models (MambaVision-T, VMamba-T, MobileNetV4-Conv-M). The commands are in
+   `run_all.sh` under "On-device baselines" and "Tier B". Set `RUNS=` to the folder that holds the checkpoints
+   (for example the synced Google Drive folder) if they are not in `runs/`.
 3. Run the ST Edge AI analyse / generate / validate steps and the energy measurement in `stm32/README.md`.
 4. Copy `results_template/stm32_measurements.json` to `results/stm32_measurements.json` and type in the measured values. Leave `null` for anything you have not measured.
 5. Run `python scripts/fill_manuscript.py` again.
