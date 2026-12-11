@@ -31,9 +31,8 @@ NAMES = {  # run-folder name -> label in the paper, in table order
     "micropathmamba_cnn": "MicroPathMamba-CNN (no SSM)", "micropathmamba": "MicroPathMamba (no KD)",
 }
 # lightweight on-device baselines: Tier B (deployability) and Tier C (on-board) tables only
-LIGHT = {"mobilenetv4_s": "MobileNetV4-Conv-S", "mobilenetv2_100": "MobileNetV2-1.0",
-         "efficientnet_lite0": "EfficientNet-Lite0", "resnet18": "ResNet-18",
-         "efficientformerv2_s0": "EfficientFormerV2-S0"}
+LIGHT = {"mobilenetv4_s": "MobileNetV4-Conv-S", "mobileone_s0": "MobileOne-S0",
+         "efficientnet_lite0": "EfficientNet-Lite0", "repvit_m0_9": "RepViT-M0.9", "fastvit_t8": "FastViT-T8"}
 MAMBA_TEACHERS = ["vmamba_t", "mambavision_t", "mambavision_t2", "mambavision_s"]
 # fvcore cannot count selective-scan kernels: use the authors' published GMACs for these (dagger in table)
 PUBLISHED_GMACS = {"vmamba_t": 4.9, "mambavision_t": 4.4, "mambavision_t2": 5.1, "mambavision_s": 7.5}

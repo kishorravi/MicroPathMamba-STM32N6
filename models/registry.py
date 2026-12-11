@@ -4,7 +4,7 @@ Teachers / baselines and where they come from
   mambavision_t / _t2 / _s / _b : `pip install mambavision`  (NVIDIA, CVPR 2025)
   vmamba_t                       : official repo github.com/MzeroMiko/VMamba (set VMAMBA_REPO)
   convnextv2_t, swin_t, efficientvit_b1, mobilenetv4_m, mobilenetv4_s, mobilenetv3_s, resnet50,
-  mobilenetv2_100, efficientnet_lite0, resnet18, efficientformerv2_s0 : timm
+  mobileone_s0, efficientnet_lite0, repvit_m0_9, fastvit_t8, efficientformerv2_s0 : timm
 """
 from __future__ import annotations
 
@@ -21,14 +21,14 @@ TIMM = {
     "efficientvit_b1": "efficientvit_b1.r224_in1k",
     "mobilenetv4_m": "mobilenetv4_conv_medium.e500_r224_in1k",
     "mobilenetv4_s": "mobilenetv4_conv_small.e2400_r224_in1k",   # on-device baseline (Tier C table)
-    # lightweight MCU-class baselines for the STM32 path (Tier B/C)
-    "mobilenetv2_100": "mobilenetv2_100.ra_in1k",                # same backbone as the student, no SSM
-    "efficientnet_lite0": "efficientnet_lite0.ra_in1k",             # EfficientNet without SE/swish, built for INT8 edge
-    "resnet18": "resnet18.a1_in1k",
-    "efficientformerv2_s0": "efficientformerv2_s0.snap_dist_in1k",   # small recent hybrid vision Transformer
-    "mobilenetv3_s": "mobilenetv3_small_100.lamb_in1k",
-    "resnet50": "resnet50.a1_in1k",
-    "deit_t": "deit_tiny_patch16_224.fb_in1k",
+    # Five lightweight on-device baselines (Tier B/C). All are convolution-only at inference after
+    # re-parameterisation (no attention Transpose/MatMul/Softmax), so they stay on the safe STM32N6 path.
+    "mobileone_s0": "mobileone_s0.apple_in1k",                   # CVPR 2023, re-parameterised CNN
+    "efficientnet_lite0": "efficientnet_lite0.ra_in1k",          # EfficientNet without SE/swish, built for INT8 edge
+    "repvit_m0_9": "repvit_m0_9.dist_450e_in1k",                 # CVPR 2024, MobileNet redesigned with ViT macro-design
+    "fastvit_t8": "fastvit_t8.apple_in1k",                       # ICCV 2023, hybrid ViT with RepMixer token mixing
+    # optional, NOT in the default runs: real self-attention, which ST says the N6 NPU does not fully support
+    "efficientformerv2_s0": "efficientformerv2_s0.snap_dist_in1k",
 }
 MAMBAVISION = {
     "mambavision_t": "mambavision_tiny_1k",
