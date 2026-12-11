@@ -20,6 +20,8 @@ TIMM = {
     "swin_t": "swin_tiny_patch4_window7_224.ms_in1k",
     "efficientvit_b1": "efficientvit_b1.r224_in1k",
     "mobilenetv4_m": "mobilenetv4_conv_medium.e500_r224_in1k",
+    "mobilenetv3_s": "mobilenetv3_small_100.lamb_in1k",          # classic MCU baseline (Tier A/B/C)
+    "resnet50": "resnet50.a1_in1k",
     "mobilenetv4_s": "mobilenetv4_conv_small.e2400_r224_in1k",   # on-device baseline (Tier C table)
     # Five lightweight on-device baselines (Tier B/C). All are convolution-only at inference after
     # re-parameterisation (no attention Transpose/MatMul/Softmax), so they stay on the safe STM32N6 path.

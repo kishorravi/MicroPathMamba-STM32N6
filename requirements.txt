@@ -8,6 +8,7 @@ mambavision>=1.1     # NVIDIA MambaVision T / T2 / S / B
 fvcore
 onnx>=1.16
 onnxruntime>=1.18
+onnxscript           # torch.onnx exporter dependency in recent PyTorch
 scikit-learn
 scipy
 pandas
