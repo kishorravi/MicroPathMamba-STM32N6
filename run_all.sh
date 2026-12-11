@@ -74,4 +74,14 @@ python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropat
     mobileone_s0 efficientnet_lite0 repvit_m0_9 fastvit_t8
 python scripts/stats.py --runs "$RUNS" --ref micropathmamba_kd-$TEACHER
 python scripts/fill_manuscript.py --runs "$RUNS"
+
+# ---- Figures, statistical tests and supplementary tables (re-run after every phase) ----
+python scripts/model_figures.py                       # architecture evidence: SSD proof, ONNX ops, MACs (no data)
+python scripts/make_figures.py --runs "$RUNS"         # 19 result figures + supp tables + results/analysis/*.csv
+STU="$RUNS/micropathmamba_kd-$TEACHER/f0_s1"
+python scripts/analyze_model.py --data $EXT --preds "$STU/ext_preds.npz" \
+    --models micropathmamba="$STU/best.pt" $TEACHER="$RUNS/$TEACHER/f0_s1/best.pt" \
+             micropathmamba_cnn="$RUNS/micropathmamba_cnn/f0_s1/best.pt" mobilenetv3_s="$RUNS/mobilenetv3_s/f0_s1/best.pt" \
+    --labels "MicroPathMamba (KD)" "$TEACHER" "MicroPathMamba-CNN" "MobileNetV3-S"
+    # add --nonorm /data/NCT-CRC-HE-100K-NONORM for the stain-normalisation robustness row
 # ---- Then follow stm32/README.md for on-board latency, energy and agreement ----

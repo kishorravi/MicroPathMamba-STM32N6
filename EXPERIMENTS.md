@@ -125,3 +125,47 @@ I will then:
 - **Results:** write Sections 4–6 from the real numbers;
 - **Figures:** produce Figure 1 (architecture) and the result figures;
 - **Abstract:** adjust its claims to what the data actually shows.
+
+---
+
+## Figures, statistics and supplementary tables (maximum evidence for the journal)
+
+Three scripts produce every figure as a vector PDF (for LaTeX) and a 300 dpi PNG (for Word), the numbers
+behind each figure as CSV in `results/analysis/`, and supplementary LaTeX tables in `paper/tables/supp_*.tex`.
+Each writes a `.tex` file of ready-made `figure` environments (`\input{figures/make_figures_results.tex}` etc.);
+figures that do not exist yet are skipped, so the manuscript always compiles. Re-run them after every phase:
+anything whose inputs are missing is listed under "Not produced yet" in `paper/figures/FIGURES.md`.
+
+| Script | Needs | Produces |
+|---|---|---|
+| `scripts/model_figures.py` | nothing (CPU, ~1 min) | **M1** SSD matrix form = selective scan (error vs length, float32/64, decay and mixing matrices) · **M2** student parameter/MAC breakdown · **M3** ONNX operator inventory of the student and the on-device baselines (no Loop/Scan/CumSum) · **M4** params vs GMACs with the 4.2 MB budget · `supp_model_complexity.tex` |
+| `scripts/make_figures.py` | `runs/`, optionally `results/complexity.csv`, `results/*_int8/`, `results/stm32_measurements.json` | 19 figures, below, plus `supp_full_metrics`, `supp_student_per_class` (bootstrap CIs), `supp_stats_vs_student`, `supp_calibration`, `supp_int8` |
+| `scripts/analyze_model.py` | checkpoints + CRC-VAL-HE-7K (GPU recommended; runs in the Kaggle notebook) | **A1** Grad-CAM per class (student before/after SSM, teacher, baselines) · **A2** t-SNE + silhouette + 5-NN accuracy · **A3** SSM token-mixing maps and mixing distance · **A4** robustness to stain (HED), blur, JPEG, noise, brightness, contrast (+ NONORM set with `--nonorm`) · **A5** most confident errors |
+
+`make_figures.py` figures:
+
+| # | Figure | Evidence it gives reviewers |
+|---|---|---|
+| 01 | Class distribution, internal vs external | why balanced accuracy / macro-F1 are reported |
+| 02 | External accuracy, macro-F1, MCC of every model, every run | main Tier-A result with run-to-run spread |
+| 03 | Internal CV vs external accuracy | size of the domain shift (patch-level CV is optimistic) |
+| 04 | Accuracy vs params / GMACs / GPU latency + Pareto front | efficiency claim |
+| 05 | Confusion matrices: student, teacher, best baselines, INT8 student | where errors are |
+| 06 | Per-class F1 heatmap, all models | class-level comparison |
+| 07 | ROC and PR curves per class, macro-ROC comparison | threshold-free performance |
+| 08 | Reliability diagrams before/after temperature scaling | calibration (clinical trust) |
+| 09 | ECE raw vs temperature-scaled, all models | calibration across models |
+| 10 | Accuracy–coverage (refer least-confident patches) + confidence histograms | selective prediction / triage use |
+| 11 | Training curves (mean, min–max over runs) | convergence, no over-fitting |
+| 12 | Student ablation: scratch, no SSM, no KD, KD | each design choice helps (or not) |
+| 13 | Paired Δaccuracy vs student, bootstrap CI, Holm-McNemar | significance of every comparison |
+| 14 | All-pairs McNemar matrix (Holm) | full significance picture |
+| 15 | Critical-difference diagram (Friedman + Nemenyi over matched runs) | ranking with multiple-comparison control |
+| 16 | Top-10 confusions, student vs teacher | error analysis |
+| 17 | INT8 vs FP32: per-class recall, Δaccuracy of every deployed model, confidence agreement | quantisation cost |
+| 18 | STM32 memory vs 4.2 MB, NPU vs CPU-fallback epochs, fallback operators | Tier-B deployability (failures are results) |
+| 19 | On-board latency, energy, accuracy–latency trade-off | Tier-C on-device result |
+
+To check the layout before any run exists: `python scripts/make_demo_runs.py && python scripts/make_figures.py --demo`
+writes `figures_demo/` from **synthetic** predictions. Every demo figure is stamped "SYNTHETIC DEMO – NOT RESULTS";
+never put them in the paper.

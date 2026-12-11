@@ -19,7 +19,7 @@ PY=python3; [ -x "$HOME/miniforge3/bin/python3" ] && PY="$HOME/miniforge3/bin/py
 [ -d .venv ] || "$PY" -m venv .venv
 source .venv/bin/activate
 python -m pip install -q --upgrade pip
-python -m pip install -q torch torchvision timm scikit-learn scipy pandas matplotlib pillow onnx onnxruntime fvcore
+python -m pip install -q torch torchvision timm scikit-learn scipy pandas matplotlib pillow onnx onnxruntime onnxscript fvcore
 python -c "import torch, sys; print('python', sys.version.split()[0], '| torch', torch.__version__, '| Apple GPU:', torch.backends.mps.is_available())"
 
 stamp "2. Data in $DATA"
@@ -75,4 +75,17 @@ python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropat
     mobilenetv4_m mobilenetv4_s mobileone_s0 efficientnet_lite0 repvit_m0_9 fastvit_t8 convnextv2_t swin_t efficientvit_b1 resnet50 --out results/complexity.csv
 python scripts/stats.py --runs runs --ref "$(basename "$(dirname "${STUDENT:-runs/none/f0_s1}")")" || echo "(stats skipped: not enough runs yet)"
 python scripts/fill_manuscript.py
+
+stamp "6. Figures, statistics and supplementary tables (paper/figures, paper/tables/supp_*, results/analysis)"
+python scripts/model_figures.py || echo "(model_figures failed: see log)"
+python scripts/make_figures.py --runs runs --results results || echo "(make_figures failed: see log)"
+if [ -n "$STUDENT" ] && [ -f "$STUDENT/best.pt" ] && [ "${MAC_ANALYZE:-1}" = "1" ]; then
+  SPECS=(micropathmamba="$STUDENT/best.pt")
+  case "$STUDENT" in *_kd-*) LAB="MicroPathMamba (KD)";; *) LAB="MicroPathMamba (no KD)";; esac
+  for M in mambavision_t micropathmamba_cnn mobilenetv3_s; do   # mambavision_t needs CUDA: skipped on a Mac
+    [ -f "runs/$M/f0_s1/best.pt" ] && [ "$M" != mambavision_t ] && SPECS+=("$M=runs/$M/f0_s1/best.pt") || true
+  done
+  python scripts/analyze_model.py --data "$EXT" --models "${SPECS[@]}" --labels "$LAB" \
+      --preds "$STUDENT/ext_preds.npz" || echo "(analyze_model failed: see log)"
+fi
 stamp "DONE. Log: $LOG"

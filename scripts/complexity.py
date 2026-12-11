@@ -41,6 +41,11 @@ a = ap.parse_args()
 rows = []
 for name in a.models:
     m = build_model(name, 9, pretrained=False).eval()
+    try:   # count the deployed (re-parameterised) graph for MobileOne / FastViT / RepViT; no-op otherwise
+        from timm.utils import reparameterize_model
+        m = reparameterize_model(m)
+    except Exception:  # noqa: BLE001
+        pass
     params = sum(p.numel() for p in m.parameters()) / 1e6
     try:
         from fvcore.nn import FlopCountAnalysis
