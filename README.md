@@ -38,7 +38,7 @@ Optionally, `NCT-CRC-HE-100K-NONORM` (not stain-normalised) supports a stain-rob
 
 ## Run
 
-**Start with [`EXPERIMENTS.md`](EXPERIMENTS.md)**. Training runs on a free Kaggle GPU (`kaggle/micropathmamba_kaggle.ipynb`); the Mac script `scripts/mac_run.sh` handles checks, INT8 and the manuscript: a phased plan (smoke test → first numbers → full grid → STM32). After each phase, `python scripts/fill_manuscript.py` writes the real results into `paper/tables/*.tex` and the abstract numbers (`paper/results_macros.tex`).
+**Start with [`EXPERIMENTS.md`](EXPERIMENTS.md)**. On Colab Pro+, use `colab/micropathmamba_colab.ipynb` with the budgeted plan in [`colab/RUN_PLAN.md`](colab/RUN_PLAN.md). Training runs on a free Kaggle GPU (`kaggle/micropathmamba_kaggle.ipynb`); the Mac script `scripts/mac_run.sh` handles checks, INT8 and the manuscript: a phased plan (smoke test → first numbers → full grid → STM32). After each phase, `python scripts/fill_manuscript.py` writes the real results into `paper/tables/*.tex` and the abstract numbers (`paper/results_macros.tex`).
 
 `run_all.sh` lists every run in order. Main entry points:
 

@@ -11,6 +11,7 @@ Student with distillation from a trained teacher:
 from __future__ import annotations
 
 import argparse
+import os
 import random
 import time
 from pathlib import Path
@@ -50,7 +51,7 @@ def main():
     ap.add_argument("--folds", default="folds.csv")
     ap.add_argument("--fold", type=int, default=0)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--wd", type=float, default=0.05)
@@ -65,6 +66,8 @@ def main():
     ap.add_argument("--out", default="runs")
     ap.add_argument("--limit-train", type=int, default=0, help="smoke test: use only N training patches")
     ap.add_argument("--limit-val", type=int, default=0, help="smoke test: use only N val/external patches")
+    ap.add_argument("--resume", action="store_true",
+                    help="save last.pt after every epoch and continue from it if present (Colab disconnects)")
     a = ap.parse_args()
 
     seed_all(a.seed)
@@ -99,8 +102,20 @@ def main():
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=steps, pct_start=0.05)
     scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
 
-    best, wait, hist = 1e9, 0, []
-    for ep in range(a.epochs):
+    best, wait, hist, start = 1e9, 0, [], 0
+    last = out / "last.pt"
+    if a.resume and last.exists():
+        ck = torch.load(last, map_location="cpu", weights_only=False)
+        model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
+        sched.load_state_dict(ck["sched"]); scaler.load_state_dict(ck["scaler"])
+        best, wait, hist, start = ck["best"], ck["wait"], ck["hist"], ck["epoch"]
+        random.setstate(ck["rng_py"]); np.random.set_state(ck["rng_np"]); torch.set_rng_state(ck["rng_torch"])
+        if torch.cuda.is_available() and ck.get("rng_cuda") is not None:
+            torch.cuda.set_rng_state_all(ck["rng_cuda"])
+        print(f"resumed from {last} after epoch {start}", flush=True)
+    for ep in range(start, a.epochs):
+        if wait >= a.patience:   # a resumed run that had already stopped early
+            break
         model.train(); t0 = time.time(); tl = 0.0
         for x, y in dl_tr:
             x, y = x.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
@@ -128,8 +143,15 @@ def main():
             torch.save(model.state_dict(), out / "best.pt")
         else:
             wait += 1
-            if wait >= a.patience:
-                break
+        if a.resume:   # write to a temp file, then rename, so a disconnect mid-save never leaves a broken last.pt
+            torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
+                            scaler=scaler.state_dict(), best=best, wait=wait, hist=hist, epoch=ep + 1,
+                            rng_py=random.getstate(), rng_np=np.random.get_state(), rng_torch=torch.get_rng_state(),
+                            rng_cuda=torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None),
+                       out / "last.pt.tmp")
+            os.replace(out / "last.pt.tmp", last)
+        if wait >= a.patience:
+            break
     pd.DataFrame(hist).to_csv(out / "history.csv", index=False)
 
     model.load_state_dict(torch.load(out / "best.pt", map_location=dev))
@@ -145,6 +167,8 @@ def main():
         np.savez_compressed(out / "ext_preds.npz", probs=p2, labels=y2)
         res["external_7k"] = all_metrics(p2, y2)
     save_json({"args": vars(a), **res}, out / "metrics.json")
+    if last.exists():
+        last.unlink()   # the run is finished; best.pt and metrics.json are what the paper uses
     print({k: round(v["accuracy"], 4) for k, v in res.items()})
 
 
