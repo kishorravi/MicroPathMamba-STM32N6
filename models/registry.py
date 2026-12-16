@@ -20,6 +20,8 @@ TIMM = {
     "swin_t": "swin_tiny_patch4_window7_224.ms_in1k",
     "efficientvit_b1": "efficientvit_b1.r224_in1k",
     "mobilenetv4_m": "mobilenetv4_conv_medium.e500_r224_in1k",
+    "mobilenetv3_s": "mobilenetv3_small_100.lamb_in1k",           # MCU baseline (dropped by mistake in #3)
+    "resnet50": "resnet50.a1_in1k",
     "mobilenetv4_s": "mobilenetv4_conv_small.e2400_r224_in1k",   # on-device baseline (Tier C table)
     # Five lightweight on-device baselines (Tier B/C). All are convolution-only at inference after
     # re-parameterisation (no attention Transpose/MatMul/Softmax), so they stay on the safe STM32N6 path.
@@ -69,7 +71,15 @@ def build_model(name: str, num_classes: int = 9, pretrained: bool = True) -> nn.
         return timm.create_model(TIMM[name], pretrained=pretrained, num_classes=num_classes)
     if name in MAMBAVISION:
         from mambavision import create_model     # pip install mambavision (needs mamba-ssm, Linux + CUDA)
-        m = create_model(MAMBAVISION[name], pretrained=pretrained, model_path=f"/tmp/{name}.pth.tar")
+        # The official NVIDIA checkpoints pickle an argparse.Namespace, which torch>=2.6 refuses with
+        # its weights_only=True default. Load them the way torch<2.6 did, only for this trusted call.
+        import torch
+        _load = torch.load
+        torch.load = lambda *a, **k: _load(*a, **{**k, "weights_only": False})
+        try:
+            m = create_model(MAMBAVISION[name], pretrained=pretrained, model_path=f"/tmp/{name}.pth.tar")
+        finally:
+            torch.load = _load
         return _replace_head(m, num_classes)
     if name == "vmamba_t":
         # VMamba has no pip package. Clone the repo, build its selective-scan kernel, download
