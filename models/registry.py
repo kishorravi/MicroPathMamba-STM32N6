@@ -31,10 +31,10 @@ TIMM = {
     "efficientformerv2_s0": "efficientformerv2_s0.snap_dist_in1k",
 }
 MAMBAVISION = {
-    "mambavision_t": "mambavision_tiny_1k",
-    "mambavision_t2": "mambavision_tiny2_1k",
-    "mambavision_s": "mambavision_small_1k",
-    "mambavision_b": "mambavision_base_1k",
+    "mambavision_t": "mamba_vision_T",
+    "mambavision_t2": "mamba_vision_T2",
+    "mambavision_s": "mamba_vision_S",
+    "mambavision_b": "mamba_vision_B",
 }
 STUDENTS = {
     "micropathmamba": dict(backbone="mnv2"),                    # ImageNet-pretrained MobileNetV2 + 2 SSD-Mamba blocks
