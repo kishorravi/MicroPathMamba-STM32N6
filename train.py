@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -65,6 +66,8 @@ def main():
     ap.add_argument("--out", default="runs")
     ap.add_argument("--limit-train", type=int, default=0, help="smoke test: use only N training patches")
     ap.add_argument("--limit-val", type=int, default=0, help="smoke test: use only N val/external patches")
+    ap.add_argument("--deadline", type=float, default=0,
+                    help="unix time by which to stop; saves last.pt and exits 75 so a later session resumes")
     a = ap.parse_args()
 
     seed_all(a.seed)
@@ -99,8 +102,21 @@ def main():
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=steps, pct_start=0.05)
     scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
 
-    best, wait, hist = 1e9, 0, []
-    for ep in range(a.epochs):
+    best, wait, hist, start_ep = 1e9, 0, [], 0
+    last = out / "last.pt"   # full training state after every epoch, so a run can span sessions
+    if last.exists():
+        st = torch.load(last, map_location="cpu", weights_only=False)
+        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"])
+        sched.load_state_dict(st["sched"]); scaler.load_state_dict(st["scaler"])
+        best, wait, hist, start_ep = st["best"], st["wait"], st["hist"], st["epoch"]
+        torch.set_rng_state(st["rng_cpu"])
+        if dev.type == "cuda" and st.get("rng_cuda") is not None:
+            torch.cuda.set_rng_state_all(st["rng_cuda"])
+        print(f"resumed from {last} after epoch {start_ep}", flush=True)
+    stopped = wait >= a.patience
+    for ep in range(start_ep, a.epochs):
+        if stopped:
+            break
         model.train(); t0 = time.time(); tl = 0.0
         for x, y in dl_tr:
             x, y = x.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
@@ -128,8 +144,18 @@ def main():
             torch.save(model.state_dict(), out / "best.pt")
         else:
             wait += 1
-            if wait >= a.patience:
-                break
+            stopped = wait >= a.patience
+        torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
+                        scaler=scaler.state_dict(), epoch=ep + 1, best=best, wait=wait, hist=hist,
+                        rng_cpu=torch.get_rng_state(),
+                        rng_cuda=torch.cuda.get_rng_state_all() if dev.type == "cuda" else None), last)
+        # stop if another epoch plus the final evaluation would not fit before the deadline
+        if a.deadline and not stopped and ep + 1 < a.epochs:
+            need = 1.15 * max(h["sec"] for h in hist[-3:]) + 600   # next epoch + final evaluation
+            if time.time() + need > a.deadline:
+                print(f"TIME BUDGET: stopping after epoch {ep + 1}/{a.epochs}; rerun the same command to resume",
+                      flush=True)
+                sys.exit(75)
     pd.DataFrame(hist).to_csv(out / "history.csv", index=False)
 
     model.load_state_dict(torch.load(out / "best.pt", map_location=dev))
@@ -145,6 +171,7 @@ def main():
         np.savez_compressed(out / "ext_preds.npz", probs=p2, labels=y2)
         res["external_7k"] = all_metrics(p2, y2)
     save_json({"args": vars(a), **res}, out / "metrics.json")
+    last.unlink(missing_ok=True)   # finished: the optimiser state is no longer needed
     print({k: round(v["accuracy"], 4) for k, v in res.items()})
 
 
