@@ -1,17 +1,18 @@
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-Model & Status & Weights (MB) & Activ. (MB) & Fits 4.2\,MB & NPU epochs (\%) & Fallback ops \\
+Model & Status & Weights (MB) & Activ. (MB) & Activ. on-chip & NPU epochs (\%) & CPU-fallback ops \\
 \midrule
-VMamba-T & \XX & \XX & \XX & \XX & \XX & \XX \\
-MambaVision-T & \XX & \XX & \XX & \XX & \XX & \XX \\
-MobileNetV3-Small & \XX & \XX & \XX & \XX & \XX & \XX \\
-MobileNetV4-Conv-M & \XX & \XX & \XX & \XX & \XX & \XX \\
-MobileNetV4-Conv-S & \XX & \XX & \XX & \XX & \XX & \XX \\
-MobileOne-S0 & \XX & \XX & \XX & \XX & \XX & \XX \\
-EfficientNet-Lite0 & \XX & \XX & \XX & \XX & \XX & \XX \\
-RepViT-M0.9 & \XX & \XX & \XX & \XX & \XX & \XX \\
-FastViT-T8 & \XX & \XX & \XX & \XX & \XX & \XX \\
-MicroPathMamba (ours) & \XX & \XX & \XX & \XX & \XX & \XX \\
+VMamba-T & OK & 23.15 & 9.63 & no & 38 & Transpose$\times$80, GlobalAveragePool$\times$40, Add$\times$40, Mul$\times$40 \\
+MambaVision-T & fail$^{\ddagger}$ & -- & -- & -- & -- & Neural-ART compiler internal error \\
+MobileNetV3-Small & OK & 1.56 & 1.58 & yes & 74 & HardSigmoid$\times$8 \\
+MobileNetV4-Conv-M & OK & 8.83 & 1.38 & yes & 100 & none \\
+MobileNetV4-Conv-S & OK & 2.50 & 0.53 & yes & 100 & none \\
+MobileOne-S0 & OK & 1.08 & 1.00 & yes & 100 & none \\
+EfficientNet-Lite0 & OK & 3.70 & 2.01 & yes & 100 & none \\
+RepViT-M0.9 & OK & 4.63 & 2.58 & yes & 100 & none \\
+FastViT-T8 & OK & 3.33 & 3.88 & no & 100 & none \\
+MicroPathMamba-CNN (no SSM) & OK & 2.17 & 2.01 & yes & 100 & none \\
+MicroPathMamba (ours) & OK & 2.60 & 2.01 & yes & 75 & Conv$\times$12, Transpose$\times$2, Split$\times$2, Sub$\times$2 \\
 \bottomrule
 \end{tabular}}

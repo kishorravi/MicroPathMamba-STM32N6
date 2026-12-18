@@ -1,0 +1,16 @@
+model,params_M,gmacs,int8_weights_MB,fp32_MB,onnx_nodes,onnx_fp32_MB,bad_ops,onnx_int8_MB
+micropathmamba,2.349,0.32,2.35,9.4,428.0,9.35655,none,2.852899
+micropathmamba_cnn,1.918,0.298,1.92,7.67,215.0,7.595028,none,2.284303
+micropathmamba_tiny,0.951,0.177,0.95,3.81,,,,
+micropathmamba_w15,2.963,0.35,2.96,11.85,,,,
+mobilenetv3_s,1.527,0.058,1.53,6.11,159.0,6.088958,none,
+mobilenetv4_s,2.505,0.189,2.5,10.02,125.0,9.95893,none,
+mobileone_s0,1.063,0.274,1.06,4.25,128.0,4.249016,none,
+efficientnet_lite0,3.383,0.397,3.38,13.53,194.0,13.418696,none,
+repvit_m0_9,4.686,0.815,4.69,18.74,463.0,11.757432,none,
+fastvit_t8,3.234,0.525,3.23,12.94,262.0,12.936889,none,
+mobilenetv4_m,8.446,0.838,8.45,33.78,,,,
+efficientvit_b1,7.515,0.527,7.52,30.06,,,,
+resnet50,23.526,4.109,23.53,94.11,,,,
+convnextv2_t,27.873,4.47,27.87,111.49,,,,
+swin_t,27.526,4.508,27.53,110.11,,,,

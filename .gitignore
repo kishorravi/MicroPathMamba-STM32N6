@@ -17,3 +17,6 @@ paper/*.out
 paper/*.pdf
 paper/results_summary.md
 runs_smoke/
+runs_demo/
+results_demo/
+figures_demo/

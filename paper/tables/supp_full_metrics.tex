@@ -1,0 +1,13 @@
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccccr}
+\toprule
+Model & Acc (\%) & Bal. Acc (\%) & Macro-F1 & MCC & $\kappa$ & AUC & ECE (\%) & Brier & NLL & $n$ \\
+\midrule
+MambaVision-T & 97.02 & 96.05 & 0.959 & 0.966 & 0.966 & 0.9971 & 9.67 & 0.058 & 0.196 & 1 \\
+ConvNeXt V2-T & 96.57 & 95.20 & 0.951 & 0.961 & 0.961 & 0.9869 & 6.81 & 0.066 & 0.216 & 1 \\
+MobileNetV3-S & 95.50 & 94.24 & 0.940 & 0.949 & 0.948 & 0.9908 & 7.41 & 0.075 & 0.227 & 1 \\
+MicroPathMamba-CNN (no SSM) & 93.97 & 92.88 & 0.924 & 0.932 & 0.931 & 0.9938 & 6.42 & 0.096 & 0.259 & 1 \\
+MicroPathMamba (no KD) & 95.79 & 94.51 & 0.941 & 0.952 & 0.952 & 0.9946 & 7.45 & 0.071 & 0.215 & 1 \\
+MicroPathMamba (KD) & 94.85 & 93.95 & 0.932 & 0.941 & 0.941 & 0.9938 & 8.60 & 0.089 & 0.262 & 1 \\
+\bottomrule
+\end{tabular}}
