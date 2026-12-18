@@ -57,7 +57,10 @@ for name in a.models:
         r["gpu_img_per_s_bs64"] = round(64 / ms * 1e3, 1)
         m = g.cpu()
     torch.set_num_threads(1)
-    r["cpu1t_ms_bs1"] = round(latency(m, torch.randn(1, 3, a.img, a.img), n=20, warm=5), 1)
+    try:   # the official mamba-ssm selective scan is CUDA-only, so MambaVision has no CPU latency
+        r["cpu1t_ms_bs1"] = round(latency(m, torch.randn(1, 3, a.img, a.img), n=20, warm=5), 1)
+    except RuntimeError as e:
+        r["cpu1t_ms_bs1"] = float("nan"); print(name, "cpu latency failed:", str(e)[:120])
     rows.append(r); print(r, flush=True)
 Path(a.out).parent.mkdir(parents=True, exist_ok=True)
 pd.DataFrame(rows).to_csv(a.out, index=False)
