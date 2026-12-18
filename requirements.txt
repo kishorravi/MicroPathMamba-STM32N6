@@ -12,6 +12,7 @@ scikit-learn
 scipy
 pandas
 matplotlib
+adjustText           # non-overlapping labels in scripts/make_figures.py (optional)
 pillow
 # VMamba: clone github.com/MzeroMiko/VMamba and build its kernels (see README)
 google-api-python-client   # Kaggle -> Google Drive upload (scripts/drive_upload.py)

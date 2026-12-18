@@ -75,4 +75,9 @@ python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropat
     mobilenetv4_m mobilenetv4_s mobileone_s0 efficientnet_lite0 repvit_m0_9 fastvit_t8 convnextv2_t swin_t efficientvit_b1 resnet50 --out results/complexity.csv
 python scripts/stats.py --runs runs --ref "$(basename "$(dirname "${STUDENT:-runs/none/f0_s1}")")" || echo "(stats skipped: not enough runs yet)"
 python scripts/fill_manuscript.py
+
+stamp "6. Figures (paper/figures) and Tier-B import"
+[ -n "$(ls stm32/tierB_analyze/*.csv 2>/dev/null)" ] && python scripts/import_tierb.py --csv stm32/tierB_analyze/*.csv && python scripts/fill_manuscript.py
+python scripts/arch_diagram.py || echo "(arch_diagram failed: see log)"
+python scripts/make_figures.py --runs runs --results results || echo "(make_figures failed: see log)"
 stamp "DONE. Log: $LOG"

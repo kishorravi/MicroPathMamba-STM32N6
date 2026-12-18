@@ -130,11 +130,15 @@ Three choices make the network quantization-friendly:
 \end{itemize}
 The network has \resStudentParams\,M parameters (\resStudentIntEightMB\,MB of INT8 weights). Two ablations isolate the design choices: the same network without the SSM blocks (\emph{MicroPathMamba-CNN}), and a 0.95\,M-parameter variant with a smaller backbone trained from scratch (\emph{MicroPathMamba-tiny}).
 
-\begin{figure}[t]\centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{2.5cm}\todo{Fig.~1: architecture diagram (CNN stages $\rightarrow$ 2$\times$ SSD-Mamba blocks $\rightarrow$ head) with the matrix-form mixer inset}\vspace{2.5cm}}}
-\caption{MicroPathMamba. The selective scan in the mixer is computed as the static matrix product of Eq.~\eqref{eq:bi}.}
+\begin{figure*}[t]\centering
+\IfFileExists{figures/fig00_architecture.pdf}{\includegraphics[width=\textwidth]{figures/fig00_architecture.pdf}}{\fbox{\todo{run scripts/arch\_diagram.py}}}
+\caption{MicroPathMamba. An ImageNet-pretrained MobileNetV2-1.0 backbone reduces a $224\times224$ H\&E patch to $7\times7\times320$; a $1\times1$ projection maps it to 160 channels and two SSD-Mamba blocks mix the 49 tokens globally before the classifier. Inset: the selective scan in the mixer is computed as the static matrix product of Eq.~\eqref{eq:bi}, using only MatMul, Mul, Sub, Abs, Exp and Sigmoid.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
+
+% matrix-form proof and operator inventory (scripts/model_figures.py; no training needed)
+\InputIfFileExists{figures/tex/figM1_ssd_equivalence.tex}{}{}
+\InputIfFileExists{figures/tex/figM3_onnx_operator_inventory.tex}{}{}
 
 \paragraph{Knowledge distillation}
 The student is trained on the same folds with
@@ -161,6 +165,13 @@ We measure latency with on-target validation (mean, SD and p95 over 100 runs). E
 \label{tab:tierA}
 \input{tables/tierA}
 \end{table}
+% result figures (scripts/make_figures.py; each is skipped until its inputs exist)
+\InputIfFileExists{figures/tex/fig02_tierA_external_performance.tex}{}{}
+\InputIfFileExists{figures/tex/fig04_accuracy_vs_cost_pareto.tex}{}{}
+\InputIfFileExists{figures/tex/fig05_confusion_matrices.tex}{}{}
+\InputIfFileExists{figures/tex/fig07_roc_pr_curves.tex}{}{}
+\InputIfFileExists{figures/tex/fig08_reliability_diagrams.tex}{}{}
+\InputIfFileExists{figures/tex/fig13_paired_differences_forest.tex}{}{}
 \todo{Write from paper/results\_summary.md:}
 \begin{itemize}
 \item the ranking on the external set;
@@ -172,10 +183,11 @@ We measure latency with on-target validation (mean, SD and p95 over 100 runs). E
 
 \subsection{Tier B: deployability on the STM32N6}
 \begin{table}[t]\centering\small
-\caption{ST Edge AI Core analysis for the STM32N6 Neural-ART target (INT8, $224^2$).}
+\caption{ST Edge AI Core v\resSTVersion\ analysis for the STM32N6 Neural-ART target (STM32N6570-DK memory pool, INT8, $224^2$). Weights execute in place from external flash for every model; ``Activ.\ on-chip'': all activations fit the on-chip RAM with no spill to external PSRAM. NPU epochs: share of Neural-ART epochs run fully on the NPU. CPU-fallback ops: most frequent operators in software or hybrid epochs (Quantize/Dequantize omitted). $^{\ddagger}$Analysis failed: the INT8 graph stops with a Neural-ART compiler internal error and the FP32 graph gave no result within 3.5\,h; reported as a result, not as missing data.}
 \label{tab:tierB}
 \input{tables/tierB}
 \end{table}
+\InputIfFileExists{figures/tex/fig18_stm32_memory_and_npu_mapping.tex}{}{}
 
 \subsection{Tier C: on-device performance}
 \begin{table}[t]\centering\small
@@ -183,8 +195,11 @@ We measure latency with on-target validation (mean, SD and p95 over 100 runs). E
 \label{tab:tierC}
 \input{tables/tierC}
 \end{table}
+\InputIfFileExists{figures/tex/fig17_int8_quantisation.tex}{}{}
+\InputIfFileExists{figures/tex/fig19_stm32_latency_energy.tex}{}{}
 
 \subsection{Ablations}
+\InputIfFileExists{figures/tex/fig12_ablation_student.tex}{}{}
 \todo{(i) number of SSM blocks 0/1/2/3; (ii) state size $N\in\{8,16,32\}$; (iii) causal vs bidirectional mixer; (iv) KD teacher: MambaVision-T vs VMamba-T vs ConvNeXt V2-T; (v) $\Delta$ parameterisation: sigmoid vs softplus under INT8.}
 
 %% ------------------------------------------------------------------------------
@@ -222,6 +237,23 @@ NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456)
 
 \section*{Declaration of generative AI use}
 \todo{Elsevier requires a statement if AI tools were used in preparing the manuscript; describe the use and confirm the authors reviewed and take responsibility for the content.}
+
+%% ------------------------------------------------------------------------------
+\appendix
+\section{Supplementary figures}
+% generated; every figure is skipped until its inputs exist
+\InputIfFileExists{figures/tex/fig01_class_distribution.tex}{}{}
+\InputIfFileExists{figures/tex/fig03_internal_vs_external_gap.tex}{}{}
+\InputIfFileExists{figures/tex/fig06_per_class_f1_heatmap.tex}{}{}
+\InputIfFileExists{figures/tex/fig09_ece_before_after_temperature.tex}{}{}
+\InputIfFileExists{figures/tex/fig10_selective_prediction.tex}{}{}
+\InputIfFileExists{figures/tex/fig11_training_curves.tex}{}{}
+\InputIfFileExists{figures/tex/fig14_pairwise_mcnemar.tex}{}{}
+\InputIfFileExists{figures/tex/fig15_critical_difference.tex}{}{}
+\InputIfFileExists{figures/tex/fig16_top_confusions.tex}{}{}
+\InputIfFileExists{figures/tex/figM2_student_param_mac_breakdown.tex}{}{}
+\InputIfFileExists{figures/tex/figM4_params_vs_gmacs_budget.tex}{}{}
+\clearpage
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
