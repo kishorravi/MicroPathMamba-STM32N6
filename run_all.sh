@@ -74,4 +74,11 @@ python scripts/complexity.py --models micropathmamba micropathmamba_cnn micropat
     mobileone_s0 efficientnet_lite0 repvit_m0_9 fastvit_t8
 python scripts/stats.py --runs "$RUNS" --ref micropathmamba_kd-$TEACHER
 python scripts/fill_manuscript.py --runs "$RUNS"
+
+# ---- Figures, statistical tests and supplementary tables (re-run after every phase) ----
+# Tier B: copy the ST Edge AI analyze summaries (stm32/tierB_analyze/*.csv) into results/stm32_measurements.json
+python scripts/import_tierb.py --csv stm32/tierB_analyze/*.csv
+python scripts/fill_manuscript.py --runs "$RUNS"
+python scripts/arch_diagram.py                        # Fig. 1 architecture diagram (no data)
+python scripts/make_figures.py --runs "$RUNS"         # result figures + supp tables; PRELIMINARY note until every model has >=3 runs
 # ---- Then follow stm32/README.md for on-board latency, energy and agreement ----

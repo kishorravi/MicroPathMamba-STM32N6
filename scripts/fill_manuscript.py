@@ -123,16 +123,28 @@ def main():
     rows = []
     # The analysed student is the deployed INT8 model (deploy/student_int8.onnx), exported from the
     # distilled checkpoint; deployability depends on the architecture, not on whether KD was used.
-    tier_b_names = {**NAMES, **LIGHT, "micropathmamba": "MicroPathMamba (ours)"}
-    for m in ["vmamba_t", "mambavision_t", "mobilenetv3_s", "mobilenetv4_m", *LIGHT, "micropathmamba"]:
+    tier_b_names = {**NAMES, **LIGHT, "micropathmamba": "MicroPathMamba (ours)", "micropathmamba_cnn": "MicroPathMamba-CNN (no SSM)"}
+    for m in ["vmamba_t", "mambavision_t", "mobilenetv3_s", "mobilenetv4_m", *LIGHT, "micropathmamba_cnn", "micropathmamba"]:
         d = dep.get(m, {})
+        if not d and m == "micropathmamba_cnn":
+            continue
         w, act = d.get("weights_mb"), d.get("activations_mb")
-        fits = XX if w is None or act is None else ("yes" if (act + (w if d.get("weights_internal", True) else 0)) <= 4.2 else "no")
-        rows.append(f"{tier_b_names.get(m, m)} & {d.get('status') or XX} & {fmt(w)} & {fmt(act)} & {fits} & "
-                    f"{fmt(d.get('npu_epochs_pct'), 0)} & {d.get('fallback_ops') or XX} \\\\")
+        if d.get("fits_internal") is not None:      # from scripts/import_tierb.py: no activation spill to external RAM
+            fits = "yes" if d["fits_internal"] else "no"
+        else:
+            fits = XX if w is None or act is None else ("yes" if (act + (w if d.get("weights_internal", True) else 0)) <= 4.2 else "no")
+        status = d.get("status") or XX
+        if status == "FAIL":
+            status = "fail$^{\\ddagger}$"
+            fits = "--"
+        fb = d.get("fallback_ops") or (d.get("failure") if d.get("status") == "FAIL" else None) or XX
+        fb = fb.replace("×", "$\\times$")
+        wt, at = ("--", "--") if d.get("status") == "FAIL" else (fmt(w), fmt(act))
+        rows.append(f"{tier_b_names.get(m, m)} & {status} & {wt} & {at} & {fits} & "
+                    f"{fmt(d.get('npu_epochs_pct'), 0) if d.get('status') != 'FAIL' else '--'} & {fb} \\\\")
     (paper / "tables" / "tierB.tex").write_text(
         "\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lcccccc}\n\\toprule\n"
-        "Model & Status & Weights (MB) & Activ. (MB) & Fits 4.2\\,MB & NPU epochs (\\%) & Fallback ops \\\\\n"
+        "Model & Status & Weights (MB) & Activ. (MB) & Activ. on-chip & NPU epochs (\\%) & CPU-fallback ops \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}}\n")
 
     # ---------------- Tier C ----------------

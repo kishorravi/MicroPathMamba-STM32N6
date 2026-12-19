@@ -1,0 +1,12 @@
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Model & $\Delta$Acc (pp) [95\% CI] & $\Delta$F1 [95\% CI] & $b$/$c$ & McNemar $p$ & Holm $p$ & Wilcoxon $p$ (runs) \\
+\midrule
+MambaVision-T & +2.17 [+1.64, +2.69] & +0.027 [+0.020, +0.033] & 113/269 & 8.7e-16 & 4.3e-15 & -- \\
+ConvNeXt V2-T & +1.73 [+1.23, +2.24] & +0.018 [+0.012, +0.025] & 99/223 & 3.9e-12 & 1.6e-11 & -- \\
+MobileNetV3-S & +0.65 [+0.13, +1.17] & +0.008 [+0.000, +0.015] & 172/219 & 0.02 & 0.02 & -- \\
+MicroPathMamba-CNN (no SSM) & -0.88 [-1.35, -0.38] & -0.009 [-0.015, -0.003] & 194/131 & 0.00056 & 0.0011 & -- \\
+MicroPathMamba (no KD) & +0.95 [+0.53, +1.38] & +0.009 [+0.003, +0.014] & 88/156 & 1.6e-05 & 4.8e-05 & -- \\
+\bottomrule
+\end{tabular}}
