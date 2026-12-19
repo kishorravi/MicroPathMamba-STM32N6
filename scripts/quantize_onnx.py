@@ -40,6 +40,8 @@ ap.add_argument("--fold", type=int, default=0, help="calibrate on the TRAINING p
 ap.add_argument("--n-calib", type=int, default=512)
 ap.add_argument("--img", type=int, default=224)
 ap.add_argument("--keep-decay-float", action="store_true")
+ap.add_argument("--calib", choices=["minmax", "percentile", "entropy"], default="minmax",
+                help="activation calibration; MinMax is the paper's default for every model")
 ap.add_argument("--npu-decay", action="store_true",
                 help="also put QDQ around the decay ops (Sub/Abs/Neg/Exp/Clip), which onnxruntime leaves in float by "
                      "default, so ST Edge AI can map them to the NPU. Use with export_onnx.py --decay-mode linear.")
@@ -78,6 +80,7 @@ folds = pd.read_csv(a.folds)
 quantize_static(pre, a.out, Reader(folds[folds.fold != a.fold], a.img, a.n_calib),
                 quant_format=QuantFormat.QDQ, per_channel=True,
                 activation_type=QuantType.QInt8, weight_type=QuantType.QInt8,
-                calibrate_method=CalibrationMethod.MinMax, nodes_to_exclude=exclude,
+                calibrate_method={"minmax": CalibrationMethod.MinMax, "percentile": CalibrationMethod.Percentile,
+                                  "entropy": CalibrationMethod.Entropy}[a.calib], nodes_to_exclude=exclude,
                 op_types_to_quantize=op_types, extra_options=extra)
 print("wrote", a.out, f"({Path(a.out).stat().st_size / 1e6:.2f} MB)")

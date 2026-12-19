@@ -1,0 +1,517 @@
+{
+ "st_edge_ai_version": "v4.0.1-20581",
+ "npu_mhz": 1000,
+ "deployability": {
+  "vmamba_t": {
+   "status": "OK",
+   "weights_mb": 23.147,
+   "activations_mb": 9.627,
+   "weights_internal": false,
+   "npu_epochs_pct": 37.5,
+   "fallback_ops": "Transpose\u00d780, GlobalAveragePool\u00d740, Add\u00d740, Mul\u00d740",
+   "precision": "int8",
+   "onnx_mb": 31.35,
+   "macc_m": 4115.1,
+   "internal_activations_mb": 2.74,
+   "external_activations_mb": 6.891,
+   "fits_internal": false,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     1.0
+    ],
+    "npuRAM3": [
+     0.0,
+     0.44
+    ],
+    "npuRAM4": [
+     0.0,
+     0.44
+    ],
+    "npuRAM5": [
+     0.0,
+     0.44
+    ],
+    "npuRAM6": [
+     0.0,
+     0.42
+    ],
+    "octoFlash": [
+     23.15,
+     0.0
+    ],
+    "hyperRAM": [
+     0.0,
+     6.89
+    ]
+   },
+   "epochs_total": 550.0,
+   "epochs_hw": 206.0,
+   "epochs_sw": 264.0,
+   "epochs_hybrid": 80.0,
+   "fallback_ops_full": "Transpose x80; DequantizeLinear x40; GlobalAveragePool(float) x40; Add(float) x40; Mul(float) x40; QuantizeLinear x24; Sub(float) x20; Pow(float) x20; Sqrt(float) x20; Reciprocal(float) x20",
+   "analyze_s": 68.0
+  },
+  "mambavision_t": {
+   "status": "FAIL",
+   "weights_mb": null,
+   "activations_mb": null,
+   "weights_internal": false,
+   "npu_epochs_pct": null,
+   "fallback_ops": null,
+   "note_fp32": "FP32 analyse: no result after 3.5 h (timeout)",
+   "precision": "int8",
+   "onnx_mb": 37.79,
+   "macc_m": null,
+   "internal_activations_mb": null,
+   "external_activations_mb": null,
+   "fits_internal": null,
+   "memory_map": null,
+   "epochs_total": null,
+   "epochs_hw": null,
+   "epochs_sw": null,
+   "epochs_hybrid": null,
+   "fallback_ops_full": null,
+   "analyze_s": 55.0,
+   "failure": "rc=4294967295"
+  },
+  "mobilenetv3_s": {
+   "status": "OK",
+   "weights_mb": 1.559,
+   "activations_mb": 1.579,
+   "weights_internal": false,
+   "npu_epochs_pct": 74.4,
+   "fallback_ops": "HardSigmoid\u00d78",
+   "precision": "int8",
+   "onnx_mb": 1.86,
+   "macc_m": 73.7,
+   "internal_activations_mb": 1.58,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     0.77
+    ],
+    "npuRAM4": [
+     0.0,
+     0.38
+    ],
+    "npuRAM5": [
+     0.0,
+     0.43
+    ],
+    "octoFlash": [
+     1.56,
+     0.0
+    ]
+   },
+   "epochs_total": 125.0,
+   "epochs_hw": 93.0,
+   "epochs_sw": 32.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": "QuantizeLinear x16; DequantizeLinear x8; HardSigmoid(float) x8",
+   "analyze_s": 54.0
+  },
+  "mobilenetv4_m": {
+   "status": "OK",
+   "weights_mb": 8.834,
+   "activations_mb": 1.376,
+   "weights_internal": false,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "precision": "int8",
+   "onnx_mb": 9.13,
+   "macc_m": 852.3,
+   "internal_activations_mb": 1.37,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     0.57
+    ],
+    "npuRAM4": [
+     0.0,
+     0.38
+    ],
+    "npuRAM5": [
+     0.0,
+     0.42
+    ],
+    "octoFlash": [
+     8.83,
+     0.0
+    ]
+   },
+   "epochs_total": 79.0,
+   "epochs_hw": 79.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": null,
+   "analyze_s": 76.0
+  },
+  "mobilenetv4_s": {
+   "status": "OK",
+   "weights_mb": 2.499,
+   "activations_mb": 0.526,
+   "weights_internal": false,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "precision": "int8",
+   "onnx_mb": 2.8,
+   "macc_m": 193.9,
+   "internal_activations_mb": 0.52,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "npuRAM4": [
+     0.0,
+     0.14
+    ],
+    "npuRAM5": [
+     0.0,
+     0.38
+    ],
+    "octoFlash": [
+     2.5,
+     0.0
+    ]
+   },
+   "epochs_total": 48.0,
+   "epochs_hw": 48.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": null,
+   "analyze_s": 38.0
+  },
+  "mobileone_s0": {
+   "status": "OK",
+   "weights_mb": 1.081,
+   "activations_mb": 1.005,
+   "weights_internal": false,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "precision": "int8",
+   "onnx_mb": 1.29,
+   "macc_m": 289.9,
+   "internal_activations_mb": 1.0,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     0.57
+    ],
+    "npuRAM5": [
+     0.0,
+     0.43
+    ],
+    "octoFlash": [
+     1.08,
+     0.0
+    ]
+   },
+   "epochs_total": 46.0,
+   "epochs_hw": 46.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": null,
+   "analyze_s": 29.0
+  },
+  "efficientnet_lite0": {
+   "status": "OK",
+   "weights_mb": 3.704,
+   "activations_mb": 2.01,
+   "weights_internal": false,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "precision": "int8",
+   "onnx_mb": 3.81,
+   "macc_m": 412.6,
+   "internal_activations_mb": 2.01,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     1.0
+    ],
+    "npuRAM3": [
+     0.0,
+     0.15
+    ],
+    "npuRAM4": [
+     0.0,
+     0.43
+    ],
+    "npuRAM5": [
+     0.0,
+     0.43
+    ],
+    "octoFlash": [
+     3.7,
+     0.0
+    ]
+   },
+   "epochs_total": 51.0,
+   "epochs_hw": 51.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": null,
+   "analyze_s": 25.0
+  },
+  "repvit_m0_9": {
+   "status": "OK",
+   "weights_mb": 4.631,
+   "activations_mb": 2.579,
+   "weights_internal": false,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "precision": "int8",
+   "onnx_mb": 5.52,
+   "macc_m": 932.4,
+   "internal_activations_mb": 2.58,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     1.0
+    ],
+    "npuRAM3": [
+     0.0,
+     0.29
+    ],
+    "npuRAM4": [
+     0.0,
+     0.43
+    ],
+    "npuRAM5": [
+     0.0,
+     0.44
+    ],
+    "npuRAM6": [
+     0.0,
+     0.42
+    ],
+    "octoFlash": [
+     4.63,
+     0.0
+    ]
+   },
+   "epochs_total": 197.0,
+   "epochs_hw": 197.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": null,
+   "analyze_s": 134.0
+  },
+  "fastvit_t8": {
+   "status": "OK",
+   "weights_mb": 3.325,
+   "activations_mb": 3.884,
+   "weights_internal": false,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "precision": "int8",
+   "onnx_mb": 3.67,
+   "macc_m": 626.1,
+   "internal_activations_mb": 2.74,
+   "external_activations_mb": 1.148,
+   "fits_internal": false,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     1.0
+    ],
+    "npuRAM3": [
+     0.0,
+     0.44
+    ],
+    "npuRAM4": [
+     0.0,
+     0.44
+    ],
+    "npuRAM5": [
+     0.0,
+     0.44
+    ],
+    "npuRAM6": [
+     0.0,
+     0.42
+    ],
+    "octoFlash": [
+     3.33,
+     0.0
+    ],
+    "hyperRAM": [
+     0.0,
+     1.15
+    ]
+   },
+   "epochs_total": 141.0,
+   "epochs_hw": 141.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "fallback_ops_full": null,
+   "analyze_s": 42.0
+  },
+  "micropathmamba": {
+   "status": "OK",
+   "weights_mb": 2.602,
+   "activations_mb": 2.014,
+   "weights_internal": false,
+   "npu_epochs_pct": 75.0,
+   "fallback_ops": "Conv\u00d712, Transpose\u00d72, Split\u00d72, Sub\u00d72",
+   "precision": "int8",
+   "onnx_mb": 2.85,
+   "macc_m": 491.0,
+   "internal_activations_mb": 2.02,
+   "external_activations_mb": 0.0,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     1.0
+    ],
+    "npuRAM3": [
+     0.0,
+     0.15
+    ],
+    "npuRAM4": [
+     0.0,
+     0.43
+    ],
+    "npuRAM5": [
+     0.0,
+     0.44
+    ],
+    "octoFlash": [
+     2.6,
+     0.0
+    ]
+   },
+   "epochs_total": 128.0,
+   "epochs_hw": 96.0,
+   "epochs_sw": 28.0,
+   "epochs_hybrid": 4.0,
+   "fallback_ops_full": "Conv x12; DequantizeLinear x4; QuantizeLinear x4; Transpose x2; Split x2; Sub(float) x2; Abs(float) x2; Mul(float) x2; Exp(float) x2",
+   "analyze_s": null
+  },
+  "micropathmamba_cnn": {
+   "status": "OK",
+   "precision": "int8",
+   "onnx_mb": 2.28,
+   "macc_m": 312.7,
+   "weights_mb": 2.17,
+   "activations_mb": 2.01,
+   "internal_activations_mb": 2.01,
+   "external_activations_mb": 0.0,
+   "weights_internal": false,
+   "fits_internal": true,
+   "memory_map": {
+    "cpuRAM2": [
+     0.0,
+     1.0
+    ],
+    "npuRAM3": [
+     0.0,
+     0.15
+    ],
+    "npuRAM4": [
+     0.0,
+     0.43
+    ],
+    "npuRAM5": [
+     0.0,
+     0.43
+    ],
+    "octoFlash": [
+     2.17,
+     0.0
+    ]
+   },
+   "epochs_total": 56.0,
+   "epochs_hw": 56.0,
+   "epochs_sw": 0.0,
+   "epochs_hybrid": 0.0,
+   "npu_epochs_pct": 100.0,
+   "fallback_ops": "none",
+   "fallback_ops_full": null,
+   "analyze_s": 27.0
+  }
+ },
+ "on_device": {
+  "mobilenetv3_s": {
+   "label": "MobileNetV3-Small",
+   "fp32_metrics": "results/mobilenetv3_s_fp32/metrics.json",
+   "int8_metrics": "results/mobilenetv3_s_int8/metrics.json"
+  },
+  "mobilenetv4_s": {
+   "label": "MobileNetV4-Conv-S",
+   "fp32_metrics": "results/mobilenetv4_s_fp32/metrics.json",
+   "int8_metrics": "results/mobilenetv4_s_int8/metrics.json"
+  },
+  "mobileone_s0": {
+   "label": "MobileOne-S0",
+   "fp32_metrics": "results/mobileone_s0_fp32/metrics.json",
+   "int8_metrics": "results/mobileone_s0_int8/metrics.json"
+  },
+  "efficientnet_lite0": {
+   "label": "EfficientNet-Lite0",
+   "fp32_metrics": "results/efficientnet_lite0_fp32/metrics.json",
+   "int8_metrics": "results/efficientnet_lite0_int8/metrics.json"
+  },
+  "repvit_m0_9": {
+   "label": "RepViT-M0.9",
+   "fp32_metrics": "results/repvit_m0_9_fp32/metrics.json",
+   "int8_metrics": "results/repvit_m0_9_int8/metrics.json"
+  },
+  "fastvit_t8": {
+   "label": "FastViT-T8",
+   "fp32_metrics": "results/fastvit_t8_fp32/metrics.json",
+   "int8_metrics": "results/fastvit_t8_int8/metrics.json",
+   "mark": "$^{\\S}$"
+  },
+  "micropathmamba_cnn": {
+   "label": "MicroPathMamba-CNN",
+   "fp32_metrics": "results/micropathmamba_cnn_fp32/metrics.json",
+   "int8_metrics": "results/micropathmamba_cnn_int8/metrics.json"
+  },
+  "micropathmamba_nokd": {
+   "label": "MicroPathMamba, no KD",
+   "fp32_metrics": "results/micropathmamba_fp32/metrics.json",
+   "int8_metrics": "results/student_nokd_int8/metrics.json",
+   "deploy_key": "micropathmamba"
+  },
+  "micropathmamba_int8": {
+   "label": "MicroPathMamba, KD",
+   "fp32_metrics": "results/micropathmamba_kd-mambavision_t_fp32/metrics.json",
+   "int8_metrics": "results/student_int8/metrics.json",
+   "latency_ms": 30.6,
+   "ram_mb": 1.44,
+   "latency_source": "board farm, architecture-only weights"
+  },
+  "micropathmamba_nokd_npudecay": {
+   "label": "MicroPathMamba, no KD, all-INT8 decay",
+   "fp32_metrics": "results/micropathmamba_lin_fp32/metrics.json",
+   "int8_metrics": "results/student_nokd_int8_npudecay/metrics.json",
+   "weights_mb": 2.69,
+   "activations_mb": 1.44,
+   "npu_epochs_pct": "--",
+   "mark": "$^{*}$"
+  },
+  "micropathmamba_npudecay": {
+   "label": "MicroPathMamba, KD, all-INT8 decay",
+   "fp32_metrics": "results/micropathmamba_kd-mambavision_t_lin_fp32/metrics.json",
+   "int8_metrics": "results/student_int8_npudecay/metrics.json",
+   "weights_mb": 2.69,
+   "activations_mb": 1.44,
+   "npu_epochs_pct": "--",
+   "mark": "$^{*}$"
+  }
+ },
+ "board": "STM32N6570-DK",
+ "cpu_mhz": 800
+}
