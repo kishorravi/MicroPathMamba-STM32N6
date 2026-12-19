@@ -276,7 +276,7 @@ def fig_pareto(S, out, idx, A):
                         ms=9 if fs.marker(r.model) == "*" else 5, mec="white", mew=.5, capsize=1.5, lw=.8)
         texts = []
         for _, r in d.iterrows():
-            if r.model in key_models(S, 3) or len(d) <= 8:
+            if r.model in key_models(S, 3) or len(d) <= 14:
                 texts.append(ax.text(r[c], r.ext_acc, fs.label(r.model), fontsize=5.8))
         try:   # pip install adjustText: moves labels off each other and off the markers
             from adjustText import adjust_text
