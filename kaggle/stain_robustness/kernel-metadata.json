@@ -1,0 +1,14 @@
+{
+  "id": "kishorravi/micropathmamba-stain-robustness",
+  "title": "micropathmamba-stain-robustness",
+  "code_file": "stain_robustness_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["imrankhan77/crc-val-he-7k"],
+  "competition_sources": [],
+  "kernel_sources": ["kishorravi/micropathmamba-train-4", "kishorravi/micropathmamba-train-3", "kishorravi/mamba-ssm-wheels"]
+}
