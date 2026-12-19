@@ -1,445 +1,122 @@
 {
- "st_edge_ai_version": "v4.0.1-20581",
+ "_how_to_use": "Copy to results/stm32_measurements.json and replace null with your measured values. Leave null for anything not measured yet; it stays XX in the paper.",
+ "_tierB_source": "stedgeai analyze --target stm32n6 --st-neural-art (profile default, stm32n6.mpool = STM32N6570-DK) with ST Edge AI Core v4.0.1-20581 on 18 Dec 2026. INT8 QDQ per-channel, architecture-only weights (ImageNet/random) and synthetic calibration: memory and NPU/CPU mapping are graph properties; accuracy is not. Weights are placed in external octo-flash by the default memory pool for every model, so weights_internal=false. Note: the default pool exposes only 2.75 MB of internal RAM to activations (cpuRAM2 1 MB + npuRAM3-6 4x448 kB); FastViT-T8 spills 1.15 MB of activations to PSRAM although its 3.88 MB total is below 4.2 MB.",
+ "st_edge_ai_version": "4.0.1",
  "npu_mhz": 1000,
+ "_clocks_source": "Model Bench run 0d95599c (STM32N6570-DK board farm, ST Edge AI Core 4.1.0): mcu_freq=800MHz, npu_freq=1000MHz, nic_freq=900MHz, noc_freq=400MHz",
  "deployability": {
   "vmamba_t": {
-   "status": "OK",
-   "weights_mb": 23.147,
-   "activations_mb": 9.627,
-   "weights_internal": false,
-   "npu_epochs_pct": 37.5,
-   "fallback_ops": "Transpose\u00d780, GlobalAveragePool\u00d740, Add\u00d740, Mul\u00d740",
-   "precision": "int8",
-   "onnx_mb": 31.35,
-   "macc_m": 4115.1,
-   "internal_activations_mb": 2.74,
-   "external_activations_mb": 6.891,
-   "fits_internal": false,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     1.0
-    ],
-    "npuRAM3": [
-     0.0,
-     0.44
-    ],
-    "npuRAM4": [
-     0.0,
-     0.44
-    ],
-    "npuRAM5": [
-     0.0,
-     0.44
-    ],
-    "npuRAM6": [
-     0.0,
-     0.42
-    ],
-    "octoFlash": [
-     23.15,
-     0.0
-    ],
-    "hyperRAM": [
-     0.0,
-     6.89
-    ]
-   },
-   "epochs_total": 550.0,
-   "epochs_hw": 206.0,
-   "epochs_sw": 264.0,
-   "epochs_hybrid": 80.0,
-   "fallback_ops_full": "Transpose x80; DequantizeLinear x40; GlobalAveragePool(float) x40; Add(float) x40; Mul(float) x40; QuantizeLinear x24; Sub(float) x20; Pow(float) x20; Sqrt(float) x20; Reciprocal(float) x20",
-   "analyze_s": 68.0
-  },
-  "mambavision_t": {
-   "status": "FAIL",
+   "status": "pending",
    "weights_mb": null,
    "activations_mb": null,
    "weights_internal": false,
    "npu_epochs_pct": null,
    "fallback_ops": null,
-   "note_fp32": "FP32 analyse: no result after 3.5 h (timeout)",
-   "precision": "int8",
-   "onnx_mb": 37.79,
-   "macc_m": null,
-   "internal_activations_mb": null,
-   "external_activations_mb": null,
-   "fits_internal": null,
-   "memory_map": null,
-   "epochs_total": null,
-   "epochs_hw": null,
-   "epochs_sw": null,
-   "epochs_hybrid": null,
-   "fallback_ops_full": null,
-   "analyze_s": 55.0,
-   "failure": "rc=4294967295"
+   "_note": "FP32 ONNX exports (83,183 nodes, 149 MB). First INT8 file lost the scan branches in onnxruntime pre-processing; its analysis is invalid. Re-quantization without pre-processing in progress."
+  },
+  "mambavision_t": {
+   "status": "fail",
+   "weights_mb": null,
+   "activations_mb": null,
+   "weights_internal": false,
+   "npu_epochs_pct": null,
+   "fallback_ops": "compiler internal error",
+   "_note": "8,190-node graph (894 Einsum, 2,652 Gather from the unrolled scan); INT8 37.8 MB ONNX. INT8: Neural-ART INTERNAL ERROR 'in_4 not found in _norm_BatchNormalization_output_0' after 55 s. FP32: analyze did not finish within 3.5 h."
   },
   "mobilenetv3_s": {
    "status": "OK",
-   "weights_mb": 1.559,
-   "activations_mb": 1.579,
+   "weights_mb": 1.56,
+   "activations_mb": 1.58,
    "weights_internal": false,
-   "npu_epochs_pct": 74.4,
-   "fallback_ops": "HardSigmoid\u00d78",
-   "precision": "int8",
-   "onnx_mb": 1.86,
-   "macc_m": 73.7,
-   "internal_activations_mb": 1.58,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     0.77
-    ],
-    "npuRAM4": [
-     0.0,
-     0.38
-    ],
-    "npuRAM5": [
-     0.0,
-     0.43
-    ],
-    "octoFlash": [
-     1.56,
-     0.0
-    ]
-   },
-   "epochs_total": 125.0,
-   "epochs_hw": 93.0,
-   "epochs_sw": 32.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": "QuantizeLinear x16; DequantizeLinear x8; HardSigmoid(float) x8",
-   "analyze_s": 54.0
+   "npu_epochs_pct": 74,
+   "fallback_ops": "HardSigmoid (float, SE)"
   },
   "mobilenetv4_m": {
    "status": "OK",
-   "weights_mb": 8.834,
-   "activations_mb": 1.376,
+   "weights_mb": 8.83,
+   "activations_mb": 1.38,
    "weights_internal": false,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "precision": "int8",
-   "onnx_mb": 9.13,
-   "macc_m": 852.3,
-   "internal_activations_mb": 1.37,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     0.57
-    ],
-    "npuRAM4": [
-     0.0,
-     0.38
-    ],
-    "npuRAM5": [
-     0.0,
-     0.42
-    ],
-    "octoFlash": [
-     8.83,
-     0.0
-    ]
-   },
-   "epochs_total": 79.0,
-   "epochs_hw": 79.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": null,
-   "analyze_s": 76.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none"
   },
   "mobilenetv4_s": {
    "status": "OK",
-   "weights_mb": 2.499,
-   "activations_mb": 0.526,
+   "weights_mb": 2.5,
+   "activations_mb": 0.53,
    "weights_internal": false,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "precision": "int8",
-   "onnx_mb": 2.8,
-   "macc_m": 193.9,
-   "internal_activations_mb": 0.52,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "npuRAM4": [
-     0.0,
-     0.14
-    ],
-    "npuRAM5": [
-     0.0,
-     0.38
-    ],
-    "octoFlash": [
-     2.5,
-     0.0
-    ]
-   },
-   "epochs_total": 48.0,
-   "epochs_hw": 48.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": null,
-   "analyze_s": 38.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none"
   },
   "mobileone_s0": {
    "status": "OK",
-   "weights_mb": 1.081,
-   "activations_mb": 1.005,
+   "weights_mb": 1.08,
+   "activations_mb": 1.0,
    "weights_internal": false,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "precision": "int8",
-   "onnx_mb": 1.29,
-   "macc_m": 289.9,
-   "internal_activations_mb": 1.0,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     0.57
-    ],
-    "npuRAM5": [
-     0.0,
-     0.43
-    ],
-    "octoFlash": [
-     1.08,
-     0.0
-    ]
-   },
-   "epochs_total": 46.0,
-   "epochs_hw": 46.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": null,
-   "analyze_s": 29.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none"
   },
   "efficientnet_lite0": {
    "status": "OK",
-   "weights_mb": 3.704,
+   "weights_mb": 3.7,
    "activations_mb": 2.01,
    "weights_internal": false,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "precision": "int8",
-   "onnx_mb": 3.81,
-   "macc_m": 412.6,
-   "internal_activations_mb": 2.01,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     1.0
-    ],
-    "npuRAM3": [
-     0.0,
-     0.15
-    ],
-    "npuRAM4": [
-     0.0,
-     0.43
-    ],
-    "npuRAM5": [
-     0.0,
-     0.43
-    ],
-    "octoFlash": [
-     3.7,
-     0.0
-    ]
-   },
-   "epochs_total": 51.0,
-   "epochs_hw": 51.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": null,
-   "analyze_s": 25.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none"
   },
   "repvit_m0_9": {
    "status": "OK",
-   "weights_mb": 4.631,
-   "activations_mb": 2.579,
+   "weights_mb": 4.63,
+   "activations_mb": 2.58,
    "weights_internal": false,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "precision": "int8",
-   "onnx_mb": 5.52,
-   "macc_m": 932.4,
-   "internal_activations_mb": 2.58,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     1.0
-    ],
-    "npuRAM3": [
-     0.0,
-     0.29
-    ],
-    "npuRAM4": [
-     0.0,
-     0.43
-    ],
-    "npuRAM5": [
-     0.0,
-     0.44
-    ],
-    "npuRAM6": [
-     0.0,
-     0.42
-    ],
-    "octoFlash": [
-     4.63,
-     0.0
-    ]
-   },
-   "epochs_total": 197.0,
-   "epochs_hw": 197.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": null,
-   "analyze_s": 134.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none"
   },
   "fastvit_t8": {
    "status": "OK",
-   "weights_mb": 3.325,
-   "activations_mb": 3.884,
+   "weights_mb": 3.33,
+   "activations_mb": 3.88,
    "weights_internal": false,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "precision": "int8",
-   "onnx_mb": 3.67,
-   "macc_m": 626.1,
-   "internal_activations_mb": 2.74,
-   "external_activations_mb": 1.148,
-   "fits_internal": false,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     1.0
-    ],
-    "npuRAM3": [
-     0.0,
-     0.44
-    ],
-    "npuRAM4": [
-     0.0,
-     0.44
-    ],
-    "npuRAM5": [
-     0.0,
-     0.44
-    ],
-    "npuRAM6": [
-     0.0,
-     0.42
-    ],
-    "octoFlash": [
-     3.33,
-     0.0
-    ],
-    "hyperRAM": [
-     0.0,
-     1.15
-    ]
-   },
-   "epochs_total": 141.0,
-   "epochs_hw": 141.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "fallback_ops_full": null,
-   "analyze_s": 42.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none (1.15 MB activations in PSRAM)"
   },
   "micropathmamba": {
    "status": "OK",
-   "weights_mb": 2.602,
-   "activations_mb": 2.014,
+   "weights_mb": 2.6,
+   "activations_mb": 2.01,
    "weights_internal": false,
-   "npu_epochs_pct": 75.0,
-   "fallback_ops": "Conv\u00d712, Transpose\u00d72, Split\u00d72, Sub\u00d72",
-   "precision": "int8",
-   "onnx_mb": 2.85,
-   "macc_m": 491.0,
-   "internal_activations_mb": 2.02,
-   "external_activations_mb": 0.0,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     1.0
-    ],
-    "npuRAM3": [
-     0.0,
-     0.15
-    ],
-    "npuRAM4": [
-     0.0,
-     0.43
-    ],
-    "npuRAM5": [
-     0.0,
-     0.44
-    ],
-    "octoFlash": [
-     2.6,
-     0.0
-    ]
-   },
-   "epochs_total": 128.0,
-   "epochs_hw": 96.0,
-   "epochs_sw": 28.0,
-   "epochs_hybrid": 4.0,
-   "fallback_ops_full": "Conv x12; DequantizeLinear x4; QuantizeLinear x4; Transpose x2; Split x2; Sub(float) x2; Abs(float) x2; Mul(float) x2; Exp(float) x2",
-   "analyze_s": null
+   "npu_epochs_pct": 75,
+   "fallback_ops": "SSM decay Sub/Abs/Mul/Exp (float), 12 small Conv"
   },
   "micropathmamba_cnn": {
    "status": "OK",
-   "precision": "int8",
-   "onnx_mb": 2.28,
-   "macc_m": 312.7,
    "weights_mb": 2.17,
    "activations_mb": 2.01,
-   "internal_activations_mb": 2.01,
-   "external_activations_mb": 0.0,
    "weights_internal": false,
-   "fits_internal": true,
-   "memory_map": {
-    "cpuRAM2": [
-     0.0,
-     1.0
-    ],
-    "npuRAM3": [
-     0.0,
-     0.15
-    ],
-    "npuRAM4": [
-     0.0,
-     0.43
-    ],
-    "npuRAM5": [
-     0.0,
-     0.43
-    ],
-    "octoFlash": [
-     2.17,
-     0.0
-    ]
-   },
-   "epochs_total": 56.0,
-   "epochs_hw": 56.0,
-   "epochs_sw": 0.0,
-   "epochs_hybrid": 0.0,
-   "npu_epochs_pct": 100.0,
-   "fallback_ops": "none",
-   "fallback_ops_full": null,
-   "analyze_s": 27.0
+   "npu_epochs_pct": 100,
+   "fallback_ops": "none"
+  }
+ },
+ "model_bench": {
+  "_note": "ST Edge AI Model Bench (real STM32N6570-DK in ST's board farm), run 0d95599c-0e8b-4ec8-bfb3-163a28bc35a4, 19 Dec 2026. Model micropathmamba_int8_npudecay_ARCHONLY.onnx: architecture-only weights, so no accuracy. Only 2 timed samples (validate --batch-size 2).",
+  "micropathmamba_int8_npudecay": {
+   "st_edge_ai_version": "4.1.0-20732",
+   "latency_ms": 30.643,
+   "latency_min_ms": 30.581,
+   "latency_max_ms": 30.704,
+   "latency_sd_ms": 0.062,
+   "n_samples": 2,
+   "inf_per_s": 32.63,
+   "hw_pct_time": 65.0,
+   "sw_pct_time": 33.7,
+   "sw_ctrl_pct_time": 1.4,
+   "flash_kb": 2989.9,
+   "weights_mb_ext_flash": 2.69,
+   "ram_kb": 1472.0,
+   "activations_mb_npu_ram": 1.44,
+   "psram_mb": 0.0,
+   "macc_m": 318.95,
+   "cos_board_vs_host": 0.998,
+   "largest_sw_epochs": "2 x Sigmoid(float) 2.34 ms each; 4 x Mul(float) ~0.45 ms each; backbone NPU block 17.1 ms"
   }
  },
  "on_device": {
@@ -471,8 +148,7 @@
   "fastvit_t8": {
    "label": "FastViT-T8",
    "fp32_metrics": "results/fastvit_t8_fp32/metrics.json",
-   "int8_metrics": "results/fastvit_t8_int8/metrics.json",
-   "mark": "$^{\\S}$"
+   "int8_metrics": "results/fastvit_t8_int8/metrics.json"
   },
   "micropathmamba_cnn": {
    "label": "MicroPathMamba-CNN",
@@ -512,6 +188,5 @@
    "mark": "$^{*}$"
   }
  },
- "board": "STM32N6570-DK",
- "cpu_mhz": 800
+ "_on_device_note": "Host-side ONNX Runtime FP32/INT8 metrics (fold 0 seed 1) for Tier C; latency from model_bench (architecture-only npudecay graph)."
 }

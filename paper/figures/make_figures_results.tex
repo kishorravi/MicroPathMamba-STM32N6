@@ -26,7 +26,7 @@
 \IfFileExists{figures/fig05_confusion_matrices.pdf}{%
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figures/fig05_confusion_matrices.pdf}
-\caption{Row-normalised confusion matrices (\%) on CRC-VAL-HE-7K (external test set), pooled over runs: MicroPathMamba (KD), MambaVision-T, RepViT-M0.9, ConvNeXt V2-T.}\label{fig:fig05_confusion_matrices}
+\caption{Row-normalised confusion matrices (\%) on CRC-VAL-HE-7K (external test set), pooled over runs: MicroPathMamba (KD), MambaVision-T, RepViT-M0.9, ConvNeXt V2-T, and the deployed INT8 student (host ONNX).}\label{fig:fig05_confusion_matrices}
 \end{figure*}}{}
 
 \IfFileExists{figures/fig06_per_class_f1_heatmap.pdf}{%
@@ -89,9 +89,21 @@
 \caption{The ten most frequent student errors (true $\to$ predicted) on CRC-VAL-HE-7K, compared with the teacher; most are morphologically adjacent tissues (stroma/muscle, debris/lymphocytes, normal/tumour).}\label{fig:fig16_top_confusions}
 \end{figure*}}{}
 
+\IfFileExists{figures/fig17_int8_quantisation.pdf}{%
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig17_int8_quantisation.pdf}
+\caption{Post-training INT8 quantisation (QDQ, per-channel, 512 calibration patches): (a) per-class recall of the student before/after, (b) accuracy change of every deployed model, (c) FP32 vs INT8 top-1 confidence of the student per patch.}\label{fig:fig17_int8_quantisation}
+\end{figure*}}{}
+
 \IfFileExists{figures/fig18_stm32_memory_and_npu_mapping.pdf}{%
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figures/fig18_stm32_memory_and_npu_mapping.pdf}
 \caption{Tier B deployability on the STM32N6570-DK (ST Edge AI Core v4.0.1-20581, INT8, default N6 memory pool). (a) Memory placement reported by the analyser: activations in on-chip RAM, activations that spill to external PSRAM, and weights executed in place from external flash. (b) Share of Neural-ART epochs mapped to the NPU, hybrid, or CPU software, with the most frequent fallback operators (Quantize/Dequantize omitted). Failed analyses are reported as results.}\label{fig:fig18_stm32_memory_and_npu_mapping}
+\end{figure*}}{}
+
+\IfFileExists{figures/fig19_stm32_latency_energy.pdf}{%
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig19_stm32_latency_energy.pdf}
+\caption{Tier C on-board results on the STM32N6570-DK (ST Edge AI Core v4.0.1-20581; CPU 800 MHz, NPU 1000 MHz): (a) latency (mean $\pm$ SD), (b) energy per inference, (c) accuracy--latency trade-off of the INT8 models.}\label{fig:fig19_stm32_latency_energy}
 \end{figure*}}{}
 
