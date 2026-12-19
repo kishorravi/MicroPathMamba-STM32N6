@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex manuscript"] 1797711396.77354 "manuscript.aux" "manuscript.bbl" "manuscript" 1797711397.30755 0
+["bibtex manuscript"] 1797711415.43782 "manuscript.aux" "manuscript.bbl" "manuscript" 1797711416.11301 0
   "./references.bib" 1797694889.66063 13986 a8fbb14f5f581103b04d9fbb65351bcb ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/elsarticle/elsarticle-num.bst" 1606256092 29462 43db4fe246825ec69ed81b2463c17f04 ""
-  "manuscript.aux" 1797711397.1943 34096 a145f4c47aacdcba8424a97386293784 "pdflatex"
+  "manuscript.aux" 1797711415.9943 34096 dc33665e23282eaf7cb27c77854d1059 "pdflatex"
   (generated)
   "manuscript.bbl"
   "manuscript.blg"
   (rewritten before read)
-["pdflatex"] 1797711396.79586 "manuscript.tex" "manuscript.pdf" "manuscript" 1797711397.30779 0
+["pdflatex"] 1797711415.45829 "manuscript.tex" "manuscript.pdf" "manuscript" 1797711416.11327 0
   "/etc/texmf/web2c/texmf.cnf" 1797683315.05664 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk" 1797684970.51852 14040 13b7f639687720a746af8f2ea1717cf0 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -127,6 +127,7 @@
   "/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty" 1657483315 9714 ba3194bd52c8499b3f1e3eb91d409670 ""
   "/usr/share/texlive/texmf-dist/tex/latex/url/url.sty" 1388531844 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "/usr/share/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty" 1700082560 55487 80a65caedd3722f4c20a14a69e785d8f ""
+  "/usr/share/texlive/texmf-dist/tex/latex/xurl/xurl.sty" 1641763214 4675 e4b8c405820368c2dfb03526e16d725a ""
   "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1797683318.74749 165012 f177baa1c39a3ebd62c3096a43521a0d ""
@@ -174,13 +175,13 @@
   "figures/tex/figM2_student_param_mac_breakdown.tex" 1797682295.58325 406 cb682f583ce29536de90dd6cf4dcead4 ""
   "figures/tex/figM3_onnx_operator_inventory.tex" 1797682295.58325 544 96068fb467e40a12d1c1a2ac59b14be3 ""
   "figures/tex/figM4_params_vs_gmacs_budget.tex" 1797682295.58325 494 1f45e8e68b41ca48cb80c3dfa4b6cc3d ""
-  "manuscript.aux" 1797711397.1943 34096 a145f4c47aacdcba8424a97386293784 "pdflatex"
-  "manuscript.bbl" 1797711396.79225 10323 4b249be4dda7e150ce9ce9d628367784 "bibtex manuscript"
-  "manuscript.out" 1797711397.1983 2765 20bcd8b211fd9a7552317a5deb7358e9 "pdflatex"
-  "manuscript.spl" 1797711396.9183 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "manuscript.tex" 1797711396.11457 61111 4bc55bdc1ae1171079e4738a5fc9e03e ""
+  "manuscript.aux" 1797711415.9943 34096 dc33665e23282eaf7cb27c77854d1059 "pdflatex"
+  "manuscript.bbl" 1797711415.4503 10323 4b249be4dda7e150ce9ce9d628367784 "bibtex manuscript"
+  "manuscript.out" 1797711415.9983 2765 20bcd8b211fd9a7552317a5deb7358e9 "pdflatex"
+  "manuscript.spl" 1797711415.5783 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "manuscript.tex" 1797711414.84969 61191 e588657ed4b345d001ab6f6751c57ae4 ""
   "results_macros.tex" 1797687366.89774 667 cf6f317b9079e95042f37e941d63bcdf ""
-  "tables/calibration.tex" 1797710489.07276 1115 6f09d8c692350759bd419c6c168bc99d ""
+  "tables/calibration.tex" 1797711410.22289 1144 deb69026eee65ddfb94a95fe8c84c1bf ""
   "tables/perclass.tex" 1797710816.87033 1642 8217ce2dcb88adb2e9d743c608071a5c ""
   "tables/reproducibility.tex" 1797710816.87049 2238 22de36bf6d22a203a17299df0a3e2da0 ""
   "tables/selective.tex" 1797710489.07735 349 d3db599de11a7acd1199d972aa76f3f1 ""
