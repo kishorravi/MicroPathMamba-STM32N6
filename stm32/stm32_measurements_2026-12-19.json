@@ -12,7 +12,7 @@
    "weights_internal": false,
    "npu_epochs_pct": null,
    "fallback_ops": "INT8 quantization not possible",
-   "_note": "FP32 ONNX exports (83,183 nodes: 28,772 Gather, 9,534 Einsum; 149 MB). onnxruntime INT8 PTQ with pre-processing returns a 666-node graph without the SS2D scan (invalid, discarded); without pre-processing it did not finish after >4 CPU-hours (4 runs, 19 Dec 2026). FP32 stedgeai analyze started 19 Dec 14:30."
+   "_note": "FP32 ONNX exports (83,183 nodes: 28,772 Gather, 9,534 Einsum; 149 MB). onnxruntime INT8 PTQ with pre-processing returns a 666-node graph without the SS2D scan (invalid, discarded); without pre-processing it did not finish after >4 CPU-hours (4 runs, 19 Dec 2026). FP32 stedgeai analyze (v4.0.1): Neural-ART INTERNAL ERROR 'in_2 not found in _layers_3_blocks_blocks_1_mlp_fc2_Conv_output_0' after ~4 min (pass 19/103)."
   },
   "mambavision_t": {
    "status": "fail",
