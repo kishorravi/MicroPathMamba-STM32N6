@@ -1,0 +1,6 @@
+# Architecture figures (scripts/model_figures.py; no data or training needed)
+
+- **figM1_ssd_equivalence**: (a) The NPU-friendly matrix form of the bidirectional selective scan reproduces the sequential recurrence to machine precision (float64) and to ~1e-6 in float32 for every sequence length (median and worst over random draws); (b) decay matrix and (c) full token-mixing matrix of one head for a random 49-token input.
+- **figM2_student_param_mac_breakdown**: Where MicroPathMamba's parameters and multiply-accumulates are: the two SSD-Mamba blocks on 49 tokens add global token mixing for a small share of the compute.
+- **figM3_onnx_operator_inventory**: Operator inventory of the exported static-shape ONNX graphs (batch 1, 224×224). The student adds only MatMul, Mul, Sub, Abs, Exp, Sigmoid, Transpose and reshaping ops to the convolutional backbone: no Loop, Scan, CumSum, If or Einsum. Which of these the NPU executes is measured in the Tier B analysis.
+- **figM4_params_vs_gmacs_budget**: Model size and compute of every architecture at 224×224; the shaded band is what fits the STM32N6's 4.2 MB internal RAM as INT8 weights. Faded stars: student ablations (no-SSM, from-scratch, 1.5× wide). †Mamba-teacher GMACs from the authors.

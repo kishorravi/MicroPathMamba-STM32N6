@@ -1,0 +1,5 @@
+\IfFileExists{figures/figM3_onnx_operator_inventory.pdf}{%
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/figM3_onnx_operator_inventory.pdf}
+\caption{Operator inventory of the exported static-shape ONNX graphs (batch 1, 224$\times$224). The student adds only MatMul, Mul, Sub, Abs, Exp, Sigmoid, Transpose and reshaping ops to the convolutional backbone: no Loop, Scan, CumSum, If or Einsum. Which of these the NPU executes is measured in the Tier B analysis.}\label{fig:figM3_onnx_operator_inventory}
+\end{figure*}}{}

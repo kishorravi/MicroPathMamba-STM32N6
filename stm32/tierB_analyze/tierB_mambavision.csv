@@ -1,0 +1,3 @@
+model,toolchain,onnx_MB,analyze_s,status,error
+mambavision_t_fp32,ST Edge AI Core v4.0.1-20581 7ed50de05,125.94,12468,FAIL,rc=timeout
+mambavision_t_int8,ST Edge AI Core v4.0.1-20581 7ed50de05,37.79,55,FAIL,rc=4294967295

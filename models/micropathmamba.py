@@ -55,6 +55,11 @@ class SSDMixer(nn.Module):
 
     def __init__(self, dim, tokens=49, d_state=16, heads=4, expand=2, dt_max=0.5):
         super().__init__()
+        # decay_mode "abs": exp(-|c_i - c_j|) with c = cumsum as MatMul (training default).
+        # decay_mode "linear": exp(-clip(delta @ W, 0, decay_clip)) with a constant 0/1 matrix W, so the
+        # exponent is one MatMul with a constant second input; no Sub/Abs/Neg. Numerically identical
+        # before clipping; set by scripts/export_onnx.py --decay-mode linear for NPU-mapped INT8.
+        self.decay_mode, self.decay_clip = "abs", None
         inner = dim * expand
         assert inner % 2 == 0 and (inner // 2) % heads == 0
         self.half = inner // 2
@@ -72,6 +77,10 @@ class SSDMixer(nn.Module):
         self.out_bn = nn.BatchNorm2d(dim)
         # constant upper-triangular ones: cumsum as a MatMul (no CumSum op in the graph)
         self.register_buffer("tri", torch.triu(torch.ones(tokens, tokens)), persistent=False)
+        # W[k, i*L + j] = 1 if min(i, j) < k <= max(i, j):  |c_i - c_j| = sum_k W[k, ij] * dt_k * |A|
+        k, i, j = torch.meshgrid(torch.arange(tokens), torch.arange(tokens), torch.arange(tokens), indexing="ij")
+        W = ((torch.minimum(i, j) < k) & (k <= torch.maximum(i, j))).float().reshape(tokens, tokens * tokens)
+        self.register_buffer("span", W, persistent=False)
 
     def forward(self, x):
         b, _, h, w = x.shape
@@ -88,8 +97,14 @@ class SSDMixer(nn.Module):
         dt = self.dt_max * torch.sigmoid(p[:, 2 * self.d_state:])      # (b, H, L)
 
         A = -torch.exp(self.A_log).view(1, -1, 1)                      # (1, H, 1)
-        c = torch.matmul(dt * A, self.tri)                             # cumsum over tokens (b, H, L)
-        decay = torch.exp(-torch.abs(c.unsqueeze(-1) - c.unsqueeze(-2)))   # (b, H, L, L)
+        if self.decay_mode == "linear":
+            D = torch.matmul(dt * (-A), self.span)                     # |c_i - c_j| >= 0, (b, H, L*L)
+            if self.decay_clip is not None:                            # clip right after the MatMul so INT8
+                D = torch.clamp(D, max=self.decay_clip)                # calibration sees the clipped range
+            decay = torch.exp(-D).view(b, self.heads, L, L)
+        else:
+            c = torch.matmul(dt * A, self.tri)                         # cumsum over tokens (b, H, L)
+            decay = torch.exp(-torch.abs(c.unsqueeze(-1) - c.unsqueeze(-2)))   # (b, H, L, L)
         scores = torch.matmul(Cm, Bm.transpose(1, 2)).unsqueeze(1)     # (b, 1, L, L)
 
         xv = xs.flatten(2).view(b, self.heads, self.head_dim, L).transpose(2, 3)   # (b, H, L, P)

@@ -56,7 +56,10 @@ def main():
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--wd", type=float, default=0.05)
     ap.add_argument("--img", type=int, default=224)
-    ap.add_argument("--patience", type=int, default=8)
+    ap.add_argument("--patience", type=int, default=8, help="0 disables early stopping (train the full schedule)")
+    ap.add_argument("--select", choices=["loss", "acc", "last"], default="loss",
+                    help="checkpoint kept as best.pt: lowest val loss (default), highest val accuracy, or final epoch")
+    ap.add_argument("--ls", type=float, default=0.1, help="label smoothing of the hard-label CE term")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--no-pretrained", action="store_true")
     ap.add_argument("--teacher", default=None)
@@ -64,6 +67,7 @@ def main():
     ap.add_argument("--kd-T", type=float, default=4.0)
     ap.add_argument("--kd-alpha", type=float, default=0.7)
     ap.add_argument("--out", default="runs")
+    ap.add_argument("--suffix", default="", help="appended to the run folder name, e.g. _T2a05 for ablations")
     ap.add_argument("--limit-train", type=int, default=0, help="smoke test: use only N training patches")
     ap.add_argument("--limit-val", type=int, default=0, help="smoke test: use only N val/external patches")
     ap.add_argument("--deadline", type=float, default=0,
@@ -73,7 +77,7 @@ def main():
     seed_all(a.seed)
     dev = get_device()
     print("device:", dev, flush=True)
-    tag = f"{a.model}{'_kd-' + a.teacher if a.teacher else ''}"
+    tag = f"{a.model}{'_kd-' + a.teacher if a.teacher else ''}{a.suffix}"
     out = Path(a.out) / tag / f"f{a.fold}_s{a.seed}"
     out.mkdir(parents=True, exist_ok=True)
 
@@ -113,7 +117,7 @@ def main():
         if dev.type == "cuda" and st.get("rng_cuda") is not None:
             torch.cuda.set_rng_state_all(st["rng_cuda"])
         print(f"resumed from {last} after epoch {start_ep}", flush=True)
-    stopped = wait >= a.patience
+    stopped = a.patience > 0 and wait >= a.patience
     for ep in range(start_ep, a.epochs):
         if stopped:
             break
@@ -125,9 +129,9 @@ def main():
                 if teacher is not None:
                     with torch.no_grad():
                         t_logits = teacher(x)
-                    loss = kd_loss(logits.float(), t_logits.float(), y, a.kd_T, a.kd_alpha)
+                    loss = kd_loss(logits.float(), t_logits.float(), y, a.kd_T, a.kd_alpha, a.ls)
                 else:
-                    loss = F.cross_entropy(logits.float(), y, label_smoothing=0.1)
+                    loss = F.cross_entropy(logits.float(), y, label_smoothing=a.ls)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.unscale_(opt); nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -139,12 +143,13 @@ def main():
         hist.append(dict(epoch=ep + 1, train_loss=tl / len(dl_tr.dataset), val_loss=vloss, val_acc=vacc,
                          sec=time.time() - t0))
         print(hist[-1], flush=True)
-        if vloss < best:
-            best, wait = vloss, 0
+        score = {"loss": vloss, "acc": -vacc, "last": -float(ep)}[a.select]   # lower is better
+        if score < best:
+            best, wait = score, 0
             torch.save(model.state_dict(), out / "best.pt")
         else:
             wait += 1
-            stopped = wait >= a.patience
+            stopped = a.patience > 0 and wait >= a.patience
         torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
                         scaler=scaler.state_dict(), epoch=ep + 1, best=best, wait=wait, hist=hist,
                         rng_cpu=torch.get_rng_state(),
