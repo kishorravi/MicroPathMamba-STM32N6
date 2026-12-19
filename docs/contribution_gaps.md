@@ -84,6 +84,14 @@ report that as a result.
 
 ## 2. Hardware contribution: from compilation to measured on-board inference
 
+> **Update 2026-12-19: no board is available.** The paper now reports Tier B/C as compiler-level analysis
+> only (memory, NPU/CPU operator mapping, host-side INT8 accuracy). On-board latency, energy and board/host
+> agreement are stated as future work in the abstract, contributions, methods and limitations. The scripts
+> below stay in the repository for when hardware is available. One way to get *real* on-board latency
+> without owning a board: ST Edge AI Developer Cloud benchmarks models on STM32N6570-DK boards in ST's
+> board farm. It reports inference time and memory, but not energy. If you use it, label the numbers
+> "Developer Cloud board farm" and record the tool version.
+
 ### 2.1 Where the project stands
 
 | Item | Status |

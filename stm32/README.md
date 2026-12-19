@@ -43,6 +43,9 @@ You should expect the following outcome, but report what the tool actually says:
 
 ## 2. Tier C: build, flash and validate the student on the board
 
+> No board was available for the current manuscript: it reports compiler-level results only and lists
+> on-board measurement as future work. Sections 2.2 and 3 are the procedure for when a board is available.
+
 Compilation (`analyze`) is not evidence that the model runs. Tier C needs four measured numbers from
 the board: latency, energy, memory and INT8 accuracy. Commands below were checked against the
 ST Edge AI Core 4.0 documentation installed with the tool (`C:\ST\STEdgeAI\4.0\Documentation`).
