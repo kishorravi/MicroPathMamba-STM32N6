@@ -4,20 +4,20 @@
 Model & Params (M) & GMACs & CV Acc (\%) & Ext Acc (\%) & Ext macro-F1 & Ext MCC & Ext ECE & $p$ vs student & runs \\
 \midrule
 VMamba-T & \XX & 4.90$^{\dagger}$ & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-MambaVision-T & \XX & 4.40$^{\dagger}$ & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+MambaVision-T & 31.80 & 4.40$^{\dagger}$ & 99.59 & \textbf{97.02} & 0.959 & 0.966 & 0.097 & 7.79e-15 & 1 \\
 MambaVision-T2 & \XX & 5.10$^{\dagger}$ & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
 MambaVision-S & \XX & 7.50$^{\dagger}$ & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-ConvNeXt V2-T & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-Swin-T & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-EfficientViT-B1 & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-ResNet-50 & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-MobileNetV4-Conv-M & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-MobileNetV3-Small & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+ConvNeXt V2-T & 27.87 & 4.47 & 99.82 & 96.57 & 0.951 & 0.961 & 0.068 & 2.73e-11 & 1 \\
+Swin-T & 27.53 & 4.51 & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+EfficientViT-B1 & 7.51 & 0.53 & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+ResNet-50 & 23.53 & 4.11 & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+MobileNetV4-Conv-M & 8.45 & 0.84 & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+MobileNetV3-Small & 1.53 & 0.06 & 99.72 & 95.50 & 0.940 & 0.949 & 0.074 & 0.0398 & 1 \\
 \midrule
-MicroPathMamba-tiny (from scratch) & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-MicroPathMamba-CNN (no SSM) & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
-MicroPathMamba (no KD) & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+MicroPathMamba-tiny (from scratch) & 0.95 & 0.18 & \XX & \XX & \XX & \XX & \XX & \XX & \XX \\
+MicroPathMamba-CNN (no SSM) & 1.92 & 0.30 & 99.78 & 93.97 & 0.924 & 0.932 & 0.064 & 0.00225 & 1 \\
+MicroPathMamba (no KD) & 2.35 & 0.32 & 99.81 & 95.79 & 0.941 & 0.952 & 0.075 & 7.96e-05 & 1 \\
 \midrule
-\textbf{MicroPathMamba (KD)} & \XX & \XX & \XX & \XX & \XX & \XX & \XX & ref. & \XX \\
+\textbf{MicroPathMamba (KD)} & 2.35 & 0.32 & 99.71 & 94.85 & 0.932 & 0.941 & 0.086 & ref. & 1 \\
 \bottomrule
 \end{tabular}}
