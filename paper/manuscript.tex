@@ -175,7 +175,7 @@ INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external p
 \label{tab:tierA}
 \input{tables/tierA}
 \end{table}
-\textbf{Preliminary.} The Tier-A numbers in this version come from one fold and one seed (fold 0, seed 1) for 10 of the 11 planned Phase-1 models; FastViT-T8 is still training. Means $\pm$ SD over three folds $\times$ three seeds will replace them.
+\textbf{Preliminary.} The Tier-A numbers in this version come from one fold and one seed (fold 0, seed 1) for all 11 planned Phase-1 models. Means $\pm$ SD over three folds $\times$ three seeds will replace them.
 % result figures (scripts/make_figures.py; each is skipped until its inputs exist)
 \InputIfFileExists{figures/tex/fig02_tierA_external_performance.tex}{}{}
 \InputIfFileExists{figures/tex/fig04_accuracy_vs_cost_pareto.tex}{}{}
@@ -202,7 +202,7 @@ INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external p
 
 \subsection{Tier C: quantization and compiled footprint of the student}
 \begin{table}[t]\centering\small
-\caption{INT8 post-training quantization and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core v\resSTVersion). Accuracy on CRC-VAL-HE-7K, INT8 evaluated on the host with ONNX Runtime; $\Delta$ in percentage points. Weights and activations from \texttt{stedgeai analyze}; NPU epochs: share of compiled epochs executed in hardware. FP32 accuracy from the fold-0/seed-1 runs (preliminary); FastViT-T8 still training; INT8 accuracy pending the trained INT8 exports. Board-farm latency in Table~\ref{tab:boardfarm}.}
+\caption{INT8 post-training quantization and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core v\resSTVersion). Accuracy on CRC-VAL-HE-7K, INT8 evaluated on the host with ONNX Runtime; $\Delta$ in percentage points. Weights and activations from \texttt{stedgeai analyze}; NPU epochs: share of compiled epochs executed in hardware. FP32 accuracy from the fold-0/seed-1 runs (preliminary); INT8 accuracy pending the trained INT8 exports. Board-farm latency in Table~\ref{tab:boardfarm}.}
 \label{tab:tierC}
 \input{tables/tierC}
 \end{table}
@@ -251,7 +251,7 @@ Energy & not measured \\
 \item External testing uses one public cohort.
 \item Patches are pre-normalised, so real microscope colour variation is not covered.
 \item We had no STM32N6570-DK of our own. The only on-board result is one board-farm benchmark (ST Model Bench) of the architecture-only INT8 graph: latency from two inferences, memory and the NPU/CPU split. Energy per inference, on-board accuracy with trained weights, and board/host agreement on real patches remain future work.
-\item Tier-A results are preliminary (one fold, one seed; FastViT-T8 pending).
+\item Tier-A results are preliminary (one fold, one seed).
 \item Whole-slide aggregation is outside the scope of this work.
 \end{itemize}
 
