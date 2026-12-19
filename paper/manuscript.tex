@@ -80,7 +80,28 @@ NCT-CRC-HE-100K contains 100\,000 Macenko-normalised~\cite{macenko2009} $224\tim
 
 We create one stratified three-fold split (seed 123) and reuse it for every model. The planned protocol trains each model on every fold with three seeds (seeds 1--3); the results in this version are from fold~0 and seed~1 only, so internal accuracy is the fold-0 validation accuracy rather than a cross-validated mean. Patient identifiers are not available for NCT-CRC-HE-100K, so the internal split is patch-level and likely optimistic. We therefore treat CRC-VAL-HE-7K as the primary result.
 
-We report accuracy, balanced accuracy, macro precision, recall, specificity and F1, Matthews correlation coefficient (MCC), Cohen's $\kappa$, one-vs-rest macro AUC and expected calibration error (ECE, 15 bins)~\cite{guo2017calibration}. With one run per model, we report single-run values; means $\pm$ SD over folds and seeds will replace them when the grid is complete. On the external set we add paired bootstrap 95\% confidence intervals (2\,000 resamples) and exact McNemar tests against the distilled student~\cite{dietterich1998}, Holm-corrected over the ten models compared with it.
+We report accuracy, balanced accuracy, macro precision, recall, specificity and F1, Matthews correlation coefficient (MCC), Cohen's $\kappa$, one-vs-rest macro AUC and expected calibration error (ECE, 15 bins)~\cite{guo2017calibration}. With $\mathrm{TP}_k$, $\mathrm{FP}_k$ and $\mathrm{FN}_k$ the per-class counts on $n$ patches and $K=9$ classes, macro-F1 and balanced accuracy are
+\begin{equation}
+\mathrm{F1}_{\mathrm{macro}}=\frac1K\sum_{k=1}^{K}\frac{2\,\mathrm{TP}_k}{2\,\mathrm{TP}_k+\mathrm{FP}_k+\mathrm{FN}_k},\qquad
+\mathrm{BA}=\frac1K\sum_{k=1}^{K}\frac{\mathrm{TP}_k}{\mathrm{TP}_k+\mathrm{FN}_k}.
+\label{eq:f1}
+\end{equation}
+For $K$ classes, MCC is computed from the confusion matrix $C$ (rows true, columns predicted) with row sums $t_k$, column sums $p_k$ and $c=\operatorname{tr}C$ correct predictions:
+\begin{equation}
+\mathrm{MCC}=\frac{c\,n-\sum_k p_k t_k}{\sqrt{\big(n^2-\sum_k p_k^2\big)\big(n^2-\sum_k t_k^2\big)}}.
+\label{eq:mcc}
+\end{equation}
+It equals 1 for perfect prediction and is not inflated by the class imbalance of CRC-VAL-HE-7K. Calibration is measured by grouping the patches by top-class confidence $\hat p_i=\max_k\sigma(z_i)_k$ into $B=15$ equal-width bins $S_b$:
+\begin{equation}
+\mathrm{ECE}=\sum_{b=1}^{B}\frac{|S_b|}{n}\,\Big|\,\frac{1}{|S_b|}\sum_{i\in S_b}\mathbb{1}[\hat y_i=y_i]-\frac{1}{|S_b|}\sum_{i\in S_b}\hat p_i\,\Big|.
+\label{eq:ece}
+\end{equation}
+Temperature scaling replaces $\sigma(z)$ by $\sigma(z/T)$ with one scalar $T>0$ per model, fitted by minimising the negative log-likelihood $-\frac1{n_{\mathrm{val}}}\sum_i\ln\sigma(z_i/T)_{y_i}$ on the internal validation fold only~\cite{guo2017calibration}; it does not change any prediction. For two models evaluated on the same patches, let $n_{10}$ be the number of patches only the first classifies correctly and $n_{01}$ the number only the second does. The exact McNemar test~\cite{dietterich1998} uses the binomial distribution of $n_{10}$ given $n_{10}+n_{01}$ under equal error rates,
+\begin{equation}
+p=\min\!\Big(1,\;2\sum_{k=0}^{\min(n_{10},n_{01})}\binom{n_{10}+n_{01}}{k}2^{-(n_{10}+n_{01})}\Big),
+\label{eq:mcnemar}
+\end{equation}
+and for $m$ comparisons the Holm procedure multiplies the $j$-th smallest $p$-value by $m-j+1$ and enforces monotonicity. Bootstrap confidence intervals resample the 7\,180 patches with replacement and recompute the paired difference on each resample. With one run per model, we report single-run values; means $\pm$ SD over folds and seeds will replace them when the grid is complete. On the external set we add paired bootstrap 95\% confidence intervals (2\,000 resamples) and exact McNemar tests against the distilled student~\cite{dietterich1998}, Holm-corrected over the ten models compared with it.
 
 \paragraph{Stain and acquisition robustness.}
 No additional cohort was used. Instead, every CRC-VAL-HE-7K patch was perturbed at test time and all
@@ -113,7 +134,26 @@ Given a token sequence $x_t\in\mathbb{R}^{P}$, $t=1,\dots,L$, a selective SSM wi
 h_t = a_t\,h_{t-1} + \Delta_t B_t x_t^{\top}, \qquad y_t = C_t^{\top} h_t, \qquad a_t = e^{\Delta_t A},
 \label{eq:rec}
 \end{equation}
-where $B_t, C_t\in\mathbb{R}^{N}$ and the step $\Delta_t>0$ are produced from the input. Define the cumulative log-decay $c_t=\sum_{k\le t}\Delta_k A$. Unrolling~\eqref{eq:rec} gives the matrix form $Y=(M\odot CB^{\top})(\Delta\odot X)$, with $M_{ij}=e^{c_i-c_j}$ for $i\ge j$ and $0$ otherwise~\cite{dao2024ssd}.
+where $h_t\in\mathbb{R}^{N\times P}$ is the hidden state, and $B_t, C_t\in\mathbb{R}^{N}$ and the step $\Delta_t>0$ are produced from the input. In MicroPathMamba the tokens are the $L=7\times7=49$ positions of the final feature map, read in raster order; the mixer input $\tilde x_t\in\mathbb{R}^{160}$ is split into $H=4$ heads of $P=40$ channels, and the state size is $N=16$. The input-dependent parameters are
+\begin{equation}
+\begin{gathered}
+B_t = W_B\tilde x_t+b_B,\qquad C_t = W_C\tilde x_t+b_C,\\
+\Delta_{t,h} = \Delta_{\max}\,\sigma\!\left(w_h^{\top}\tilde x_t+b_h\right),\qquad A_h=-e^{\lambda_h},
+\end{gathered}
+\label{eq:param}
+\end{equation}
+with $\sigma(u)=1/(1+e^{-u})$, $\Delta_{\max}=0.5$ and $\lambda_h$ initialised to $\ln 1,\ln 6,\ln 11,\ln 16$. $B_t$ and $C_t$ are shared by the heads; $\Delta$ and $A$ are per head, and we drop the head index $h$ below. Because $\Delta_t\in(0,\Delta_{\max})$ and $A<0$, every per-step decay $a_t=e^{\Delta_tA}$ lies in $(e^{\Delta_{\max}A},1)$, so the recurrence is contractive and its range is known before calibration. A softplus step, as in Mamba, is unbounded above and gives the quantizer no such guarantee.
+
+Starting from $h_0=0$ and unrolling~\eqref{eq:rec},
+\begin{equation}
+\begin{gathered}
+h_t=\sum_{s=1}^{t}\Big(\prod_{k=s+1}^{t}a_k\Big)\Delta_sB_sx_s^{\top},\\
+y_t=\sum_{s=1}^{t}\underbrace{e^{\,c_t-c_s}}_{M_{ts}}\,\big(C_t^{\top}B_s\big)\,\Delta_s\,x_s,
+\qquad c_t=\sum_{k\le t}\Delta_kA,
+\end{gathered}
+\label{eq:unroll}
+\end{equation}
+since $\prod_{k=s+1}^{t}a_k=\exp\big(\sum_{k=s+1}^{t}\Delta_kA\big)=e^{c_t-c_s}$. Stacking the tokens as rows gives the causal matrix form $Y=(M\odot CB^{\top})(\Delta\odot X)$, with $M_{ij}=e^{c_i-c_j}$ for $i\ge j$ and $0$ otherwise~\cite{dao2024ssd}, where $C,B\in\mathbb{R}^{L\times N}$, $X\in\mathbb{R}^{L\times P}$ and $\Delta\odot X$ scales row $t$ of $X$ by $\Delta_t$. The mixer adds a learned per-head skip term, $Y\leftarrow Y+D\,X$.
 
 \begin{proposition}\label{prop:eq}
 Let $\overrightarrow{y}$ be the output of the forward recurrence~\eqref{eq:rec}, and $\overleftarrow{y}$ the output of the backward recurrence $g_t=a_{t+1}g_{t+1}+\Delta_tB_tx_t^{\top}$, $\overleftarrow{y}_t=C_t^{\top}g_t$. Then the bidirectional output $\overrightarrow{y}+\overleftarrow{y}-\operatorname{diag}(CB^{\top})(\Delta\odot X)$ equals
@@ -129,6 +169,15 @@ The forward recurrence contributes the lower triangle $e^{c_i-c_j}$ ($i\ge j$). 
 \end{proof}
 
 The matrix in~\eqref{eq:bi} is not new: it is the weight-tied case of Hydra's quasiseparable mixer~\cite{hwang2024hydra} and equals the LION-S selective mask~\cite{afzal2025lion}, which both construct from two masked triangles. What the closed form adds is practical. Causal SSD code exponentiates $c_i-c_j$ and must mask the upper triangle with $-\infty$ \emph{before} the exponential, because there $c_i-c_j>0$; with $\Delta\le0.5$, $|A|\le16$ and $L=49$ the argument reaches about 200, so exponentiating first overflows in FP32 and FP16. In~\eqref{eq:bi} every argument is $\le0$, every entry lies in $(0,1]$, and no mask or \texttt{Where} operator is needed. Equation~\eqref{eq:bi} replaces the recurrence and the cumulative-sum operator with \emph{MatMul, Mul, Sub, Abs} and \emph{Exp} on a fixed $L\times L$ matrix ($L=49$); the reference scan instead unrolls into thousands of sequential nodes.
+
+\paragraph{Cost of the matrix form}
+Per mixer, Eq.~\eqref{eq:bi} costs one product $CB^{\top}$ shared by the heads, $H$ element-wise decay matrices and $H$ products with the values, whereas two sequential scans of~\eqref{eq:rec} update and read an $N\times P$ state per token, head and direction:
+\begin{equation}
+\mathrm{MAC}_{\mathrm{matrix}} = L^2N + HL^2P = O(L^2),\qquad
+\mathrm{MAC}_{\mathrm{scan}} = 2\cdot 2\,HLNP = O(L).
+\label{eq:cost}
+\end{equation}
+The matrix form is therefore cheaper whenever $L<4HNP/(N+HP)$, i.e.\ $L<58$ for our sizes. At $L=49$ it needs $38\,416+384\,160\approx0.42$\,M MACs per mixer against $0.50$\,M for the bidirectional scan, plus $HL^2=9\,604$ exponentials, and it is a handful of parallel operators instead of $2L$ sequential steps. The two mixers together account for under 1\,M of the student's 0.32\,G MACs. The quadratic term is what limits the approach to short token sequences: at $L=196$ ($14\times14$ tokens) the matrix form would cost 3.4 times the scan, and memory for the $H$ decay matrices grows as $HL^2$. The all-INT8 rewrite of Proposition~\ref{prop:struct}(iii) adds one MatMul of $HL\cdot L^2\approx0.47$\,M MACs with a constant 0/1 operand.
 
 \begin{proposition}\label{prop:struct}
 Let $M_{ij}=e^{-|c_i-c_j|}$ with $a_t=e^{\Delta_tA}\in(0,1)$. Then
@@ -170,11 +219,17 @@ The network has \resStudentParams\,M parameters (\resStudentIntEightMB\,MB of IN
 The student is trained on the same folds with
 \begin{equation}
 \mathcal{L}=(1-\alpha)\,\mathrm{CE}_{\epsilon}(z_s,y)+\alpha\,\tau^{2}\,\mathrm{KL}\!\left(\sigma(z_t/\tau)\,\|\,\sigma(z_s/\tau)\right),
+\label{eq:kd}
 \end{equation}
-where $\alpha=0.7$, $\tau=4$ and $\epsilon=0.1$~\cite{hinton2015kd}. The teacher $z_t$ is the best Tier-A Mamba model trained on the same fold and seed, so it never sees the student's validation fold. Because distillation did not help in our first run (Section~\ref{sec:kd}), we have prepared, but not yet run, a follow-up that varies $\tau\in\{1,2\}$ and $\alpha\in\{0.3,0.5\}$, trains both students for the full schedule without early stopping, and distils from a teacher trained without label smoothing, which is known to remove the inter-class information distillation relies on~\cite{muller2019ls}.
+where $z_s,z_t\in\mathbb{R}^{K}$ are the student and teacher logits for the $K=9$ classes, $\sigma(z)_k=e^{z_k}/\sum_{l}e^{z_l}$ is the softmax, $\mathrm{KL}(p\,\|\,q)=\sum_k p_k\ln(p_k/q_k)$, and $\mathrm{CE}_{\epsilon}(z,y)=-\sum_k \tilde y_k\ln\sigma(z)_k$ is the cross-entropy with label smoothing, $\tilde y_k=(1-\epsilon)\,\mathbb{1}[k=y]+\epsilon/K$. The factor $\tau^2$ keeps the gradient of the soft term on the same scale as the hard term when $\tau$ changes~\cite{hinton2015kd}. We use $\alpha=0.7$, $\tau=4$ and $\epsilon=0.1$; the models without distillation are trained with $\mathrm{CE}_{\epsilon}$ alone ($\alpha=0$). The teacher $z_t$ is the best Tier-A Mamba model trained on the same fold and seed, so it never sees the student's validation fold. Because distillation did not help in our first run (Section~\ref{sec:kd}), we have prepared, but not yet run, a follow-up that varies $\tau\in\{1,2\}$ and $\alpha\in\{0.3,0.5\}$, trains both students for the full schedule without early stopping, and distils from a teacher trained without label smoothing, which is known to remove the inter-class information distillation relies on~\cite{muller2019ls}.
 
 \paragraph{Quantization and deployment}
-The student is exported to ONNX and quantized to INT8 using the QDQ format with per-channel weights~\cite{jacob2018quantization}, calibrated on 512 training patches. We compare two variants:
+The student is exported to ONNX and quantized to INT8 using the QDQ format with per-channel weights~\cite{jacob2018quantization}, calibrated on 512 training patches. A real tensor $x$ is represented by an 8-bit integer $q$ with scale $s>0$ and zero point $z$,
+\begin{equation}
+q=\operatorname{clip}\!\big(\lfloor x/s\rceil+z,\,-128,\,127\big),\qquad \hat x=s\,(q-z),
+\label{eq:quant}
+\end{equation}
+where $\lfloor\cdot\rceil$ rounds to the nearest integer. Weights are quantized symmetrically per output channel $k$, $s_k=\max_i|W_{k,i}|/127$ and $z_k=0$. Activations use one asymmetric scale per tensor, $s=(\beta-\alpha)/255$ and $z=-128-\lfloor\alpha/s\rceil$, where the clipping range $[\alpha,\beta]$ (always containing 0) comes from calibration: MinMax takes the smallest and largest value observed on the calibration patches, percentile calibration takes the $p$-th percentile of $|x|$ ($p=99.9$ or $99.99$), and entropy calibration chooses the range that minimises the KL divergence between the histograms of $x$ and $\hat x$. Inside the range the rounding error is at most $s/2$; values outside it are clipped. A single extreme value therefore inflates $s$ under MinMax and leaves few integer levels for the bulk of the distribution, which is the failure analysed in Section~\ref{sec:tierC}. We measure the damage per tensor with the signal-to-quantization-noise ratio $\mathrm{SQNR}=10\log_{10}\big(\|x\|_2^2/\|x-\hat x\|_2^2\big)$\,dB. The decay matrix of Eq.~\eqref{eq:bi} has entries in $(0,1]$, so with $s=1/255$ an entry is stored as 0 when $e^{-|c_i-c_j|}<s/2$, which is Proposition~\ref{prop:struct}(ii). We compare two variants:
 \begin{enumerate}
 \item the default ONNX Runtime QDQ graph, which leaves the element-wise decay operators (Sub, Abs, Exp on the $49\times49$ matrix) in floating point; this is the graph analysed in Tier~B;
 \item an all-INT8 graph in which the decay exponent is rewritten as one MatMul with a constant matrix followed by a Clip at $\ln(2\cdot255)$ (\texttt{export\_onnx.py --decay-mode linear}) and the decay operators are quantized as well, with the exponent range pinned to $[0,\ln 510]$ (\texttt{quantize\_onnx.py --npu-decay}); this is the graph benchmarked on the board farm.
@@ -261,7 +316,7 @@ These failures are a property of the sequential scan, not of the state-space mod
 in matrix form, as in MicroPathMamba, gives a static graph that the compiler maps largely onto the NPU.
 
 
-\subsection{Tier C: quantization and compiled footprint of the student}
+\subsection{Tier C: quantization and compiled footprint of the student}\label{sec:tierC}
 \begin{table}[!htbp]\centering\small
 \caption{INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1) and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core \resSTVersion). FP32 and INT8 are the exported ONNX graphs evaluated with the same ONNX Runtime pipeline on the host, so $\Delta$ (percentage points) is a paired difference; host FP32 accuracies differ from Table~\ref{tab:tierA} by at most 0.18\,pp (GPU vs.\ CPU evaluation). Every model uses the same recipe (QDQ, per-channel INT8 weights, MinMax calibration on 512 training patches). Weights and activations from \texttt{stedgeai analyze}; NPU epochs: share of compiled epochs executed in hardware. $^{*}$All-INT8 decay graph: memory from the board-farm run (Core 4.1.0, Table~\ref{tab:boardfarm}); not analysed with Core 4.0.1.}
 \label{tab:tierC}
