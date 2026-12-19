@@ -1,0 +1,25 @@
+% Methods (Robustness to staining and acquisition), to sit with the CRC-VAL-HE-7K evaluation.
+\paragraph{Stain and acquisition robustness.}
+No additional cohort was used. Instead, every CRC-VAL-HE-7K patch was perturbed at test time and all
+models were evaluated on identical perturbed images (perturbations seeded per image): HED-space stain
+jitter~\cite{tellez2018whole} at three strengths ($\sigma = 0.01, 0.02, 0.04$; each haematoxylin, eosin and
+DAB channel scaled by $\mathcal{U}(1-\sigma, 1+\sigma)$ and shifted by $\mathcal{U}(-\sigma, \sigma)$),
+brightness/contrast/saturation ($\pm 20\%$) and hue ($\pm 0.05$) jitter, JPEG re-compression (quality 50 and 30),
+Gaussian blur ($\sigma = 1$~px) and a $1.75\times$ magnification change (central 128~px resized to 224~px).
+We report the change in macro-F1 against the clean images; paired differences between models use
+2{,}000 bootstrap resamples of the images. No model was retrained.
+
+% Results
+\paragraph{Robustness.}
+Mild colour variation (HED $\sigma = 0.01$, HSV jitter) cost every model at most 5.5 macro-F1 points
+(MicroPathMamba: $-2.6$ and $-1.7$). Strong stain jitter (HED $\sigma = 0.04$) degraded all models
+($-11.8$ to $-32.9$); ConvNeXt~V2-T was clearly the most stain-robust, and MicroPathMamba ($-24.9$) was in
+line with MambaVision-T ($-23.7$) and EfficientNet-Lite0 ($-23.5$). MicroPathMamba was more robust to JPEG
+re-compression than EfficientNet-Lite0 (quality 50: $+3.1$ points, 95\% CI $2.1$--$4.1$) and MambaVision-T
+($+3.7$, $2.6$--$4.8$), and less sensitive to magnification than MambaVision-T ($+6.0$, $4.8$--$7.2$).
+Its weak point is defocus: blur cost $15.5$ points against $7.5$ for the identical backbone without the
+SSD stage (difference $-8.0$, $-9.1$ to $-7.0$) and $5.1$ for EfficientNet-Lite0, mostly as TUM$\to$LYM and
+MUS$\to$STR errors. Distillation halved the blur drop ($-8.5$). INT8 quantisation, with either FP32 or
+all-INT8 decay, preserved the robustness profile of the FP32 student to within 0.7 points on every
+condition (Table~\ref{tab:stain}). None of the models was trained with stain or blur augmentation
+beyond mild colour jitter, so these numbers are a lower bound on what augmentation-aware training could reach.
