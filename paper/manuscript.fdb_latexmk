@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex manuscript"] 1797721155.25163 "manuscript.aux" "manuscript.bbl" "manuscript" 1797721155.77644 0
+["bibtex manuscript"] 1797722212.12662 "manuscript.aux" "manuscript.bbl" "manuscript" 1797722258.15879 0
   "./references.bib" 1797712908.34013 14621 78c111a2843a06441ec9e4c3d68964f8 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/elsarticle/elsarticle-num.bst" 1606256092 29462 43db4fe246825ec69ed81b2463c17f04 ""
-  "manuscript.aux" 1797721155.67111 37091 67742a38b3c8e3c987f49cdca6caca29 "pdflatex"
+  "manuscript.aux" 1797722257.98113 41519 83afdd4b8f578e34aead58fe1c312798 "pdflatex"
   (generated)
   "manuscript.bbl"
   "manuscript.blg"
   (rewritten before read)
-["pdflatex"] 1797721155.27097 "manuscript.tex" "manuscript.pdf" "manuscript" 1797721155.77667 0
+["pdflatex"] 1797722257.58319 "manuscript.tex" "manuscript.pdf" "manuscript" 1797722258.159 0
   "/etc/texmf/web2c/texmf.cnf" 1797683315.05664 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk" 1797684970.51852 14040 13b7f639687720a746af8f2ea1717cf0 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -46,6 +46,7 @@
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt12.tfm" 1136768653 772 9a936b7f5e2ff0557fce0f62822f0bbf ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb" 1248133631 34811 78b52f49e893bcba91bd7581cdc144c0 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb" 1248133631 32080 340ef9bf63678554ee606688e7b5339d ""
+  "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb" 1248133631 32166 b0c356b15f19587482a9217ce1d8fa67 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb" 1248133631 30251 6afa5cb1d0204815a708a080681d4674 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1248133631 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb" 1248133631 36741 fa121aac0049305630cf160b86157ee4 ""
@@ -154,6 +155,9 @@
   "figures/figM2_student_param_mac_breakdown.pdf" 1797682295.57543 17876 dd548a8e457f0b60e70c21470665e92b ""
   "figures/figM3_onnx_operator_inventory.pdf" 1797682295.57543 28470 aa8d24f476c9a46713b47c22b5099b83 ""
   "figures/figM4_params_vs_gmacs_budget.pdf" 1797682295.57943 34687 0530235409310215bb4e957a34f3e43f ""
+  "figures/fig_board_toolchain.pdf" 1797722204.27379 39015 6fe051d85c56f3ebe305e7ce01c5a9be ""
+  "figures/fig_colab_run.png" 1797722204.46112 597949 d5329b5f0d9d2faade1cbd001aa00fa4 ""
+  "figures/fig_tool_screens.pdf" 1797722204.27384 652518 3f81fe41e64813409efffb06200a05f1 ""
   "figures/tex/fig01_class_distribution.tex" 1797721125.34408 404 e8755969e3d7b99bcd25bf316cb87fe9 ""
   "figures/tex/fig02_tierA_external_performance.tex" 1797721125.34415 372 ffc41c4246d4f14d38d32a2428a573c1 ""
   "figures/tex/fig03_internal_vs_external_gap.tex" 1797721125.34426 386 e0b66331c7dd42275e1c81827fdbedaa ""
@@ -175,11 +179,11 @@
   "figures/tex/figM2_student_param_mac_breakdown.tex" 1797721125.34632 406 cb682f583ce29536de90dd6cf4dcead4 ""
   "figures/tex/figM3_onnx_operator_inventory.tex" 1797721125.3464 544 96068fb467e40a12d1c1a2ac59b14be3 ""
   "figures/tex/figM4_params_vs_gmacs_budget.tex" 1797721125.34649 494 1f45e8e68b41ca48cb80c3dfa4b6cc3d ""
-  "manuscript.aux" 1797721155.67111 37091 67742a38b3c8e3c987f49cdca6caca29 "pdflatex"
-  "manuscript.bbl" 1797721155.26311 10833 9109a8fcddc0c331558edf0da748a7ac "bibtex manuscript"
-  "manuscript.out" 1797721155.67111 3025 f28d06aea2f604affaffa673e8e0fda0 "pdflatex"
-  "manuscript.spl" 1797721155.39911 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "manuscript.tex" 1797721154.66706 72004 f3e7de02845c54663702b3032c4dd065 ""
+  "manuscript.aux" 1797722257.98113 41519 83afdd4b8f578e34aead58fe1c312798 "pdflatex"
+  "manuscript.bbl" 1797722212.14512 10833 9109a8fcddc0c331558edf0da748a7ac "bibtex manuscript"
+  "manuscript.out" 1797722257.98113 3025 f28d06aea2f604affaffa673e8e0fda0 "pdflatex"
+  "manuscript.spl" 1797722257.70913 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "manuscript.tex" 1797722257.49532 77493 541699080112cc50ce4724f8324882be ""
   "results_macros.tex" 1797687366.89774 667 cf6f317b9079e95042f37e941d63bcdf ""
   "tables/calibration.tex" 1797721125.3404 1144 deb69026eee65ddfb94a95fe8c84c1bf ""
   "tables/external_per_class.tex" 1797721125.34065 1696 0c351e477cf4dae8691de38cdd9a82d3 ""
