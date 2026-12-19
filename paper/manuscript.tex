@@ -4,6 +4,8 @@
 \documentclass[preprint,12pt]{elsarticle}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,multirow,graphicx,xcolor}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{proposition}{Proposition}
 \newcommand{\XX}{\textcolor{red}{XX}}
@@ -171,7 +173,7 @@ ST Edge AI Core compiles the model for the STM32N6570-DK (Cortex-M55 at 800\,MHz
 INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external patches (\texttt{evaluate.py}). Three accuracies are therefore reported for each student, and they answer different questions: the FP32 PyTorch evaluation of the saved checkpoint on the GPU at the end of training (Table~\ref{tab:tierA}; 94.85\% for the distilled student), the exported FP32 ONNX graph evaluated on the CPU with ONNX Runtime (94.90\%), and the INT8 ONNX graph evaluated with the same pipeline (95.63\%). The first two differ only through GPU versus CPU arithmetic (four patches); the quantization effect $\Delta$ in Table~\ref{tab:tierC} is the paired difference between the second and the third. Memory and operator mapping come from \texttt{stedgeai analyze} on the trained INT8 model. We did not have an STM32N6570-DK of our own. Latency was measured once on a remote STM32N6570-DK through ST Model Bench (ST Edge AI Developer Cloud board farm, ST Edge AI Core 4.1.0, CPU 800\,MHz, NPU 1\,GHz). That benchmark used the architecture-only INT8 graph (random weights, synthetic calibration), so it measures latency, memory placement and the NPU/CPU time split, not accuracy; its timing is the mean of two inferences, and board-farm timings can differ from a locally built firmware. We report no energy and no board/host agreement on real data. The repository contains the on-target validation and energy-measurement procedure (\texttt{stm32/README.md}) for this purpose.
 
 \paragraph{Reproducibility} Table~\ref{tab:repro} lists the hardware, software versions, seeds, hyperparameters and quantization settings behind every reported number.
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Reproducibility settings.}
 \label{tab:repro}
 \input{tables/reproducibility}
@@ -180,7 +182,7 @@ INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external p
 %% ------------------------------------------------------------------------------
 \section{Results}
 \subsection{Tier A: accuracy of teachers and baselines}
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Classification on CRC-VAL-HE-7K (external) and the internal fold-0 validation set. Preliminary: one run per model (fold~0, seed~1; ``runs'' gives the count), so no SD is given; ``Val Acc'' is the fold-0 validation accuracy, not a cross-validated mean. Best external accuracy in bold. $p$: exact McNemar test against the distilled student on the 7\,180 external patches, Holm-corrected over the ten models compared with it (including the five lightweight baselines of Tables~\ref{tab:tierB} and~\ref{tab:tierC}). Params and GMACs at $224^2$ with a 9-class head; $^{\dagger}$values reported by the original authors (fvcore cannot run or count the selective-scan kernels). $^{\ddagger}$Not yet trained; queued on Kaggle (``--'': pending).}
 \label{tab:tierA}
 \input{tables/tierA}
@@ -197,8 +199,22 @@ On the external set MambaVision-T is the most accurate model (97.02\%, macro-F1 
 
 Internal accuracy does not separate the models: every fold-0 validation accuracy lies between 99.59\% and 99.89\%, consistent with the patch-level split being optimistic. The external drop is therefore the informative quantity. It ranges from 2.6\,pp for MambaVision-T, which has the \emph{lowest} internal accuracy, to 5.8\,pp for MicroPathMamba-CNN (Fig.~\ref{fig:fig03_internal_vs_external_gap}). All models are over-confident on the external set (ECE 0.064--0.097, highest for MambaVision-T); temperature scaling fitted on the internal validation fold alone reduces ECE to 0.019--0.044 (Fig.~\ref{fig:fig09_ece_before_after_temperature}). The hardest classes are the same for every model: stroma (F1 0.74--0.84) and smooth muscle (0.80--0.89), which are confused with each other, followed by debris (Fig.~\ref{fig:fig06_per_class_f1_heatmap}). Background, lymphocytes and tumour are near-perfect for all models. Stroma is the weakest class for every model, with sensitivity from 61.8\% (MicroPathMamba-CNN) to 83.8\% (MambaVision-T), and the muscle--stroma pair is the largest two-way confusion for every model except the CNN ablation, whose largest confusion is adipose tissue called muscle (149 patches). All per-class figures come from single runs (fold~0, seed~1).
 
+Per-class F1 scores (Table~\ref{tab:perclass}) show the same pattern for every model: background, mucus, lymphocytes, normal mucosa and tumour are near ceiling, while stroma (0.74--0.84) and smooth muscle (0.80--0.89) are the weakest classes, and the models differ mainly on these two. Temperature scaling fitted on the fold-0 validation set lowers the expected calibration error of every model to 0.019--0.044 (Table~\ref{tab:calib}).
+
+\begin{table}[!htbp]\centering\small
+\caption{Per-class F1 on CRC-VAL-HE-7K (FP32, fold~0, seed~1; one run per model). Classes: adipose (ADI), background (BACK), debris (DEB), lymphocytes (LYM), mucus (MUC), smooth muscle (MUS), normal mucosa (NORM), cancer-associated stroma (STR), tumour epithelium (TUM). Best value per class in bold. Preliminary.}
+\label{tab:perclass}
+\input{tables/perclass}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Calibration on CRC-VAL-HE-7K before and after temperature scaling (FP32, fold~0, seed~1). $T$: temperature fitted on the fold-0 validation set. ECE with 15 bins; NLL and Brier score per patch. Preliminary.}
+\label{tab:calib}
+\input{tables/calibration}
+\end{table}
+
 \subsection{Tier B: deployability on the STM32N6}\label{sec:tierB}
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{ST Edge AI Core \resSTVersion\ analysis for the STM32N6 Neural-ART target (STM32N6570-DK memory pool, INT8, $224^2$). Weights execute in place from external flash for every model; ``Activ.\ on-chip'': all activations fit the on-chip RAM with no spill to external PSRAM. NPU epochs: share of Neural-ART epochs run fully on the NPU. CPU-fallback ops: most frequent operators in software or hybrid epochs (Quantize/Dequantize omitted). $^{\ddagger}$Deployment failed, reported as a result, not as missing data. MambaVision-T: the INT8 graph stops with a Neural-ART compiler internal error and the FP32 graph gave no result within 3.5\,h. VMamba-T: post-training INT8 quantization either drops the scan (with pre-processing) or does not finish within 4\,CPU-hours (without), and the FP32 graph stops with a Neural-ART compiler internal error.}
 \label{tab:tierB}
 \input{tables/tierB}
@@ -234,7 +250,7 @@ in matrix form, as in MicroPathMamba, gives a static graph that the compiler map
 
 
 \subsection{Tier C: quantization and compiled footprint of the student}
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1) and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core \resSTVersion). FP32 and INT8 are the exported ONNX graphs evaluated with the same ONNX Runtime pipeline on the host, so $\Delta$ (percentage points) is a paired difference; host FP32 accuracies differ from Table~\ref{tab:tierA} by at most 0.18\,pp (GPU vs.\ CPU evaluation). Every model uses the same recipe (QDQ, per-channel INT8 weights, MinMax calibration on 512 training patches). Weights and activations from \texttt{stedgeai analyze}; NPU epochs: share of compiled epochs executed in hardware. $^{*}$All-INT8 decay graph: memory from the board-farm run (Core 4.1.0, Table~\ref{tab:boardfarm}); not analysed with Core 4.0.1.}
 \label{tab:tierC}
 \input{tables/tierC}
@@ -245,7 +261,7 @@ in matrix form, as in MicroPathMamba, gives a static graph that the compiler map
 
 \paragraph{Best-practical INT8} These collapses are calibration artefacts, not limits of the architectures. Preprocessing is identical for all models and reproduces the FP32 accuracies, and a per-layer comparison of FP32 and INT8 activations (ONNX Runtime \texttt{qdq\_loss\_debug}) shows the loss starting at activations whose MinMax range is set by a few extreme values (e.g.\ ReLU outputs in MobileNetV4-Conv-S with a signal-to-quantization-noise ratio near 3\,dB), so that most values fall into a handful of INT8 levels. Clipping the range at the 99.9th percentile removes the problem (Table~\ref{tab:fairq}): with the calibration chosen on validation patches, RepViT-M0.9 reaches 96.04\% ($-0.70$\,pp), MobileNetV4-Conv-S 95.49\% ($-0.60$\,pp), MobileOne-S0 94.15\% and MobileNetV3-Small 91.14\% ($-4.36$\,pp). For FastViT-T8 the pre-declared rule picked percentile 99.99 from a two-way tie on the validation set, and this choice is worse on the test set than MinMax (91.46\% vs.\ 93.36\%); we report it as selected rather than switching after seeing the test result. EfficientNet-Lite0, the CNN ablation and both students keep MinMax, for which no other method did better on validation. With best-practical calibration, three baselines (EfficientNet-Lite0 96.02\%, RepViT-M0.9 96.04\%, MobileNetV4-Conv-S 95.49\%) match the undistilled student in INT8 (96.07\%) within 0.6\,pp, and the accuracy advantage of MicroPathMamba over the strongest lightweight CNNs and hybrids therefore does not survive fair quantization. What remains is that the students need no calibration tuning, whereas four of the six baselines do. Quantization-aware training was not attempted.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Uniform versus best-practical INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1; host ONNX Runtime, QDQ, per-channel INT8 weights). Uniform: MinMax calibration on 512 training patches for every model (as in Table~\ref{tab:tierC}). Best-practical: activation calibration chosen per model among MinMax, percentile 99.9, percentile 99.99 and entropy (128 training patches for the last three) by accuracy on 1\,080 fold-0 validation patches, never on the test set; ties broken by agreement with FP32, then in a fixed order. $\Delta$: paired difference to the FP32 ONNX graph, percentage points. Preliminary: one checkpoint per model.}
 \label{tab:fairq}
@@ -254,7 +270,7 @@ in matrix form, as in MicroPathMamba, gives a static graph that the compiler map
 \InputIfFileExists{figures/tex/fig19_stm32_latency_energy.tex}{}{}
 
 \paragraph{Board-farm benchmark}\label{sec:boardfarm} Table~\ref{tab:boardfarm} gives the detailed on-board profile of the student. The INT8 student runs in 30.6\,ms per inference (32.6 inferences/s); 65\% of the time is spent on the NPU and 34\% on the Cortex-M55. The largest CPU fallbacks are two Sigmoid operators executed in floating point, 2.3\,ms each, i.e.\ about 15\% of the inference. The 2.69\,MB of weights execute in place from external flash, and the 1.44\,MB of activations fit in NPU RAM without spilling to external PSRAM. The board output matches the host reference with cosine similarity 0.998. Three caveats apply: the weights are architecture-only, so the benchmark says nothing about accuracy; the timing comes from two samples, so no spread is reported; and the numbers come from ST's board farm, not from a board we control. The memory figures differ from Table~\ref{tab:tierC} because the board farm used ST Edge AI Core 4.1.0 rather than 4.0.1.
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{MicroPathMamba INT8 on a remote STM32N6570-DK (ST Model Bench board farm, ST Edge AI Core 4.1.0). Architecture-only weights: latency and memory only, not accuracy. Timing from two inferences.}
 \label{tab:boardfarm}
 \begin{tabular}{ll}
@@ -272,7 +288,7 @@ Energy & not measured \\
 \end{table}
 
 \paragraph{On-board latency and memory of all Tier-C models} Table~\ref{tab:board} compares the student with the lightweight baselines on the same kind of board (real STM32N6570-DK in ST's board farm, ST Edge AI Model Bench, ST Edge AI Core 4.1.0, Cortex-M55 at 800\,MHz, NPU enabled). As for the student, every graph has architecture-only weights and synthetic calibration, so the latency and memory are valid but the runs say nothing about accuracy; the accuracy column is the host-side INT8 accuracy of the trained models from Table~\ref{tab:tierC}, quantized with the uniform recipe (best-practical values are in Table~\ref{tab:fairq}). MicroPathMamba runs in 30.6\,ms, slower than the four fastest baselines (10.0--17.1\,ms) and EfficientNet-Lite0 (22.8\,ms) but faster than RepViT-M0.9, FastViT-T8 and MobileNetV4-Conv-M (36.8--38.5\,ms). The two SSM blocks add 13.5\,ms over the otherwise identical CNN ablation (17.1\,ms) and almost no memory (2.99 vs.\ 2.30\,MB flash, 1.47\,MB RAM for both); this is the on-board price of the 1.6--1.8\,pp accuracy gain of the SSM stage. Taking accuracy into account, EfficientNet-Lite0 matches the undistilled student (96.02\% vs.\ 96.10\% in INT8) at 22.8\,ms, with more flash (3.94 vs.\ 2.99\,MB). With best-practical calibration, MobileNetV4-Conv-S reaches 95.49\% at 10.8\,ms, a third of the student's latency, and RepViT-M0.9 96.04\% at 36.8\,ms (Table~\ref{tab:fairq} and the last column of Table~\ref{tab:board}). On this task the SSM stage therefore improves on its own CNN backbone but does not give a better accuracy--latency trade-off than a lightweight CNN or hybrid that is quantized carefully.
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{On-board latency and memory on a real STM32N6570-DK (ST Model Bench board farm, ST Edge AI Core 4.1.0, CPU 800\,MHz, NPU on), sorted by latency. Architecture-only weights and synthetic calibration: latency and memory only. Host INT8 Acc: accuracy of the trained INT8 model on CRC-VAL-HE-7K from Table~\ref{tab:tierC} (host ONNX Runtime), not measured on the board; uniform: MinMax recipe; best: best-practical calibration of Table~\ref{tab:fairq}; ``--'': model not trained. $^{a}$Low board-versus-host agreement: cosine similarity between the board's and the host's output on the same validation input (Model Bench) is 0.83 for MobileNetV3-Small and 0.68 for FastViT-T8, against 0.998 for MicroPathMamba. $^{b}$Distilled / undistilled student.}
 \label{tab:board}
 \input{tables/tierC_board}
@@ -301,7 +317,13 @@ One ablation has been run. Removing the two SSM blocks (MicroPathMamba-CNN, 1.92
 
 \paragraph{What distillation did not do} The student remains about one point below its teacher, and distillation, in the form we used, widened rather than closed that gap (Section~\ref{sec:kd}). We do not know yet whether a different recipe closes it.
 
-\paragraph{Clinical framing} A network of this size could run inside a microscope-attached device and flag regions that look like tumour or that the model is unsure about, leaving the diagnosis to the pathologist. Confidence-based referral makes this concrete (Fig.~\ref{fig:fig10_selective_prediction}): deferring the 10\% least confident patches to a pathologist raises the undistilled student's accuracy on the remaining patches from 95.8\% to 98.7\% and routes 72\% of its errors to review. The errors that remain are the risk: 57 of the undistilled student's errors have confidence above 0.9, against 8 for the distilled student and 10 for MambaVision-T, so distillation, while lowering accuracy, makes the student's errors much easier to catch by thresholding. Nothing in this study shows clinical benefit: the evidence is patch-level, on one public external cohort, without on-board accuracy measurement.
+\paragraph{Clinical framing} A network of this size could run inside a microscope-attached device and flag regions that look like tumour or that the model is unsure about, leaving the diagnosis to the pathologist. Confidence-based referral makes this concrete (Fig.~\ref{fig:fig10_selective_prediction}): deferring the 10\% least confident patches to a pathologist raises the undistilled student's accuracy on the remaining patches from 95.8\% to 98.7\% and routes 72\% of its errors to review. The errors that remain are the risk: 57 of the undistilled student's errors have confidence above 0.9, against 8 for the distilled student and 10 for MambaVision-T, so distillation, while lowering accuracy, makes the student's errors much easier to catch by thresholding. Nothing in this study shows clinical benefit: the evidence is patch-level, on one public external cohort, without on-board accuracy measurement. Table~\ref{tab:selective} gives the accuracy at fixed coverage for the distilled student and the three strongest Tier-A models.
+
+\begin{table}[!htbp]\centering\small
+\caption{Selective prediction on CRC-VAL-HE-7K (FP32, fold~0, seed~1): accuracy (\%) on the patches kept when the least confident ones are referred, at 100, 95, 90 and 80\% coverage (confidence = top softmax probability). AURC: area under the risk--coverage curve (lower is better). Preliminary.}
+\label{tab:selective}
+\input{tables/selective}
+\end{table}
 
 \paragraph{Limitations}
 Several limitations bound these conclusions. First, NCT-CRC-HE-100K has no patient identifiers, so the internal split is at patch level: patches from one slide can appear in both training and validation, which explains the near-saturated internal accuracies and is why we treat CRC-VAL-HE-7K, which comes from different patients, as the primary result. Second, the study uses only NCT-CRC-HE-100K and CRC-VAL-HE-7K. CRC-VAL-HE-7K is our single external cohort; it comes from different patients but from the same tissue bank and was colour-normalised with the same Macenko procedure, so reviewers may reasonably regard both sets as one source, and colour variation between real microscopes and laboratories is not covered. Third, we had no STM32N6570-DK of our own. All on-board numbers come from ST Model Bench runs of architecture-only INT8 graphs with synthetic calibration on boards in ST's board farm; they establish latency and memory, but the trained models' accuracy was measured only on the host with ONNX Runtime, never on the board, and board/host agreement was checked only on synthetic inputs. Fourth, energy per inference was not measured, so no efficiency claim beyond latency and memory is made. Fifth, all results are preliminary: one fold and one seed per model, timing from few inferences, and eight planned Tier-A models (including VMamba-T and MambaVision-T2/-S) not yet trained. Finally, the study classifies patches; whole-slide aggregation and any clinical validation are outside its scope, and the system is a research prototype, not a diagnostic device.
