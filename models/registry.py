@@ -45,6 +45,20 @@ STUDENTS = {
     # larger student (fallback if the 2.35 M student under-fits): 1.5x the SSM stage and head width
     "micropathmamba_w15": dict(backbone="mnv2", dim=240, width=1.5),
 }
+# SSD-mixer ablations: change one axis of the deployed student (2 blocks, N=16, 4 heads, bidirectional SSD).
+# Trained together with "micropathmamba" by train_pack.py so every comparison sees the same batches.
+ABLATIONS = {
+    "micropathmamba_b1": dict(depth_ssm=1),            # one SSD block instead of two
+    "micropathmamba_n4": dict(d_state=4),              # state size N
+    "micropathmamba_n8": dict(d_state=8),
+    "micropathmamba_n32": dict(d_state=32),
+    "micropathmamba_h2": dict(heads=2),                # number of heads (head dim 80 / 40 / 20)
+    "micropathmamba_h8": dict(heads=8),
+    "micropathmamba_causal": dict(direction="causal"), # one forward scan instead of bidirectional
+    "micropathmamba_nodecay": dict(mixer="nodecay"),   # SSD without the state-space decay (linear attention)
+    "micropathmamba_attn": dict(mixer="attn"),         # softmax self-attention in the mixer slot
+}
+STUDENTS.update({k: dict(backbone="mnv2", **v) for k, v in ABLATIONS.items()})
 
 
 def _replace_head(m: nn.Module, num_classes: int) -> nn.Module:
