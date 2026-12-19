@@ -1,0 +1,21 @@
+{
+  "micropathmamba_int8": {
+    "source": "ST Edge AI Developer Cloud / ST Model Bench board farm (remote STM32N6570-DK), not a local board",
+    "weights": "architecture-only (random init); latency and memory only, not accuracy",
+    "st_edge_ai_version": "4.1.0",
+    "cpu_mhz": 800,
+    "npu_mhz": 1000,
+    "latency_ms": 30.6,
+    "throughput_inf_s": 32.6,
+    "n_timed_samples": 2,
+    "npu_time_pct": 65,
+    "cpu_time_pct": 34,
+    "weights_mb": 2.69,
+    "weights_location": "external flash",
+    "activations_mb": 1.44,
+    "activations_location": "NPU RAM (no PSRAM spill)",
+    "board_vs_host_cosine": 0.998,
+    "main_cpu_fallbacks": "2 x float Sigmoid, 2.3 ms each",
+    "record": "modelbench/modelbench_micropathmamba_2026-12-19.md (on VIDYA's PC)"
+  }
+}
