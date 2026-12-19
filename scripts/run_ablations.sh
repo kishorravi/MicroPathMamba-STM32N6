@@ -36,9 +36,10 @@ for cell in $CELLS; do
   for P in $PACKS; do
     echo "=== pack $P fold $F seed $S: ${PACK[$P]}"
     python train_pack.py --models ${PACK[$P]} --fold $F --seed $S --data "$DATA" --ext "$EXT" \
-        --out "$RUNS" --workers "$WORKERS" --deadline "$DEADLINE" "${EXTRA[@]}"
+        --out "$RUNS" --workers "$WORKERS" --deadline "$DEADLINE" "${EXTRA[@]}" ${TRAIN_ARGS:-}
     rc=$?
-    [ $rc -eq 75 ] && { echo "time budget reached; rerun the same command to resume"; exit 75; }
-    [ $rc -ne 0 ] && { echo "pack $P f$F s$S failed (exit $rc)"; exit $rc; }
+    if [ $rc -eq 75 ]; then echo "time budget reached; rerun the same command to resume"; exit 75; fi
+    if [ $rc -ne 0 ]; then echo "pack $P f$F s$S failed (exit $rc)"; exit $rc; fi
   done
 done
+exit 0

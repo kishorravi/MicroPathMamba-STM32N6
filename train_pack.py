@@ -42,13 +42,13 @@ from train import per_class, seed_all
 
 
 @torch.no_grad()
-def predict_all(models, loader, dev):
+def predict_all(models, loader, dev, mem=torch.contiguous_format):
     """One pass over the loader, softmax outputs of every model."""
     for m in models.values():
         m.eval()
     P, Y = {k: [] for k in models}, []
     for x, y in loader:
-        x = x.to(dev, non_blocking=True)
+        x = x.to(dev, non_blocking=True).contiguous(memory_format=mem)
         for k, m in models.items():
             with torch.autocast(dev.type, enabled=dev.type == "cuda"):
                 P[k].append(torch.softmax(m(x).float(), 1).cpu())
@@ -80,9 +80,13 @@ def main():
     ap.add_argument("--limit-train", type=int, default=0)
     ap.add_argument("--limit-val", type=int, default=0)
     ap.add_argument("--deadline", type=float, default=0)
+    ap.add_argument("--channels-last", type=int, default=1, help="NHWC memory format on CUDA (faster depthwise convs)")
+    ap.add_argument("--log-every", type=int, default=200, help="print seconds per step every N steps")
     a = ap.parse_args()
 
     dev = get_device()
+    torch.backends.cudnn.benchmark = True            # fixed 224x224 shapes: let cuDNN pick the fastest kernels
+    mem = torch.channels_last if (a.channels_last and dev.type == "cuda") else torch.contiguous_format
     print("device:", dev, "| pack:", a.models, flush=True)
     root = Path(a.out + ("_smoke" if a.limit_train else ""))
     outs = {k: root / f"{k}{a.suffix}" / f"f{a.fold}_s{a.seed}" for k in a.models}
@@ -114,7 +118,7 @@ def main():
     models, opts, scheds, scalers = {}, {}, {}, {}
     for k in todo:
         torch.manual_seed(a.seed)                    # same init for a model whatever pack it is in
-        models[k] = build_model(k, 9, pretrained=not a.no_pretrained).to(dev)
+        models[k] = build_model(k, 9, pretrained=not a.no_pretrained).to(dev, memory_format=mem)
         opts[k] = torch.optim.AdamW(models[k].parameters(), lr=a.lr, weight_decay=a.wd)
         scheds[k] = torch.optim.lr_scheduler.OneCycleLR(opts[k], a.lr, total_steps=steps, pct_start=0.05)
         scalers[k] = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
@@ -137,9 +141,10 @@ def main():
             break
         for k in active:
             models[k].train()
-        t0, tl = time.time(), {k: 0.0 for k in active}
-        for x, y in dl_tr:
-            x, y = x.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
+        t0 = time.time()
+        tl = {k: torch.zeros((), device=dev) for k in active}   # summed on the GPU: no per-step host sync
+        for step, (x, y) in enumerate(dl_tr, 1):
+            x, y = x.to(dev, non_blocking=True).contiguous(memory_format=mem), y.to(dev, non_blocking=True)
             for k in active:
                 with torch.autocast(dev.type, enabled=dev.type == "cuda"):
                     loss = F.cross_entropy(models[k](x).float(), y, label_smoothing=a.ls)
@@ -147,9 +152,12 @@ def main():
                 scalers[k].scale(loss).backward()
                 scalers[k].unscale_(opts[k]); nn.utils.clip_grad_norm_(models[k].parameters(), 5.0)
                 scalers[k].step(opts[k]); scalers[k].update(); scheds[k].step()
-                tl[k] += loss.item() * x.size(0)
+                tl[k] += loss.detach() * x.size(0)
+            if a.log_every and step % a.log_every == 0:
+                print(f"  epoch {ep + 1} step {step}/{len(dl_tr)}: {(time.time() - t0) / step:.3f} s/step", flush=True)
+        tl = {k: float(v) for k, v in tl.items()}
         sec = time.time() - t0
-        probs, ys = predict_all({k: models[k] for k in active}, dl_va, dev)
+        probs, ys = predict_all({k: models[k] for k in active}, dl_va, dev, mem)
         for k in active:
             s = state[k]
             vloss = float(F.nll_loss(torch.log(torch.from_numpy(probs[k]).clamp_min(1e-8)), torch.from_numpy(ys)))
@@ -181,14 +189,14 @@ def main():
     for k in todo:
         pd.DataFrame(state[k]["hist"]).to_csv(outs[k] / "history.csv", index=False)
         models[k].load_state_dict(torch.load(outs[k] / "best.pt", map_location=dev))
-    pv, yv = predict_all(models, dl_va, dev)
+    pv, yv = predict_all(models, dl_va, dev, mem)
     pe = ye = None
     if a.ext:
         ext = list_folder(a.ext)
         if a.limit_val:
             ext = per_class(ext, a.limit_val)
         dl_ext = DataLoader(PatchDataset(ext, eval_tf(a.img)), a.bs * 2, num_workers=a.workers)
-        pe, ye = predict_all(models, dl_ext, dev)
+        pe, ye = predict_all(models, dl_ext, dev, mem)
     for k in todo:
         np.savez_compressed(outs[k] / "val_preds.npz", probs=pv[k], labels=yv)
         res = {"internal_cv": all_metrics(pv[k], yv)}
