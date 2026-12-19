@@ -3,7 +3,7 @@
 \toprule
 Model & Status & Weights (MB) & Activ. (MB) & Activ. on-chip & NPU epochs (\%) & CPU-fallback ops \\
 \midrule
-VMamba-T & pending & -- & -- & -- & -- & analysis running \\
+VMamba-T & fail$^{\ddagger}$ & -- & -- & -- & -- & INT8 quantization not possible \\
 MambaVision-T & fail$^{\ddagger}$ & -- & -- & -- & -- & compiler internal error \\
 MobileNetV3-Small & OK & 1.56 & 1.58 & yes & 74 & HardSigmoid (float, SE) \\
 MobileNetV4-Conv-M & OK & 8.83 & 1.38 & yes & 100 & none \\

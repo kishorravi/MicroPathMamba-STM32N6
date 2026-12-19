@@ -6,13 +6,13 @@
  "_clocks_source": "Model Bench run 0d95599c (STM32N6570-DK board farm, ST Edge AI Core 4.1.0): mcu_freq=800MHz, npu_freq=1000MHz, nic_freq=900MHz, noc_freq=400MHz",
  "deployability": {
   "vmamba_t": {
-   "status": "pending",
+   "status": "fail",
    "weights_mb": null,
    "activations_mb": null,
    "weights_internal": false,
    "npu_epochs_pct": null,
-   "fallback_ops": null,
-   "_note": "FP32 ONNX exports (83,183 nodes, 149 MB). First INT8 file lost the scan branches in onnxruntime pre-processing; its analysis is invalid. Re-quantization without pre-processing in progress."
+   "fallback_ops": "INT8 quantization not possible",
+   "_note": "FP32 ONNX exports (83,183 nodes: 28,772 Gather, 9,534 Einsum; 149 MB). onnxruntime INT8 PTQ with pre-processing returns a 666-node graph without the SS2D scan (invalid, discarded); without pre-processing it did not finish after >4 CPU-hours (4 runs, 19 Dec 2026). FP32 stedgeai analyze started 19 Dec 14:30."
   },
   "mambavision_t": {
    "status": "fail",
@@ -187,6 +187,5 @@
    "npu_epochs_pct": "--",
    "mark": "$^{*}$"
   }
- },
- "_on_device_note": "Host-side ONNX Runtime FP32/INT8 metrics (fold 0 seed 1) for Tier C; latency from model_bench (architecture-only npudecay graph)."
+ }
 }
