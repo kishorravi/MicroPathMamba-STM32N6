@@ -153,29 +153,42 @@ def main():
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}}\n")
 
     # ---------------- Tier C ----------------
+    # Each on_device entry may point at host-side metrics.json files from evaluate.py:
+    #   fp32_metrics (the FP32 ONNX graph) and int8_metrics (its INT8 QDQ graph), both on all 7,180
+    #   external patches, so FP32 and INT8 come from the same ONNX Runtime pipeline and the drop is paired.
+    # Without fp32_metrics the FP32 accuracy falls back to the training run's external evaluation.
     dev = st.get("on_device", {})
+
+    def load_metrics(path):
+        return json.loads(Path(path).read_text()) if path and Path(path).exists() else None
+
     rows = []
-    for m, label in [("mobilenetv3_s", "MobileNetV3-Small"), *LIGHT.items(),
-                     ("micropathmamba_cnn", "MicroPathMamba-CNN"), ("micropathmamba_int8", "MicroPathMamba (INT8)"),
-                     ("micropathmamba_decayfp", "MicroPathMamba (decay FP)")]:
+    default_rows = [("mobilenetv3_s", "MobileNetV3-Small"), *LIGHT.items(), ("micropathmamba_cnn", "MicroPathMamba-CNN"),
+                    ("micropathmamba_int8", "MicroPathMamba (INT8)"), ("micropathmamba_decayfp", "MicroPathMamba (decay FP)")]
+    order = [(m, dev[m].get("label", m)) for m in dev if isinstance(dev[m], dict) and dev[m].get("label")] or default_rows
+    for m, label in order:
         d = dev.get(m, {})
-        i8 = d.get("int8_acc")
-        if i8 is None and d.get("int8_metrics") and Path(d["int8_metrics"]).exists():
-            i8 = json.loads(Path(d["int8_metrics"]).read_text())["accuracy"]
-        f32 = d.get("fp32_acc")
-        if f32 is None and len(df) and m != "micropathmamba_decayfp":   # FP32 external accuracy from the runs
-            run = student if m == "micropathmamba_int8" else m
+        f32m, i8m = load_metrics(d.get("fp32_metrics")), load_metrics(d.get("int8_metrics"))
+        i8 = d.get("int8_acc") if d.get("int8_acc") is not None else (i8m or {}).get("accuracy")
+        f32 = d.get("fp32_acc") if d.get("fp32_acc") is not None else (f32m or {}).get("accuracy")
+        run = d.get("run", student if m == "micropathmamba_int8" else m)
+        if f32 is None and len(df) and run in set(df.model):   # FP32 external accuracy from the runs
             v = agg(df, run, "ext_accuracy")[0]
             f32 = None if np.isnan(v) else float(v)
         delta = None if (i8 is None or f32 is None) else (i8 - f32)
         # No board is available: Tier C reports host-side INT8 accuracy and the compiler's memory and
         # operator mapping (from "deployability"), not measured latency or energy.
-        dp = st.get("deployability", {}).get(m.replace("micropathmamba_int8", "micropathmamba"), {})
-        rows.append(f"{label} & {fmt(f32, 2, True)} & {fmt(i8, 2, True)} & {fmt(delta, 2, True)} & "
-                    f"{fmt(dp.get('weights_mb'))} & {fmt(dp.get('activations_mb'))} & {fmt(dp.get('npu_epochs_pct'), 0)} \\\\")
+        dp = st.get("deployability", {}).get(d.get("deploy_key", m.replace("micropathmamba_int8", "micropathmamba")), {})
+        w = d.get("weights_mb", dp.get("weights_mb")); act = d.get("activations_mb", dp.get("activations_mb"))
+        npu = d.get("npu_epochs_pct", dp.get("npu_epochs_pct"))
+        mark = d.get("mark", "")
+        rows.append(f"{label}{mark} & {fmt(f32, 2, True)} & {fmt(i8, 2, True)} & {fmt(delta, 2, True)} & "
+                    f"{fmt((i8m or {}).get('mcc'), 3)} & {fmt((i8m or {}).get('auc_macro_ovr'), 3)} & "
+                    f"{fmt(w) if w != '--' else '--'} & {fmt(act) if act != '--' else '--'} & "
+                    f"{(fmt(npu, 0) if npu != '--' else '--')} \\\\")
     (paper / "tables" / "tierC.tex").write_text(
-        "\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lcccccc}\n\\toprule\n"
-        "Model & FP32 Acc (\\%) & INT8 Acc (\\%) & $\\Delta$ (pp) & Weights (MB) & Activ. (MB) & NPU epochs (\\%) \\\\\n"
+        "\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lcccccccc}\n\\toprule\n"
+        "Model & FP32 Acc (\\%) & INT8 Acc (\\%) & $\\Delta$ (pp) & INT8 MCC & INT8 AUC & Weights (MB) & Activ. (MB) & NPU epochs (\\%) \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}}\n")
 
     # ---------------- macros for abstract / text ----------------
@@ -185,12 +198,15 @@ def main():
     s_acc, _, _ = agg(df, student, "ext_accuracy") if len(df) else (np.nan, 0, 0)
     s_f1, _, _ = agg(df, student, "ext_f1_macro") if len(df) else (np.nan, 0, 0)
     sd = dev.get("micropathmamba_int8", {})
-    mv = dep.get("mambavision_t", {})
+    # Mamba-backbone memory/fallback macros: the first Mamba teacher that compiled (MambaVision-T fails in
+    # ST Edge AI Core 4.0.1, so this is VMamba-T); the failure itself is reported in Tier B.
+    mv = next((dep[t] for t in ["mambavision_t", "vmamba_t"] if dep.get(t, {}).get("status") == "OK"), {})
     macros = {
         "resStudentExtAcc": fmt(s_acc, 2, True), "resStudentExtFone": fmt(s_f1, 3),
         "resTeacherName": NAMES.get(best_t, XX) if best_t else XX,
         "resTeacherExtAcc": fmt(teachers.get(best_t, np.nan), 2, True) if best_t else XX,
-        "resStudentIntEightAcc": fmt(sd.get("int8_acc"), 2, True),
+        "resStudentIntEightAcc": fmt(sd.get("int8_acc") if sd.get("int8_acc") is not None
+                                      else (load_metrics(sd.get("int8_metrics")) or {}).get("accuracy"), 2, True),
         "resStudentLatency": fmt(sd.get("latency_ms"), 1), "resStudentEnergy": fmt(sd.get("energy_mj"), 2),
         "resStudentRAM": fmt(sd.get("ram_mb"), 2),
         "resStudentWeightsMB": fmt(dep.get("micropathmamba", {}).get("weights_mb"), 2),
