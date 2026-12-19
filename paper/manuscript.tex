@@ -32,7 +32,7 @@
 Vision Mamba models capture long-range tissue context in time that grows only linearly with the number of patches. However, they depend on custom GPU kernels, and it is unclear whether they can run on the low-cost microcontrollers that portable digital-microscopy devices need. We study this question end to end for nine-class colorectal histopathology tissue classification.
 First, we benchmark VMamba-T and three MambaVision variants (T, T2, S) against size-matched convolutional and Transformer baselines. We use identical stratified three-fold cross-validation on NCT-CRC-HE-100K and external testing on the patient-independent CRC-VAL-HE-7K set, with three seeds per model.
 Second, we analyse whether every model can be deployed on the STM32N6 microcontroller and its Neural-ART neural processing unit (NPU), recording memory, operator mapping and failure modes. Off-the-shelf Mamba backbones need \resMambaWeightsMB\,MB of INT8 weights against 4.2\,MB of on-chip RAM, and \resMambaFallbackPct\% of their compute epochs fall back to the CPU.
-Third, we propose MicroPathMamba, a \resStudentParams\,M-parameter hybrid network built on an ImageNet-pretrained MobileNetV2 backbone. In its MambaVision-style mixer, the bidirectional selective scan is rewritten in a static matrix (state-space-duality) form that uses only matrix multiplication and element-wise operators; we prove this form is exactly equivalent to the recurrence. Distilled from the best Mamba teacher and quantized to INT8, MicroPathMamba reaches \resStudentExtAcc\% accuracy and \resStudentExtFone{} macro-F1 on CRC-VAL-HE-7K (\resStudentIntEightAcc\% after INT8 quantization), versus \resTeacherExtAcc\% for its \resTeacherName{} teacher. For the STM32N6 Neural-ART target, ST Edge AI Core compiles it into \resStudentWeightsMB\,MB of weights and \resStudentActMB\,MB of activations, within the 4.2\,MB of on-chip RAM; we report which operators map to the NPU and which fall back to the CPU. On-board latency and energy are not measured in this study.
+Third, we propose MicroPathMamba, a \resStudentParams\,M-parameter hybrid network built on an ImageNet-pretrained MobileNetV2 backbone. In its MambaVision-style mixer, the bidirectional selective scan is rewritten in a static matrix (state-space-duality) form that uses only matrix multiplication and element-wise operators; we prove this form is exactly equivalent to the recurrence. Distilled from the best Mamba teacher and quantized to INT8, MicroPathMamba reaches \resStudentExtAcc\% accuracy and \resStudentExtFone{} macro-F1 on CRC-VAL-HE-7K (\resStudentIntEightAcc\% after INT8 quantization), versus \resTeacherExtAcc\% for its \resTeacherName{} teacher. For the STM32N6 Neural-ART target, ST Edge AI Core compiles it into \resStudentWeightsMB\,MB of weights and \resStudentActMB\,MB of activations, within the 4.2\,MB of on-chip RAM; we report which operators map to the NPU and which fall back to the CPU. On a remote STM32N6570-DK in ST's board farm, the INT8 graph runs in 30.6\,ms per inference (CPU 800\,MHz, NPU 1\,GHz), with 65\% of the time on the NPU; this benchmark used architecture-only weights, so it bears on latency and memory but not on accuracy. Energy was not measured.
 These results show that the accuracy benefit of state-space models can be carried down to a microcontroller-class NPU for point-of-care histopathology screening.
 \end{abstract}
 
@@ -54,7 +54,7 @@ Moving these models to microcontrollers is not straightforward. Their selective 
 \item \textbf{Controlled benchmark.} We compare VMamba-T and MambaVision-T/T2/S with size-matched CNN and Transformer baselines on colorectal tissue classification. The protocol is identical for every model: three folds $\times$ three seeds, a patient-independent external test, calibration, and statistical testing.
 \item \textbf{Deployability analysis.} We analyse every model on the STM32N6 Neural-ART toolchain, quantifying memory, NPU/CPU operator mapping and failure modes of off-the-shelf Mamba backbones.
 \item \textbf{MicroPathMamba.} We propose an NPU-oriented hybrid state-space network. Its weight-tied bidirectional selective scan is a known matrix (a special case of Hydra's quasiseparable mixer~\cite{hwang2024hydra} and of the LION-S mask~\cite{afzal2025lion}); we contribute a deployment-oriented analysis of it: a mask-free, overflow-free closed form, its identification as an AR(1) correlation matrix, an exact description of what INT8 quantization does to it, and a rewrite whose exponent is a constant-weight matrix product that the NPU compiler can map (Propositions~\ref{prop:eq}--\ref{prop:struct}).
-\item \textbf{Compiler-level deployment analysis of the student.} We quantize MicroPathMamba to INT8 and report the accuracy lost to quantization, the memory footprint and the NPU/CPU operator mapping produced by ST Edge AI Core for the STM32N6. We did not have access to the board, so latency, energy and board/host agreement are left to future work; the measurement scripts and firmware loop are released with the code\footnote{\url{https://github.com/kishorravi/MicroPathMamba-STM32N6}}.
+\item \textbf{Compiler-level deployment analysis of the student.} We quantize MicroPathMamba to INT8 and report the accuracy lost to quantization, the memory footprint and the NPU/CPU operator mapping produced by ST Edge AI Core for the STM32N6. We did not have a board of our own; latency, memory placement and the NPU/CPU time split come from one benchmark of the INT8 graph on a remote STM32N6570-DK in ST's board farm, with architecture-only weights. Energy, on-board accuracy and board/host agreement on real data are left to future work; the measurement scripts and firmware loop are released with the code\footnote{\url{https://github.com/kishorravi/MicroPathMamba-STM32N6}}.
 \end{enumerate}
 
 %% ------------------------------------------------------------------------------
@@ -165,7 +165,7 @@ The student is exported to ONNX and quantized to INT8 using the QDQ format with 
 \end{enumerate}
 ST Edge AI Core compiles the model for the STM32N6570-DK (Cortex-M55 at 800\,MHz, Neural-ART NPU, 4.2\,MB on-chip RAM).
 
-INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external patches (\texttt{evaluate.py}). Memory and operator mapping come from \texttt{stedgeai analyze} on the trained INT8 model. We did not have access to an STM32N6570-DK, so we report no on-board latency, energy or board/host agreement. These depend on clocks, memory placement and the runtime, and compiler-level analysis cannot substitute for them. The repository contains the on-target validation and energy-measurement procedure (\texttt{stm32/README.md}) for this purpose.
+INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external patches (\texttt{evaluate.py}). Memory and operator mapping come from \texttt{stedgeai analyze} on the trained INT8 model. We did not have an STM32N6570-DK of our own. Latency was measured once on a remote STM32N6570-DK through ST Model Bench (ST Edge AI Developer Cloud board farm, ST Edge AI Core 4.1.0, CPU 800\,MHz, NPU 1\,GHz). That benchmark used the architecture-only INT8 graph (random weights, synthetic calibration), so it measures latency, memory placement and the NPU/CPU time split, not accuracy; its timing is the mean of two inferences, and board-farm timings can differ from a locally built firmware. We report no energy and no board/host agreement on real data. The repository contains the on-target validation and energy-measurement procedure (\texttt{stm32/README.md}) for this purpose.
 
 %% ------------------------------------------------------------------------------
 \section{Results}
@@ -175,6 +175,7 @@ INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external p
 \label{tab:tierA}
 \input{tables/tierA}
 \end{table}
+\textbf{Preliminary.} The Tier-A numbers in this version come from one fold and one seed (fold 0, seed 1) for all 11 planned Phase-1 models. Means $\pm$ SD over three folds $\times$ three seeds will replace them.
 % result figures (scripts/make_figures.py; each is skipped until its inputs exist)
 \InputIfFileExists{figures/tex/fig02_tierA_external_performance.tex}{}{}
 \InputIfFileExists{figures/tex/fig04_accuracy_vs_cost_pareto.tex}{}{}
@@ -201,12 +202,30 @@ INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external p
 
 \subsection{Tier C: quantization and compiled footprint of the student}
 \begin{table}[t]\centering\small
-\caption{INT8 post-training quantization and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core v\resSTVersion). Accuracy on CRC-VAL-HE-7K, INT8 evaluated on the host with ONNX Runtime; $\Delta$ in percentage points. Weights and activations from \texttt{stedgeai analyze}; NPU epochs: share of compiled epochs executed in hardware. No on-board measurements (no board was available).}
+\caption{INT8 post-training quantization and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core v\resSTVersion). Accuracy on CRC-VAL-HE-7K, INT8 evaluated on the host with ONNX Runtime; $\Delta$ in percentage points. Weights and activations from \texttt{stedgeai analyze}; NPU epochs: share of compiled epochs executed in hardware. FP32 accuracy from the fold-0/seed-1 runs (preliminary); INT8 accuracy pending the trained INT8 exports. Board-farm latency in Table~\ref{tab:boardfarm}.}
 \label{tab:tierC}
 \input{tables/tierC}
 \end{table}
 \InputIfFileExists{figures/tex/fig17_int8_quantisation.tex}{}{}
 \InputIfFileExists{figures/tex/fig19_stm32_latency_energy.tex}{}{}
+
+\paragraph{Board-farm benchmark} Table~\ref{tab:boardfarm} gives the only on-board measurement in this study. The INT8 student runs in 30.6\,ms per inference (32.6 inferences/s); 65\% of the time is spent on the NPU and 34\% on the Cortex-M55. The largest CPU fallbacks are two Sigmoid operators executed in floating point, 2.3\,ms each, i.e.\ about 15\% of the inference. The 2.69\,MB of weights execute in place from external flash, and the 1.44\,MB of activations fit in NPU RAM without spilling to external PSRAM. The board output matches the host reference with cosine similarity 0.998. Three caveats apply: the weights are architecture-only, so the benchmark says nothing about accuracy; the timing comes from two samples, so no spread is reported; and the numbers come from ST's board farm, not from a board we control. The memory figures differ from Table~\ref{tab:tierC} because the board farm used ST Edge AI Core 4.1.0 rather than 4.0.1.
+\begin{table}[t]\centering\small
+\caption{MicroPathMamba INT8 on a remote STM32N6570-DK (ST Model Bench board farm, ST Edge AI Core 4.1.0). Architecture-only weights: latency and memory only, not accuracy. Timing from two inferences.}
+\label{tab:boardfarm}
+\begin{tabular}{ll}
+\toprule
+Clocks & CPU 800\,MHz, NPU 1000\,MHz \\
+Latency & 30.6\,ms per inference (32.6 inf/s), $n=2$ \\
+Time split & 65\% NPU, 34\% CPU \\
+Main CPU fallbacks & 2 $\times$ Sigmoid (float), 2.3\,ms each \\
+Weights & 2.69\,MB, external flash (execute in place) \\
+Activations & 1.44\,MB, NPU RAM (no PSRAM spill) \\
+Board vs host output & cosine 0.998 \\
+Energy & not measured \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Does distillation help?}\label{sec:kd}
 \todo{Replace with the full analysis (docs/contribution\_gaps.md, scripts/kd\_diagnostics.py). Current evidence, fold 0 seed 1: the distilled student reaches 94.85\% on CRC-VAL-HE-7K against 95.79\% without distillation (paired difference 0.95\,pp, bootstrap 95\% CI 0.53--1.39, exact McNemar $p=1.6\times10^{-5}$). Leaving out adipose patches removes the difference (0.17\,pp, $p=0.46$): the distilled student calls 95 adipose patches muscle (30 without distillation, 6 for the teacher), on which the teacher is confident and correct. The distilled student agrees less with its teacher than the undistilled one (94.4\% vs 95.5\%). Confounds under test: early stopping on validation NLL stopped the KD run at epoch 26 (checkpoint from epoch 18) while the no-KD run used epoch 26 of 30; the teacher checkpoint is from epoch 13 and is weaker than the student on the internal fold (99.59\% vs 99.81\%); soft targets at $\tau=4$ from a label-smoothed teacher are close to uniform (mean top-class probability 0.26); one seed only.}
@@ -231,7 +250,8 @@ INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external p
 \item The internal split is patch-level.
 \item External testing uses one public cohort.
 \item Patches are pre-normalised, so real microscope colour variation is not covered.
-\item No STM32N6570-DK was available, so the deployment results are compiler-level only: memory footprint, operator mapping and host-side INT8 accuracy. On-board latency, energy per inference and agreement between board and host predictions remain future work, as does checking that the compiled network reproduces its INT8 reference on the NPU.
+\item We had no STM32N6570-DK of our own. The only on-board result is one board-farm benchmark (ST Model Bench) of the architecture-only INT8 graph: latency from two inferences, memory and the NPU/CPU split. Energy per inference, on-board accuracy with trained weights, and board/host agreement on real patches remain future work.
+\item Tier-A results are preliminary (one fold, one seed).
 \item Whole-slide aggregation is outside the scope of this work.
 \end{itemize}
 

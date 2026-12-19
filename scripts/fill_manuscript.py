@@ -89,6 +89,11 @@ def main():
     cx = pd.read_csv(res / "complexity.csv").set_index("model") if (res / "complexity.csv").exists() else pd.DataFrame()
     mc_path = res / "stats" / "mcnemar_vs_ref.csv"
     mc = pd.read_csv(mc_path).set_index("model") if mc_path.exists() else pd.DataFrame()
+    # fall back to make_figures.py's paired tests (exact McNemar vs the student, Holm-corrected)
+    sv_path = res / "analysis" / "stats_vs_student.csv"
+    if mc.empty and sv_path.exists():
+        sv = pd.read_csv(sv_path).set_index("model")
+        mc = sv.rename(columns={"mcnemar_p_holm": "p_value"})[["p_value"]]
     st_path = res / "stm32_measurements.json"
     st = json.loads(st_path.read_text()) if st_path.exists() else {}
 
@@ -158,6 +163,10 @@ def main():
         if i8 is None and d.get("int8_metrics") and Path(d["int8_metrics"]).exists():
             i8 = json.loads(Path(d["int8_metrics"]).read_text())["accuracy"]
         f32 = d.get("fp32_acc")
+        if f32 is None and len(df) and m != "micropathmamba_decayfp":   # FP32 external accuracy from the runs
+            run = student if m == "micropathmamba_int8" else m
+            v = agg(df, run, "ext_accuracy")[0]
+            f32 = None if np.isnan(v) else float(v)
         delta = None if (i8 is None or f32 is None) else (i8 - f32)
         # No board is available: Tier C reports host-side INT8 accuracy and the compiler's memory and
         # operator mapping (from "deployability"), not measured latency or energy.
