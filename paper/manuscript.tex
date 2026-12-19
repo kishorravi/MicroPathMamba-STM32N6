@@ -82,6 +82,16 @@ We create one stratified three-fold split (seed 123) and reuse it for every mode
 
 We report accuracy, balanced accuracy, macro precision, recall, specificity and F1, Matthews correlation coefficient (MCC), Cohen's $\kappa$, one-vs-rest macro AUC and expected calibration error (ECE, 15 bins)~\cite{guo2017calibration}. With one run per model, we report single-run values; means $\pm$ SD over folds and seeds will replace them when the grid is complete. On the external set we add paired bootstrap 95\% confidence intervals (2\,000 resamples) and exact McNemar tests against the distilled student~\cite{dietterich1998}, Holm-corrected over the ten models compared with it.
 
+\paragraph{Stain and acquisition robustness.}
+No additional cohort was used. Instead, every CRC-VAL-HE-7K patch was perturbed at test time and all
+models were evaluated on identical perturbed images (perturbations seeded per image): HED-space stain
+jitter~\cite{tellez2018whole} at three strengths ($\sigma = 0.01, 0.02, 0.04$; each haematoxylin, eosin and
+DAB channel scaled by $\mathcal{U}(1-\sigma, 1+\sigma)$ and shifted by $\mathcal{U}(-\sigma, \sigma)$),
+brightness/contrast/saturation ($\pm 20\%$) and hue ($\pm 0.05$) jitter, JPEG re-compression (quality 50 and 30),
+Gaussian blur ($\sigma = 1$~px) and a $1.75\times$ magnification change (central 128~px resized to 224~px).
+We report the change in macro-F1 against the clean images; paired differences between models use
+2{,}000 bootstrap resamples of the images. No model was retrained.
+
 \subsection{Teachers and baselines (Tier A)}
 The Mamba teachers are VMamba-T~\cite{liu2024vmamba} and MambaVision-T, -T2 and -S~\cite{hatamizadeh2025mambavision}. The size-matched baselines are ConvNeXt~V2-T~\cite{woo2023convnextv2}, Swin-T~\cite{liu2021swin}, EfficientViT-B1~\cite{cai2023efficientvit} and ResNet-50~\cite{he2016resnet}. The microcontroller-class baselines are MobileNetV4-Conv-M~\cite{qin2024mobilenetv4} and MobileNetV3-Small~\cite{howard2019mobilenetv3}. All of them, and the student backbone, start from ImageNet-1k weights.
 
@@ -305,6 +315,32 @@ Distillation also did not make the student more like its teacher. Against the te
 
 Four properties of the recipe can explain the result, and none has been excluded yet. (i) Early stopping on validation NLL stopped the distilled run at epoch 26 with its best checkpoint from epoch 18, while the undistilled student used epoch 26 of 30; the temperature-4 objective makes the student less confident, so NLL plateaus earlier, and the two students are compared at different points of the learning-rate schedule. (ii) The teacher checkpoint is from epoch 13 and is \emph{less} accurate than the student on the internal fold (99.59\% vs.\ 99.81\%), where the soft targets are computed; its advantage is visible only out of distribution. (iii) The teacher was trained with label smoothing, and at $\tau=4$ its mean top-class probability is 0.26 (uniform is 0.11), so with $\alpha=0.7$ most of the loss pulls towards nearly flat targets~\cite{muller2019ls}. (iv) There is one seed, so seed-to-seed variation is unknown. The follow-up described in Section~\ref{sec:methods-kd} tests each of these. The INT8 results in Table~\ref{tab:tierC} add one observation: quantization corrects 39 of the distilled student's adipose-to-muscle errors, which again points to a boundary that is sensitive to small perturbations rather than to a systematic loss of information.
 
+\subsection{Robustness to staining and acquisition}\label{sec:stain}
+Mild colour variation (HED $\sigma = 0.01$, HSV jitter) cost every model at most 5.5 macro-F1 points
+(MicroPathMamba: $-2.6$ and $-1.7$). Strong stain jitter (HED $\sigma = 0.04$) degraded all models
+($-11.8$ to $-32.9$); ConvNeXt~V2-T was clearly the most stain-robust, and MicroPathMamba ($-24.9$) was in
+line with MambaVision-T ($-23.7$) and EfficientNet-Lite0 ($-23.5$). MicroPathMamba was more robust to JPEG
+re-compression than EfficientNet-Lite0 (quality 50: $+3.1$ points, 95\% CI $2.1$--$4.1$) and MambaVision-T
+($+3.7$, $2.6$--$4.8$), and less sensitive to magnification than MambaVision-T ($+6.0$, $4.8$--$7.2$).
+Its weak point is defocus: blur cost $15.5$ points against $7.5$ for the identical backbone without the
+SSD stage (difference $-8.0$, $-9.1$ to $-7.0$) and $5.1$ for EfficientNet-Lite0, mostly as TUM$\to$LYM and
+MUS$\to$STR errors. Distillation halved the blur drop ($-8.5$). INT8 quantisation, with either FP32 or
+all-INT8 decay, preserved the robustness profile of the FP32 student to within 0.7 points on every
+condition (Table~\ref{tab:stain}). None of the models was trained with stain or blur augmentation
+beyond mild colour jitter, so these numbers are a lower bound on what augmentation-aware training could reach.
+
+\begin{table}[!htbp]\centering\small
+\caption{Robustness on perturbed CRC-VAL-HE-7K (FP32 unless stated; fold~0, seed~1). Clean: macro-F1 (\%) on unperturbed images; other columns: change in macro-F1 (percentage points) under HED stain jitter ($\sigma=0.01, 0.02, 0.04$), brightness/contrast/saturation/hue jitter (HSV), JPEG re-compression (quality 50, 30), Gaussian blur ($\sigma=1$\,px) and a $1.75\times$ magnification change (Zoom). Mean: mean change over the eight conditions. Same perturbed images for every model. Swin-T and ResNet-50 not yet evaluated. Preliminary.}
+\label{tab:stain}
+\input{tables/stain_robustness}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Per-class sensitivity/specificity (\%) and macro-F1 (\%) on clean CRC-VAL-HE-7K (FP32, fold~0, seed~1). Preliminary.}
+\label{tab:extperclass}
+\input{tables/external_per_class}
+\end{table}
+
 \subsection{Ablations}
 \InputIfFileExists{figures/tex/fig12_ablation_student.tex}{}{}
 One ablation has been run. Removing the two SSM blocks (MicroPathMamba-CNN, 1.92\,M parameters, 0.30 GMACs) lowers external accuracy from 95.79\% to 93.97\% for the undistilled network ($-1.82$\,pp, bootstrap 95\% CI $-2.30$ to $-1.36$; 219 patches fixed by the SSM stage and 88 broken; Holm-corrected McNemar $p=2\times10^{-12}$) at a cost of 0.43\,M parameters and 0.02 GMACs (Fig.~\ref{fig:fig12_ablation_student}). The gap persists after INT8 quantization (94.44\% vs.\ 96.07\%). It is concentrated in the two hardest tissue types: with the SSM stage, stroma sensitivity rises from 61.8\% to 72.2\% and adipose patches called muscle fall from 149 to 30, and macro-F1 rises from 0.924 (bootstrap 95\% CI 0.917--0.930) to 0.941 (0.935--0.948), with non-overlapping intervals. It also has a deployment price: the SSM stage is the only part of the network that runs off the NPU (Section~\ref{sec:tierB}). Further ablations (number of SSM blocks, state size, causal versus bidirectional mixing, choice of teacher, and the $\Delta$ parameterisation) are planned and not reported here.
@@ -328,7 +364,7 @@ One ablation has been run. Removing the two SSM blocks (MicroPathMamba-CNN, 1.92
 \end{table}
 
 \paragraph{Limitations}
-Several limitations bound these conclusions. First, NCT-CRC-HE-100K has no patient identifiers, so the internal split is at patch level: patches from one slide can appear in both training and validation, which explains the near-saturated internal accuracies and is why we treat CRC-VAL-HE-7K, which comes from different patients, as the primary result. Second, the study uses only NCT-CRC-HE-100K and CRC-VAL-HE-7K. CRC-VAL-HE-7K is our single external cohort; it comes from different patients but from the same tissue bank and was colour-normalised with the same Macenko procedure, so reviewers may reasonably regard both sets as one source, and colour variation between real microscopes and laboratories is not covered. Third, we had no STM32N6570-DK of our own. All on-board numbers come from ST Model Bench runs of architecture-only INT8 graphs with synthetic calibration on boards in ST's board farm; they establish latency and memory, but the trained models' accuracy was measured only on the host with ONNX Runtime, never on the board, and board/host agreement was checked only on synthetic inputs. Fourth, energy per inference was not measured, so no efficiency claim beyond latency and memory is made. Fifth, all results are preliminary: one fold and one seed per model, timing from few inferences, and six planned Tier-A models (including VMamba-T and MambaVision-T2/-S) not yet trained. Finally, the study classifies patches; whole-slide aggregation and any clinical validation are outside its scope, and the system is a research prototype, not a diagnostic device.
+Several limitations bound these conclusions. First, NCT-CRC-HE-100K has no patient identifiers, so the internal split is at patch level: patches from one slide can appear in both training and validation, which explains the near-saturated internal accuracies and is why we treat CRC-VAL-HE-7K, which comes from different patients, as the primary result. Second, the study uses only NCT-CRC-HE-100K and CRC-VAL-HE-7K. CRC-VAL-HE-7K is our single external cohort; it comes from different patients but from the same tissue bank and was colour-normalised with the same Macenko procedure, so reviewers may reasonably regard both sets as one source, and colour variation between real microscopes and laboratories is covered only by simulated stain, colour, compression, blur and magnification perturbations of CRC-VAL-HE-7K (Section~\ref{sec:stain}), not by a second laboratory's slides. Third, we had no STM32N6570-DK of our own. All on-board numbers come from ST Model Bench runs of architecture-only INT8 graphs with synthetic calibration on boards in ST's board farm; they establish latency and memory, but the trained models' accuracy was measured only on the host with ONNX Runtime, never on the board, and board/host agreement was checked only on synthetic inputs. Fourth, energy per inference was not measured, so no efficiency claim beyond latency and memory is made. Fifth, all results are preliminary: one fold and one seed per model, timing from few inferences, and six planned Tier-A models (including VMamba-T and MambaVision-T2/-S) not yet trained. Finally, the study classifies patches; whole-slide aggregation and any clinical validation are outside its scope, and the system is a research prototype, not a diagnostic device.
 
 \section{Conclusion}
 Off-the-shelf Vision Mamba backbones cannot currently be deployed on the STM32N6: once the selective scan is exported without its GPU kernel, VMamba-T cannot be quantized to INT8 and both VMamba-T and MambaVision-T stop the Neural-ART compiler. Rewriting the bidirectional scan as a static matrix product removes that obstacle. MicroPathMamba, a 2.35\,M-parameter network built this way, compiles for the NPU with 75\% of its epochs in hardware and fits in on-chip RAM; in INT8 it reaches 95.63\% (distilled) and 96.07\% (undistilled) accuracy on CRC-VAL-HE-7K against 97.02\% for MambaVision-T, and the board-farm run puts its latency at 30.6\,ms. It quantizes without calibration tuning, but lightweight CNNs and hybrids quantized with percentile calibration reach the same INT8 accuracy (95.5--96.0\%), several of them at lower latency, so the contribution is deployability of a Mamba-style mixer on a microcontroller NPU rather than an accuracy gain over the best lightweight models. Distillation from the Mamba teacher did not help in our run. These conclusions rest on one fold and one seed per model; the full grid, on-board accuracy and energy measurements are the next steps.

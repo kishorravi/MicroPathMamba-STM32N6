@@ -325,6 +325,16 @@ INPUT ./tables/tierC_board.tex
 INPUT ./tables/tierC_board.tex
 INPUT ./tables/tierC_board.tex
 INPUT tables/tierC_board.tex
+INPUT ./tables/stain_robustness.tex
+INPUT ./tables/stain_robustness.tex
+INPUT ./tables/stain_robustness.tex
+INPUT ./tables/stain_robustness.tex
+INPUT tables/stain_robustness.tex
+INPUT ./tables/external_per_class.tex
+INPUT ./tables/external_per_class.tex
+INPUT ./tables/external_per_class.tex
+INPUT ./tables/external_per_class.tex
+INPUT tables/external_per_class.tex
 INPUT ./figures/tex/fig12_ablation_student.tex
 INPUT ./figures/tex/fig12_ablation_student.tex
 INPUT figures/tex/fig12_ablation_student.tex
