@@ -319,6 +319,9 @@ INPUT ./tables/tierC_fairq.tex
 INPUT ./tables/tierC_fairq.tex
 INPUT ./tables/tierC_fairq.tex
 INPUT tables/tierC_fairq.tex
+INPUT ./figures/tex/fig19_stm32_latency_energy.tex
+INPUT ./figures/tex/fig19_stm32_latency_energy.tex
+INPUT figures/tex/fig19_stm32_latency_energy.tex
 INPUT ./figures/fig_board_toolchain.pdf
 INPUT ./figures/fig_board_toolchain.pdf
 INPUT ./figures/fig_board_toolchain.pdf
