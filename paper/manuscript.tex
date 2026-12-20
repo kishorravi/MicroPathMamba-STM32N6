@@ -5,6 +5,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,multirow,graphicx,xcolor}
 \usepackage[section]{placeins}
+\usepackage{rotating}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{}
 \setlength{\emergencystretch}{3em}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
@@ -395,32 +396,39 @@ GPU training to on-board validation. Local analysis used ST Edge AI Core 4.0.1 a
 \label{fig:board_toolchain}
 \end{figure}
 
-\begin{figure}[p]
+\begin{sidewaysfigure}
 \centering
-\includegraphics[width=\linewidth]{figures/fig_tool_c.png}\\[10pt]
-\includegraphics[width=0.85\linewidth]{figures/fig_tool_d.png}
-\caption{Screenshots of the tools used for the on-board measurements (continued in Figs.~\ref{fig:tool_screens2} and~\ref{fig:tool_screens3}). (c) ST Edge AI Model Bench run history: four sessions
-of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK. (d) Report for one run, with latency,
-memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple). Account details were removed from the screenshots.}
+\includegraphics[width=\linewidth]{figures/fig_tool_c_crop.png}
+\caption{Tools used for the on-board measurements (1/5). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed). Account details were removed from all screenshots.}
 \label{fig:tool_screens}
-\end{figure}
+\end{sidewaysfigure}
 
-\begin{figure}[p]
+\begin{sidewaysfigure}
 \centering
-\includegraphics[width=0.85\linewidth]{figures/fig_tool_e.png}\\[10pt]
-\includegraphics[width=\linewidth]{figures/fig_tool_f.png}
-\caption{Screenshots of the tools used (continued). (e) ST Edge AI Model Bench hardware usage and memory
-pools: activations in on-chip npuRAM, weights in external octo-SPI flash. (f) Excerpt from the ST Edge AI Core
-\texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware
-epochs.}
+\includegraphics[width=\linewidth,height=0.84\textwidth,keepaspectratio]{figures/fig_tool_d.png}
+\caption{Tools used (2/5). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
 \label{fig:tool_screens2}
-\end{figure}
+\end{sidewaysfigure}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\linewidth,height=0.84\textwidth,keepaspectratio]{figures/fig_tool_e.png}
+\caption{Tools used (3/5). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
+\label{fig:tool_screens3}
+\end{sidewaysfigure}
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tool_f.png}
+\caption{Tools used (4/5). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
+\label{fig:tool_screens4}
+\end{sidewaysfigure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_colab_run.png}
-\caption{Screenshots of the tools used (continued). (g) Google Colab notebook used to train Swin-T and ResNet-50 on an NVIDIA A100 GPU with the same script and recipe as the Kaggle runs. Account details were removed from the screenshot.}
-\label{fig:tool_screens3}
+\caption{Tools used (5/5). Google Colab notebook used to train Swin-T and ResNet-50 on an NVIDIA A100 GPU with the same script and recipe as the Kaggle runs.}
+\label{fig:tool_screens5}
 \end{figure}
 
 \paragraph{On-board latency and memory of all Tier-C models} Table~\ref{tab:board} compares the student with the lightweight baselines on the same kind of board (real STM32N6570-DK in ST's board farm, ST Edge AI Model Bench, ST Edge AI Core 4.1.0, Cortex-M55 at 800\,MHz, NPU enabled). These runs, made before the repeated measurements of Table~\ref{tab:tierB_board}, used architecture-only weights and synthetic calibration and two inferences per model, so they give latency and memory but say nothing about accuracy. For MicroPathMamba and the CNN ablation the trained-weight runs reproduce them to within 0.05\,ms (30.62 vs.\ 30.6\,ms and 17.07 vs.\ 17.1\,ms); the two accuracy columns are the host-side INT8 accuracies of the trained models with best-practical calibration (Table~\ref{tab:fairq}) and with the uniform MinMax recipe (Table~\ref{tab:tierC}). MicroPathMamba runs in 30.6\,ms, slower than the four fastest baselines (10.0--17.1\,ms) and EfficientNet-Lite0 (22.8\,ms) but faster than RepViT-M0.9, FastViT-T8 and MobileNetV4-Conv-M (36.8--38.5\,ms). The two SSM blocks add 13.5\,ms over the otherwise identical CNN ablation (17.1\,ms) and almost no memory (2.99 vs.\ 2.30\,MB flash, 1.47\,MB RAM for both); this is the on-board price of the 1.6--1.8\,pp accuracy gain of the SSM stage. Taking accuracy into account, EfficientNet-Lite0 matches the undistilled student (96.02\% vs.\ 96.10\% in INT8) at 22.8\,ms, with more flash (3.94 vs.\ 2.99\,MB). With best-practical calibration, MobileNetV4-Conv-S reaches 95.49\% at 10.8\,ms, a third of the student's latency, and RepViT-M0.9 96.04\% at 36.8\,ms (Table~\ref{tab:fairq} and the last column of Table~\ref{tab:board}). On this task the SSM stage therefore improves on its own CNN backbone but does not give a better accuracy--latency trade-off than a lightweight CNN or hybrid that is quantized carefully.
