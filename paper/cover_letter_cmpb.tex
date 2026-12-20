@@ -1,0 +1,27 @@
+%% Cover letter for Computer Methods and Programs in Biomedicine. The guide asks the letter to say
+%% why the paper suits the journal, what is known, what the study adds, and that it is unpublished.
+\documentclass[11pt]{letter}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{blue}{[#1]}}
+\signature{Kishor Ravikumar\\(on behalf of all authors)\\Noorul Islam Centre for Higher Education (NICHE), Kumaracoil, Tamil Nadu 629180, India\\ece.kishor@gmail.com \quad \todo{telephone}}
+\address{}
+\begin{document}
+\begin{letter}{The Editor-in-Chief\\Computer Methods and Programs in Biomedicine}
+\opening{Dear Editor,}
+
+We submit the original research article ``From Vision Mamba to Microcontroller NPU: An NPU-Oriented State-Space Architecture and Hardware Deployment Study for Colorectal Histopathology Classification'' for consideration in \emph{Computer Methods and Programs in Biomedicine}.
+
+\textbf{Why this journal.} The journal publishes new computing methods and software for biomedical research and practice, and encourages the distribution of software that others can reuse. Our paper contributes a computing method (a selective state-space mixer rewritten so that a microcontroller neural processing unit can execute it) and an end-to-end software pipeline, from GPU training to INT8 deployment on an STM32N6 microcontroller. All of it is released as open source.
+
+\textbf{What is known.} Vision Mamba models classify histopathology images with high accuracy, but they rely on custom GPU kernels. Small Mamba models have been run on microcontrollers for audio, activity and EEG signals. Whether a vision Mamba can be compiled for a commercial microcontroller NPU, and what is lost in doing so, had not been studied for histopathology.
+
+\textbf{What this study adds.} (i) A controlled benchmark of 18 models on colorectal tissue classification, with a patient-independent external test set. (ii) Evidence that off-the-shelf VMamba-T and MambaVision-T cannot be deployed with the current STM32N6 toolchain, and why. (iii) MicroPathMamba, a 2.35\,M-parameter network whose selective scan is computed as a static matrix product. It compiles with 75\% of its operations on the NPU, quantizes to INT8 without tuning (96.07\% external accuracy) and runs in 29.07\,ms on a physical STM32N6570-DK board. (iv) An honest comparison showing that carefully quantized lightweight CNNs reach the same INT8 accuracy, and a negative result for knowledge distillation.
+
+\textbf{Length.} The main text is about 3,600 words, close to the journal's guideline of 3,500 words. Detail on metrics, quantization, robustness, distillation and the board protocol is given in the Supplementary Material.
+
+This manuscript has not been published and is not under consideration elsewhere. All authors have approved the manuscript and agree with its submission. The authors declare no competing interests. The study used only public, de-identified datasets.
+
+\closing{Yours sincerely,}
+\end{letter}
+\end{document}
