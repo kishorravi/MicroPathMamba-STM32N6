@@ -112,3 +112,25 @@ def predict(model, loader, device, amp=True):
 def save_json(obj, path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(obj, indent=2))
+
+
+def environment_info() -> dict:
+    """Software and hardware versions behind a run; train.py saves this as env.json next to metrics.json."""
+    import platform
+    import subprocess
+    import sys
+    info = {"python": platform.python_version(), "platform": platform.platform(),
+            "torch": torch.__version__, "cuda": torch.version.cuda,
+            "cudnn": torch.backends.cudnn.version() if torch.backends.cudnn.is_available() else None,
+            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}
+    for mod in ["torchvision", "timm", "numpy", "onnx", "onnxruntime", "mamba_ssm", "causal_conv1d"]:
+        try:
+            info[mod] = __import__(mod).__version__
+        except Exception:                        # not installed, or no __version__: record and carry on
+            info[mod] = None
+    try:
+        info["pip_freeze"] = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True,
+                                            text=True, timeout=120).stdout.splitlines()
+    except Exception as e:                       # logging must never break a finished run
+        info["pip_freeze_error"] = repr(e)
+    return info

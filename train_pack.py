@@ -36,7 +36,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from common import PatchDataset, all_metrics, eval_tf, get_device, list_folder, save_json, train_tf
+from common import PatchDataset, all_metrics, environment_info, eval_tf, get_device, list_folder, save_json, train_tf
 from models import build_model
 from train import per_class, seed_all
 
@@ -205,6 +205,7 @@ def main():
             res["external_7k"] = all_metrics(pe[k], ye)
         args = {**vars(a), "model": k, "pack": a.models, "teacher": None}
         save_json({"args": args, **res}, outs[k] / "metrics.json")
+        save_json(environment_info(), outs[k] / "env.json")
         print(k, {r: round(v["accuracy"], 4) for r, v in res.items()}, flush=True)
     last.unlink(missing_ok=True)
 
