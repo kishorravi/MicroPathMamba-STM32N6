@@ -3,7 +3,7 @@
 Item & Setting \\
 \midrule
 Training hardware & Kaggle notebook, NVIDIA Tesla T4 (16\,GB), mixed precision; Swin-T and ResNet-50: Google Colab, NVIDIA A100, same script and recipe \\
-Training software & Kaggle default Python 3.13 image (Dec.\ 2026) with \texttt{timm}, \texttt{onnx}, \texttt{onnxruntime} installed at run time; exact PyTorch/\texttt{timm} versions were not logged \\
+Training software & Kaggle default Python 3.13 image (Dec.\ 2026) with \texttt{timm}, \texttt{onnx}, \texttt{onnxruntime} installed at run time; exact PyTorch/\texttt{timm} versions were not logged for the runs reported here; \texttt{train.py} now records them (with \texttt{pip freeze}) in \texttt{env.json} for every new run \\
 Host evaluation and quantization & CPU; PyTorch 2.16.0, \texttt{timm} 1.0.32, ONNX 1.24.0, ONNX Runtime 1.29.0 \\
 Data split & One stratified three-fold patch-level split of NCT-CRC-HE-100K (\texttt{make\_folds.py}, seed 123); this version: fold~0 \\
 Training seeds & Seed 1 (planned: 1, 2, 3) \\
