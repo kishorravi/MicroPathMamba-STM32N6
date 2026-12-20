@@ -396,37 +396,37 @@ GPU training to on-board validation. Local analysis used ST Edge AI Core 4.0.1 a
 \label{fig:board_toolchain}
 \end{figure}
 
-\begin{sidewaysfigure}
+\begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_tool_c_crop.png}
-\caption{Tools used for the on-board measurements (1/5). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed). Account details were removed from all screenshots.}
+\makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth,height=0.86\textheight,keepaspectratio]{figures/fig_tool_c_split.png}}
+\caption{Tools used for the on-board measurements (1/5). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed; the table is shown in two parts, each with the run date, to enlarge it). Account details were removed from all screenshots.}
 \label{fig:tool_screens}
-\end{sidewaysfigure}
-
-\begin{sidewaysfigure}
-\centering
-\includegraphics[width=\linewidth,height=0.84\textwidth,keepaspectratio]{figures/fig_tool_d.png}
-\caption{Tools used (2/5). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
-\label{fig:tool_screens2}
-\end{sidewaysfigure}
-
-\begin{sidewaysfigure}
-\centering
-\includegraphics[width=\linewidth,height=0.84\textwidth,keepaspectratio]{figures/fig_tool_e.png}
-\caption{Tools used (3/5). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
-\label{fig:tool_screens3}
-\end{sidewaysfigure}
-
-\begin{sidewaysfigure}
-\centering
-\includegraphics[width=\linewidth]{figures/fig_tool_f.png}
-\caption{Tools used (4/5). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
-\label{fig:tool_screens4}
-\end{sidewaysfigure}
+\end{figure}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_colab_run.png}
+\makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth]{figures/fig_tool_d.png}}
+\caption{Tools used (2/5). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
+\label{fig:tool_screens2}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth]{figures/fig_tool_e.png}}
+\caption{Tools used (3/5). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
+\label{fig:tool_screens3}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth]{figures/fig_tool_f.png}}
+\caption{Tools used (4/5). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
+\label{fig:tool_screens4}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth]{figures/fig_colab_run.png}}
 \caption{Tools used (5/5). Google Colab notebook used to train Swin-T and ResNet-50 on an NVIDIA A100 GPU with the same script and recipe as the Kaggle runs.}
 \label{fig:tool_screens5}
 \end{figure}
