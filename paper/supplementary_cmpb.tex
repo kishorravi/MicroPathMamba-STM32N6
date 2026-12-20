@@ -1,0 +1,262 @@
+%% Supplementary Material for manuscript_cmpb.tex (Computer Methods and Programs in Biomedicine).
+%% Holds the methods detail, tables and figures moved out of the main text. Text is taken from
+%% manuscript.tex v18. Compile this file twice, then manuscript_cmpb.tex, then this file again.
+\documentclass[12pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,graphicx,xcolor}
+\usepackage[section]{placeins}
+\usepackage{rotating}
+\usepackage[numbers,sort&compress]{natbib}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[M-]{manuscript_cmpb}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{S\arabic{proposition}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\newcommand{\XX}{\textcolor{red}{XX}}
+\newcommand{\todo}[1]{\textcolor{blue}{[#1]}}
+\input{results_macros}
+\title{Supplementary Material\\[4pt]\large From Vision Mamba to Microcontroller NPU: An NPU-Oriented State-Space Architecture and Hardware Deployment Study for Colorectal Histopathology Classification}
+\author{Kishor Ravikumar, R.\,S. Vinod Kumar, Bushara A.\,R., Amarjith C.\,K.}
+\date{}
+\begin{document}
+\maketitle
+\noindent References to equations, tables, figures and sections without an ``S'' prefix point to the main text. All results are preliminary: one run per model (fold~0, seed~1).
+
+
+\section{Evaluation metrics and statistical tests}\label{sec:metrics}
+We report accuracy, balanced accuracy, macro precision, recall, specificity and F1, Matthews correlation coefficient (MCC), Cohen's $\kappa$, one-vs-rest macro AUC and expected calibration error (ECE, 15 bins)~\cite{guo2017calibration}. With $\mathrm{TP}_k$, $\mathrm{FP}_k$ and $\mathrm{FN}_k$ the per-class counts on $n$ patches and $K=9$ classes, macro-F1 and balanced accuracy are
+\begin{equation}
+\mathrm{F1}_{\mathrm{macro}}=\frac1K\sum_{k=1}^{K}\frac{2\,\mathrm{TP}_k}{2\,\mathrm{TP}_k+\mathrm{FP}_k+\mathrm{FN}_k},\qquad
+\mathrm{BA}=\frac1K\sum_{k=1}^{K}\frac{\mathrm{TP}_k}{\mathrm{TP}_k+\mathrm{FN}_k}.
+\label{eq:f1}
+\end{equation}
+For $K$ classes, MCC is computed from the confusion matrix $C$ (rows true, columns predicted) with row sums $t_k$, column sums $p_k$ and $c=\operatorname{tr}C$ correct predictions:
+\begin{equation}
+\mathrm{MCC}=\frac{c\,n-\sum_k p_k t_k}{\sqrt{\big(n^2-\sum_k p_k^2\big)\big(n^2-\sum_k t_k^2\big)}}.
+\label{eq:mcc}
+\end{equation}
+It equals 1 for perfect prediction and is not inflated by the class imbalance of CRC-VAL-HE-7K. Calibration is measured by grouping the patches by top-class confidence $\hat p_i=\max_k\sigma(z_i)_k$ into $B=15$ equal-width bins $S_b$:
+\begin{equation}
+\mathrm{ECE}=\sum_{b=1}^{B}\frac{|S_b|}{n}\,\Big|\,\frac{1}{|S_b|}\sum_{i\in S_b}\mathbb{1}[\hat y_i=y_i]-\frac{1}{|S_b|}\sum_{i\in S_b}\hat p_i\,\Big|.
+\label{eq:ece}
+\end{equation}
+Temperature scaling replaces $\sigma(z)$ by $\sigma(z/T)$ with one scalar $T>0$ per model, fitted by minimising the negative log-likelihood $-\frac1{n_{\mathrm{val}}}\sum_i\ln\sigma(z_i/T)_{y_i}$ on the internal validation fold only~\cite{guo2017calibration}; it does not change any prediction. For two models evaluated on the same patches, let $n_{10}$ be the number of patches only the first classifies correctly and $n_{01}$ the number only the second does. The exact McNemar test~\cite{dietterich1998} uses the binomial distribution of $n_{10}$ given $n_{10}+n_{01}$ under equal error rates,
+\begin{equation}
+p=\min\!\Big(1,\;2\sum_{k=0}^{\min(n_{10},n_{01})}\binom{n_{10}+n_{01}}{k}2^{-(n_{10}+n_{01})}\Big),
+\label{eq:mcnemar}
+\end{equation}
+and for $m$ comparisons the Holm procedure multiplies the $j$-th smallest $p$-value by $m-j+1$ and enforces monotonicity. Bootstrap confidence intervals resample the 7\,180 patches with replacement and recompute the paired difference on each resample. With one run per model, we report single-run values; means $\pm$ SD over folds and seeds will replace them when the grid is complete. On the external set we add paired bootstrap 95\% confidence intervals (2\,000 resamples) and exact McNemar tests against the distilled student~\cite{dietterich1998}, Holm-corrected over the seventeen models compared with it.
+
+\section{Reproducibility settings}
+Table~\ref{tab:repro} lists the hardware, software versions, seeds, hyperparameters and quantization settings behind every reported number.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Reproducibility settings.}
+\label{tab:repro}
+\input{tables/reproducibility}
+\end{table}
+
+\section{Per-class accuracy and calibration}
+Internal accuracy does not separate the models: every fold-0 validation accuracy lies between 99.01\% and 99.89\%, consistent with the patch-level split being optimistic. The external drop is therefore the informative quantity. It ranges from 2.6\,pp for MambaVision-T to 5.8\,pp for MicroPathMamba-CNN; the three MambaVision backbones have the smallest drops (2.6--3.3\,pp) although their internal accuracies (99.15--99.59\%) are among the lowest (Fig.~\ref{fig:fig03_internal_vs_external_gap}). All models are over-confident on the external set (ECE 0.057--0.097, highest for MambaVision-T); temperature scaling fitted on the internal validation fold alone reduces ECE to 0.019--0.050 (Fig.~\ref{fig:fig09_ece_before_after_temperature}). The hardest classes are the same for every model: stroma (F1 0.69--0.84) and smooth muscle (0.71--0.89), which are confused with each other, followed by debris (Fig.~\ref{fig:fig06_per_class_f1_heatmap}). Background, lymphocytes and tumour are near-perfect for all models. Stroma is the weakest class for every model, with sensitivity from 61.0\% (Swin-T), 61.8\% (MicroPathMamba-CNN) and 62.0\% (MambaVision-S) to 83.8\% (MambaVision-T), and the muscle--stroma pair is the largest two-way confusion for every model except the CNN ablation and MobileNetV4-Conv-M, whose largest confusion is between adipose tissue and muscle (149 adipose patches called muscle for the CNN). All per-class figures come from single runs (fold~0, seed~1).
+
+Per-class F1 scores (Table~\ref{tab:perclass}) show the same pattern for every model: background, mucus, lymphocytes, normal mucosa and tumour are near ceiling, while stroma (0.69--0.84) and smooth muscle (0.71--0.89) are the weakest classes, and the models differ mainly on these two. Temperature scaling fitted on the fold-0 validation set lowers the expected calibration error of every model to 0.019--0.050 (Table~\ref{tab:calib}); Swin-T gains least (0.057 to 0.050).
+\begin{table}[!htbp]\centering\small
+\caption{Per-class F1 on CRC-VAL-HE-7K (FP32, fold~0, seed~1; one run per model). Classes: adipose (ADI), background (BACK), debris (DEB), lymphocytes (LYM), mucus (MUC), smooth muscle (MUS), normal mucosa (NORM), cancer-associated stroma (STR), tumour epithelium (TUM). Best value per class in bold. Preliminary.}
+\label{tab:perclass}
+\input{tables/perclass}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Calibration on CRC-VAL-HE-7K before and after temperature scaling (FP32, fold~0, seed~1). $T$: temperature fitted on the fold-0 validation set. ECE with 15 bins; NLL and Brier score per patch. Preliminary.}
+\label{tab:calib}
+\input{tables/calibration}
+\end{table}
+\InputIfFileExists{figures/tex/fig03_internal_vs_external_gap.tex}{}{}
+\InputIfFileExists{figures/tex/fig06_per_class_f1_heatmap.tex}{}{}
+\InputIfFileExists{figures/tex/fig09_ece_before_after_temperature.tex}{}{}
+
+\section{The matrix-form mixer: cost and structure}\label{sec:cost}
+The matrix in~\eqref{M-eq:bi} is not new: it is the weight-tied case of Hydra's quasiseparable mixer~\cite{hwang2024hydra} and equals the LION-S selective mask~\cite{afzal2025lion}, which both construct from two masked triangles. What the closed form adds is practical. Causal SSD code exponentiates $c_i-c_j$ and must mask the upper triangle with $-\infty$ \emph{before} the exponential, because there $c_i-c_j>0$; with $\Delta\le0.5$, $|A|\le16$ and $L=49$ the argument reaches about 200, so exponentiating first overflows in FP32 and FP16. In~\eqref{M-eq:bi} every argument is $\le0$, every entry lies in $(0,1]$, and no mask or \texttt{Where} operator is needed. Equation~\eqref{M-eq:bi} replaces the recurrence and the cumulative-sum operator with \emph{MatMul, Mul, Sub, Abs} and \emph{Exp} on a fixed $L\times L$ matrix ($L=49$); the reference scan instead unrolls into thousands of sequential nodes.
+
+\paragraph{Cost of the matrix form}
+Per mixer, Eq.~\eqref{M-eq:bi} costs one product $CB^{\top}$ shared by the heads, $H$ element-wise decay matrices and $H$ products with the values, whereas two sequential scans of~\eqref{M-eq:rec} update and read an $N\times P$ state per token, head and direction:
+\begin{equation}
+\begin{gathered}
+\mathrm{MAC}_{\mathrm{matrix}} = L^2N + HL^2P = O(L^2),\\
+\mathrm{MAC}_{\mathrm{scan}} = \underbrace{2}_{\text{directions}}\cdot\underbrace{2}_{\text{update, read-out}}\cdot\,HLNP = 4HLNP = O(L).
+\end{gathered}
+\label{eq:cost}
+\end{equation}
+The matrix form is therefore cheaper whenever $L<4HNP/(N+HP)$, i.e.\ $L<58$ for our sizes. At $L=49$, $H=4$, $N=16$, $P=40$, the matrix form needs $49^2\cdot16+4\cdot49^2\cdot40=38\,416+384\,160=422\,576\approx0.42$\,M MACs per mixer, against $4\cdot4\cdot49\cdot16\cdot40=501\,760\approx0.50$\,M for the bidirectional scan (the crossover follows from $L^2(N+HP)=4HLNP$, i.e.\ $176L=10\,240$). The matrix form also evaluates $HL^2=9\,604$ exponentials, and it is a handful of parallel operators instead of $2L$ sequential steps. The two mixers together account for under 1\,M of the student's 0.32\,G MACs. The quadratic term is what limits the approach to short token sequences: at $L=196$ ($14\times14$ tokens) the matrix form would cost 3.4 times the scan, and memory for the $H$ decay matrices grows as $HL^2$. These counts are for the default graph. The deployed all-INT8 graph computes the exponent with the constant-operand MatMul of Proposition~\ref{prop:struct}(iii) instead of a cumulative sum and a subtraction, which adds $H\cdot L\cdot L^2=4\cdot49\cdot49^2=470\,596\approx0.47$\,M MACs per mixer, so a deployed mixer costs about $0.42+0.47=0.89$\,M MACs, still under 2\,M for both mixers.
+
+\begin{proposition}\label{prop:struct}
+Let $M_{ij}=e^{-|c_i-c_j|}$ with $a_t=e^{\Delta_tA}\in(0,1)$. Then
+(i) $M$ is the correlation matrix of the non-stationary AR(1) process $z_1\sim\mathcal N(0,1)$, $z_{t}=a_{t}z_{t-1}+\sqrt{1-a_t^2}\,\varepsilon_t$ for $t\ge2$, with innovations $\varepsilon_t\sim\mathcal N(0,1)$ independent of each other and of $z_1$ (so $\operatorname{Var}z_t=1$ for all $t$); hence $M\succ0$, $\det M=\prod_{t\ge2}(1-a_t^2)$ and $M^{-1}$ is tridiagonal;
+(ii) quantizing $M$ by Eq.~\eqref{eq:quant} with step $s$, zero point $z$ mapping the real value 0 exactly to an integer, and round-half-up to nearest (no clipping inside $[0,1]$), sets $M_{ij}$ to $0$ exactly when $M_{ij}<s/2$, i.e.\ when $|c_i-c_j|>\ln(2/s)$ (ties at $M_{ij}=s/2$ round up), and the surviving entries of each row form one contiguous band around the diagonal;
+(iii) $|c_i-c_j|=\sum_k W_{k,(i,j)}\,\Delta_k|A|$ with the constant matrix $W_{k,(i,j)}=\mathbb{1}[\min(i,j)<k\le\max(i,j)]$.
+\end{proposition}
+Part (i) gives the positional part of the mixer an interpretation: a large $|A|$ means a short correlation length. Part (ii) says that INT8 turns the global mixer into a data-dependent sliding window; at the initial decays ($|A|=1,6,11,16$) the four heads keep about 42, 9, 5 and 4 of 49 tokens for $s=1/255$. This is why we also evaluate a variant with the decay in floating point. Part (iii) lets the exponent be computed as one MatMul with a constant second operand, followed by a Clip at $\ln 510\approx6.24$ (beyond which INT8 gives 0 anyway); no \texttt{Sub} or \texttt{Abs} remain, and the clipped range gives an INT8 step of $0.025$ on the exponent. All three parts are verified numerically in the repository (\texttt{tests/test\_ssd\_properties.py}).
+
+How much of this reaches the NPU is an empirical question, and the answer is mixed. In the ST Edge AI Core 4.0.1 analysis of the default INT8 student, 96 of 128 epochs (75\%) run entirely on the NPU, 4 are hybrid and 28 run in software on the Cortex-M55. The software epochs are the decay sub-graph of both mixers (Sub, Abs, Mul and Exp, which the default quantizer leaves in floating point) together with twelve small convolutions and their Transpose/Split glue; the CNN ablation without SSM blocks maps all 56 of its epochs to the NPU (Table~\ref{M-tab:tierB}). Using part (iii) to quantize the decay as well gives an all-INT8 graph. On the board it is not faster: the default graph runs in 29.07\,ms with 67\% of the time on the NPU, the all-INT8 graph in 30.62\,ms with 65\%, because a floating-point Sigmoid and its (de)quantization take the place of the decay on the CPU (Section~\ref{M-sec:boardfarm}).
+
+\section{Quantization details}\label{sec:quant}
+The student is exported to ONNX and quantized to INT8 using the QDQ format with per-channel weights~\cite{jacob2018quantization}, calibrated on 512 training patches. A real tensor $x$ is represented by an 8-bit integer $q$ with scale $s>0$ and zero point $z$,
+\begin{equation}
+q=\operatorname{clip}\!\big(\lfloor x/s\rceil+z,\,-128,\,127\big),\qquad \hat x=s\,(q-z),
+\label{eq:quant}
+\end{equation}
+where $\lfloor\cdot\rceil$ rounds to the nearest integer. Weights are quantized symmetrically per output channel $k$, $s_k=\max_i|W_{k,i}|/127$ and $z_k=0$. Activations use one asymmetric scale per tensor, $s=(\beta-\alpha)/255$ and $z=-128-\lfloor\alpha/s\rceil$, where the clipping range $[\alpha,\beta]$ (always containing 0) comes from calibration: MinMax takes the smallest and largest value observed on the calibration patches, percentile calibration takes the $p$-th percentile of $|x|$ ($p=99.9$ or $99.99$), and entropy calibration chooses the range that minimises the KL divergence between the histograms of $x$ and $\hat x$. Inside the range the rounding error is at most $s/2$; values outside it are clipped. A single extreme value therefore inflates $s$ under MinMax and leaves few integer levels for the bulk of the distribution, which is the failure analysed in Section~\ref{M-sec:tierC}. We measure the damage per tensor with the signal-to-quantization-noise ratio $\mathrm{SQNR}=10\log_{10}\big(\|x\|_2^2/\|x-\hat x\|_2^2\big)$\,dB. The decay matrix of Eq.~\eqref{M-eq:bi} has entries in $(0,1]$, so with $s=1/255$ an entry is stored as 0 when $e^{-|c_i-c_j|}<s/2$, which is Proposition~\ref{prop:struct}(ii). We compare two variants:
+\begin{enumerate}
+\item the default ONNX Runtime QDQ graph, which leaves the element-wise decay operators (Sub, Abs, Exp on the $49\times49$ matrix) in floating point; this is the graph analysed in Tier~B;
+\item an all-INT8 graph in which the decay exponent is rewritten as one MatMul with a constant matrix followed by a Clip at $\ln(2\cdot255)$ (\texttt{export\_onnx.py --decay-mode linear}) and the decay operators are quantized as well, with the exponent range pinned to $[0,\ln 510]$ (\texttt{quantize\_onnx.py --npu-decay}); this is the graph benchmarked on the board farm.
+\end{enumerate}
+Both variants are produced for the distilled and for the undistilled student. The CNN ablation and the lightweight baselines are first quantized with the same recipe (MinMax, 512 patches), with no per-model tuning; this uniform recipe is the controlled comparison of Table~\ref{M-tab:tierC}. Because a single plain recipe can understate what a network reaches in INT8, every model is also quantized with a best-practical recipe (Table~\ref{M-tab:fairq}): per-channel INT8 weights as before, and the activation calibration chosen per model among MinMax (512 training patches) and percentile 99.9, percentile 99.99 and entropy calibration (128 training patches each; larger sets exceeded the memory of our host). The calibration is selected on 1\,080 fold-0 validation patches (120 per class), never on the test set, by highest validation accuracy; ties are broken by agreement with the FP32 predictions and then in the fixed order MinMax, percentile 99.99, percentile 99.9, entropy. The selected model is then evaluated once on all 7\,180 external patches.
+
+\paragraph{Best-practical INT8} These collapses are calibration artefacts, not limits of the architectures. Preprocessing is identical for all models and reproduces the FP32 accuracies, and a per-layer comparison of FP32 and INT8 activations (ONNX Runtime \texttt{qdq\_loss\_debug}) shows the loss starting at activations whose MinMax range is set by a few extreme values (e.g.\ ReLU outputs in MobileNetV4-Conv-S with a signal-to-quantization-noise ratio near 3\,dB), so that most values fall into a handful of INT8 levels. Clipping the range at the 99.9th percentile removes the problem (Table~\ref{M-tab:fairq}): with the calibration chosen on validation patches, RepViT-M0.9 reaches 96.04\% ($-0.70$\,pp), MobileNetV4-Conv-S 95.49\% ($-0.60$\,pp), MobileOne-S0 94.15\% and MobileNetV3-Small 91.14\% ($-4.36$\,pp). For FastViT-T8 the pre-declared rule picked percentile 99.99 from a two-way tie on the validation set, and this choice is worse on the test set than MinMax (91.46\% vs.\ 93.36\%); we report it as selected rather than switching after seeing the test result. EfficientNet-Lite0, the CNN ablation and both students keep MinMax, for which no other method did better on validation. With best-practical calibration, three baselines (EfficientNet-Lite0 96.02\%, RepViT-M0.9 96.04\%, MobileNetV4-Conv-S 95.49\%) match the undistilled student in INT8 (96.07\%) within 0.6\,pp, and the accuracy advantage of MicroPathMamba over the strongest lightweight CNNs and hybrids therefore does not survive fair quantization. What remains is that the students need no calibration tuning, whereas four of the six baselines do. Quantization-aware training was not attempted.
+\InputIfFileExists{figures/tex/fig17_int8_quantisation.tex}{}{}
+
+\section{Knowledge distillation: diagnosis}\label{sec:kd}
+No. In the one run available, the student distilled from MambaVision-T is less accurate on CRC-VAL-HE-7K than the same network trained with labels alone: 94.85\% against 95.79\% (paired difference 0.95\,pp, bootstrap 95\% CI 0.53--1.39; 156 patches only the undistilled student gets right, 88 only the distilled one; exact McNemar $p=1.6\times10^{-5}$). We report this as a negative result.
+
+The gap comes from one class. Removing adipose tissue (ADI) from the test removes the difference (0.17\,pp, $p=0.46$), whereas removing any other class leaves it significant. The distilled student labels 95 adipose patches as muscle, against 30 for the undistilled student and 6 for the teacher; adipose recall is 91.1\%, 95.4\% and 99.3\%, respectively. On these 95 patches the teacher is confident and correct (mean $P(\mathrm{ADI})=0.82$), yet the distilled student assigns 0.65 to muscle. Twenty-one of the undistilled student's 30 such errors are the same patches, so distillation pushed an already fragile part of the student's decision boundary in the wrong direction rather than copying a teacher error.
+
+Distillation also did not make the student more like its teacher. Against the teacher, the distilled student has lower top-1 agreement (94.4\% vs.\ 95.5\%), higher KL divergence (0.105 vs.\ 0.094) and more patches where it is wrong and the teacher right (3.9\% vs.\ 2.9\%).
+
+Four properties of the recipe can explain the result, and none has been excluded yet. (i) Early stopping on validation NLL stopped the distilled run at epoch 26 with its best checkpoint from epoch 18, while the undistilled student used epoch 26 of 30; the temperature-4 objective makes the student less confident, so NLL plateaus earlier, and the two students are compared at different points of the learning-rate schedule. (ii) The teacher checkpoint is from epoch 13 and is \emph{less} accurate than the student on the internal fold (99.59\% vs.\ 99.81\%), where the soft targets are computed; its advantage is visible only out of distribution. (iii) The teacher was trained with label smoothing, and at $\tau=4$ its mean top-class probability is 0.26 (uniform is 0.11), so with $\alpha=0.7$ most of the loss pulls towards nearly flat targets~\cite{muller2019ls}. (iv) There is one seed, so seed-to-seed variation is unknown. The follow-up described in Section~\ref{sec:kd} tests each of these. The INT8 results in Table~\ref{M-tab:tierC} add one observation: quantization corrects 39 of the distilled student's adipose-to-muscle errors, which again points to a boundary that is sensitive to small perturbations rather than to a systematic loss of information.
+
+\paragraph{Planned follow-up} we have prepared, but not yet run, a follow-up that varies $\tau\in\{1,2\}$ and $\alpha\in\{0.3,0.5\}$, trains both students for the full schedule without early stopping, and distils from a teacher trained without label smoothing, which is known to remove the inter-class information distillation relies on~\cite{muller2019ls}.
+
+\section{Stain and acquisition robustness}\label{sec:stain}
+No additional cohort was used. Instead, every CRC-VAL-HE-7K patch was perturbed at test time and all
+models were evaluated on identical perturbed images (perturbations seeded per image): HED-space stain
+jitter~\cite{tellez2018whole} at three strengths ($\sigma = 0.01, 0.02, 0.04$; each haematoxylin, eosin and
+DAB channel scaled by $\mathcal{U}(1-\sigma, 1+\sigma)$ and shifted by $\mathcal{U}(-\sigma, \sigma)$),
+brightness/contrast/saturation ($\pm 20\%$) and hue ($\pm 0.05$) jitter, JPEG re-compression (quality 50 and 30),
+Gaussian blur ($\sigma = 1$~px) and a $1.75\times$ magnification change (central 128~px resized to 224~px).
+We report the change in macro-F1 against the clean images; paired differences between models use
+2{,}000 bootstrap resamples of the images. No model was retrained.
+
+Mild colour variation (HED $\sigma = 0.01$, HSV jitter) cost every model at most 5.5 macro-F1 points
+(MicroPathMamba: $-2.6$ and $-1.7$). Strong stain jitter (HED $\sigma = 0.04$) degraded all models
+($-11.8$ to $-32.9$); ConvNeXt~V2-T was clearly the most stain-robust, and MicroPathMamba ($-24.9$) was in
+line with MambaVision-T ($-23.7$) and EfficientNet-Lite0 ($-23.5$). MicroPathMamba was more robust to JPEG
+re-compression than EfficientNet-Lite0 (quality 50: $+3.1$ points, 95\% CI $2.1$--$4.1$) and MambaVision-T
+($+3.7$, $2.6$--$4.8$), and less sensitive to magnification than MambaVision-T ($+6.0$, $4.8$--$7.2$).
+Its weak point is defocus: blur cost $15.5$ points against $7.5$ for the identical backbone without the
+SSD stage (difference $-8.0$, $-9.1$ to $-7.0$) and $5.1$ for EfficientNet-Lite0, mostly as TUM$\to$LYM and
+MUS$\to$STR errors. Distillation halved the blur drop ($-8.5$). INT8 quantisation, with either FP32 or
+all-INT8 decay, preserved the robustness profile of the FP32 student to within 0.7 points on every
+condition (Table~\ref{tab:stain}). None of the models was trained with stain or blur augmentation
+beyond mild colour jitter, so these numbers are a lower bound on what augmentation-aware training could reach.
+\begin{table}[!htbp]\centering\small
+\caption{Robustness on perturbed CRC-VAL-HE-7K (FP32 unless stated; fold~0, seed~1). Clean: macro-F1 (\%) on unperturbed images; other columns: change in macro-F1 (percentage points) under HED stain jitter ($\sigma=0.01, 0.02, 0.04$), brightness/contrast/saturation/hue jitter (HSV), JPEG re-compression (quality 50, 30), Gaussian blur ($\sigma=1$\,px) and a $1.75\times$ magnification change (Zoom). Mean: mean change over the eight conditions. Same perturbed images for every model. The seven Tier-A models trained after this analysis (MambaVision-T2, MambaVision-S, Swin-T, EfficientViT-B1, ResNet-50, MobileNetV4-Conv-M, MicroPathMamba-tiny) are not yet evaluated. Preliminary.}
+\label{tab:stain}
+\input{tables/stain_robustness}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Per-class sensitivity/specificity (\%) and macro-F1 (\%) on clean CRC-VAL-HE-7K (FP32, fold~0, seed~1). Preliminary.}
+\label{tab:extperclass}
+\input{tables/external_per_class}
+\end{table}
+
+\section{Ablations}
+\InputIfFileExists{figures/tex/fig12_ablation_student.tex}{}{}
+Two ablations have been run. Removing the two SSM blocks (MicroPathMamba-CNN, 1.92\,M parameters, 0.30 GMACs) lowers external accuracy from 95.79\% to 93.97\% for the undistilled network ($-1.82$\,pp, bootstrap 95\% CI $-2.30$ to $-1.36$; 219 patches fixed by the SSM stage and 88 broken; Holm-corrected McNemar $p=6\times10^{-12}$) at a cost of 0.43\,M parameters and 0.02 GMACs (Fig.~\ref{fig:fig12_ablation_student}). The gap persists after INT8 quantization (94.44\% vs.\ 96.07\%). It is concentrated in the two hardest tissue types: with the SSM stage, stroma sensitivity rises from 61.8\% to 72.2\% and adipose patches called muscle fall from 149 to 30, and macro-F1 rises from 0.924 (bootstrap 95\% CI 0.917--0.930) to 0.941 (0.935--0.948), with non-overlapping intervals. It also has a deployment price: the SSM stage is the only part of the network that runs off the NPU (Section~\ref{M-sec:tierB}). The second ablation, MicroPathMamba-tiny, keeps the two SSM blocks but replaces the ImageNet-pretrained MobileNetV2 with a 0.95\,M-parameter backbone trained from scratch (0.18 GMACs). It reaches 95.11\% (macro-F1 0.937), 0.68\,pp below the pretrained undistilled student (Holm $p=0.67$) and 1.14\,pp above the pretrained CNN ablation without SSM blocks ($p=0.011$), with 40\% of the parameters and 56\% of the GMACs of the full student; its INT8 and on-board behaviour has not been measured yet. Further ablations (number of SSM blocks, state size, causal versus bidirectional mixing, choice of teacher, and the $\Delta$ parameterisation) are planned and not reported here.
+
+\section{On-board measurement protocol and limitations}\label{sec:board}
+INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 external patches (\texttt{evaluate.py}). Three accuracies are therefore reported for each student, and they answer different questions: the FP32 PyTorch evaluation of the saved checkpoint on the GPU at the end of training (Table~\ref{M-tab:tierA}; 94.85\% for the distilled student), the exported FP32 ONNX graph evaluated on the CPU with ONNX Runtime (94.90\%), and the INT8 ONNX graph evaluated with the same pipeline (95.63\%). The first two differ only through GPU versus CPU arithmetic (four patches); the quantization effect $\Delta$ in Table~\ref{M-tab:tierC} is the paired difference between the second and the third. Memory and operator mapping come from \texttt{stedgeai analyze} on the trained INT8 model. We did not have an STM32N6570-DK of our own. Latency was measured on a remote STM32N6570-DK through ST Edge AI Model Bench (ST Edge AI Developer Cloud board farm, ST Edge AI Core 4.1.0, CPU 800\,MHz, NPU 1\,GHz; Fig.~\ref{M-fig:board_toolchain}). For MicroPathMamba (both graphs) and the CNN ablation we deployed the trained INT8 models and ran four independent sessions of 30 inferences each (120 per configuration), reporting the mean, pooled SD and the minimum and maximum over all inferences. Model Bench generates its own inputs and returns only per-session summaries, so board/host agreement is the cosine similarity of the logits on those inputs, P95/P99 cannot be computed, and accuracy on real patches is measured on the host. The lightweight baselines were profiled once, earlier, with architecture-only weights (two inferences each). Board-farm timings can differ from a locally built firmware, and we report no energy. The repository contains the on-target validation and energy-measurement procedure (\texttt{stm32/README.md}) for this purpose.
+
+\paragraph{On-board measurements with trained weights} On the STM32N6570-DK, the trained INT8 MicroPathMamba (default graph, decay in floating point) runs in 29.07\,ms per image (SD 0.04\,ms; 120 inferences over four
+independent board sessions; range 29.00--29.19\,ms), or 34.4 images/s (Table~\ref{M-tab:tierB_board}). The NPU accounts for
+67\,\% of the time and the Cortex-M55 for 33\,\%. The CPU share is the decay matrix $\exp(-|c_i-c_j|)$ of the two
+state-space blocks, computed in floating point (Sub, Abs, Mul and Exp, about 4\,ms per block). Moving the decay to INT8
+does not help: that graph is 1.5\,ms slower, because a floating-point sigmoid (2.3\,ms per block) and its
+(de)quantisation steps take the decay's place on the CPU. The convolutional ablation without SSM blocks runs entirely on
+the NPU in 17.07\,ms, so the two SSM blocks cost 12.0\,ms. All three configurations keep their 1.44\,MB of activations in
+on-chip NPU RAM and their weights (2.1--2.7\,MB) in external flash. Latency is very stable: the SD within a session is
+0.04\,ms or less, and the four session means differ by less than 0.03\,ms.
+
+The board's outputs agree with the host ONNX Runtime model on the same inputs: the cosine similarity of the logits is 0.994
+(FP32 decay), 0.999 (INT8 decay) and 0.9999 (CNN). These values were identical in every session, so the on-board execution is
+deterministic.
+
+\paragraph{Limitations of the on-board measurements.} ST Edge AI Model Bench runs \texttt{stedgeai validate} over a
+115\,200-baud serial link with generated inputs (fixed seed). It does not accept user-supplied input patches, so we
+could not compare predicted classes between board and host on real histology patches. Classification accuracy is
+therefore reported from the host INT8 model, and the board check is limited to logit agreement. The tool reports only
+mean, minimum, maximum and SD per session, not per-inference timings, so P95 and P99 cannot be computed. We report the
+maximum over 120 inferences as an upper bound instead. Requests for more than about 30 inferences per session exceeded the
+service's time limit. Model Bench and the STM32N6570-DK board farm do not measure power, so we do not report energy per
+inference. Measuring it needs a physical board with an external power monitor (for example an STLINK-V3PWR), which we
+leave to future work.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tool_c.png}
+\caption{Tools used for the on-board measurements (1/5). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed). Account details were removed from all screenshots.}
+\label{fig:tool_screens}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tool_d.png}
+\caption{Tools used (2/5). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
+\label{fig:tool_screens2}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tool_e.png}
+\caption{Tools used (3/5). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
+\label{fig:tool_screens3}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tool_f.png}
+\caption{Tools used (4/5). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
+\label{fig:tool_screens4}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_colab_run.png}
+\caption{Tools used (5/5). Google Colab notebook used to train Swin-T and ResNet-50 on an NVIDIA A100 GPU with the same script and recipe as the Kaggle runs.}
+\label{fig:tool_screens5}
+\end{figure}
+
+\section{Selective prediction}
+\paragraph{Clinical framing} A network of this size could run inside a microscope-attached device and flag regions that look like tumour or that the model is unsure about, leaving the diagnosis to the pathologist. Confidence-based referral makes this concrete (Fig.~\ref{fig:fig10_selective_prediction}): deferring the 10\% least confident patches to a pathologist raises the undistilled student's accuracy on the remaining patches from 95.8\% to 98.7\% and routes 72\% of its errors to review. The errors that remain are the risk: 57 of the undistilled student's errors have confidence above 0.9, against 8 for the distilled student and 10 for MambaVision-T, so distillation, while lowering accuracy, makes the student's errors much easier to catch by thresholding. Nothing in this study shows clinical benefit: the evidence is patch-level, on one public external cohort, without on-board accuracy measurement. Table~\ref{tab:selective} gives the accuracy at fixed coverage for the distilled student and the three strongest Tier-A models.
+\begin{table}[!htbp]\centering\small
+\caption{Selective prediction on CRC-VAL-HE-7K (FP32, fold~0, seed~1): accuracy (\%) on the patches kept when the least confident ones are referred, at 100, 95, 90 and 80\% coverage (confidence = top softmax probability). AURC: area under the risk--coverage curve (lower is better). Preliminary.}
+\label{tab:selective}
+\input{tables/selective}
+\end{table}
+\InputIfFileExists{figures/tex/fig10_selective_prediction.tex}{}{}
+
+\section{Additional figures}
+\InputIfFileExists{figures/tex/fig01_class_distribution.tex}{}{}
+\InputIfFileExists{figures/tex/fig04_accuracy_vs_cost_pareto.tex}{}{}
+\InputIfFileExists{figures/tex/fig05_confusion_matrices.tex}{}{}
+\InputIfFileExists{figures/tex/fig07_roc_pr_curves.tex}{}{}
+\InputIfFileExists{figures/tex/fig08_reliability_diagrams.tex}{}{}
+\InputIfFileExists{figures/tex/fig13_paired_differences_forest.tex}{}{}
+\InputIfFileExists{figures/tex/fig11_training_curves.tex}{}{}
+\InputIfFileExists{figures/tex/fig14_pairwise_mcnemar.tex}{}{}
+\InputIfFileExists{figures/tex/fig16_top_confusions.tex}{}{}
+\InputIfFileExists{figures/tex/figM1_ssd_equivalence.tex}{}{}
+\InputIfFileExists{figures/tex/figM2_student_param_mac_breakdown.tex}{}{}
+\InputIfFileExists{figures/tex/figM3_onnx_operator_inventory.tex}{}{}
+\InputIfFileExists{figures/tex/figM4_params_vs_gmacs_budget.tex}{}{}
+\clearpage
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}
