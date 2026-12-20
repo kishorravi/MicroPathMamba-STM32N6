@@ -261,7 +261,7 @@ def fig_pareto(S, out, idx, A):
     cols = [("params_M", "Parameters (M, log)"), ("gmacs", "GMACs (log)")]
     if "gpu_ms_bs1" in S.cx.columns and S.cx["gpu_ms_bs1"].notna().any():
         cols.append(("gpu_ms_bs1", "GPU latency, batch 1 (ms)"))
-    fig, axes = plt.subplots(1, len(cols), figsize=(fs.DOUBLE, 2.5), sharey=True)
+    fig, axes = plt.subplots(1, len(cols), figsize=(fs.DOUBLE, 2.5 if len(ms) <= 10 else 3.6), sharey=True)
     rows = []
     for m in ms:
         b = fs.base(m); r = S.cx.loc[b]
@@ -276,11 +276,11 @@ def fig_pareto(S, out, idx, A):
                         ms=9 if fs.marker(r.model) == "*" else 5, mec="white", mew=.5, capsize=1.5, lw=.8)
         texts = []
         for _, r in d.iterrows():
-            if r.model in key_models(S, 3) or len(d) <= 14:
-                texts.append(ax.text(r[c], r.ext_acc, fs.label(r.model), fontsize=5.8))
+            if r.model in key_models(S, 3) or len(d) <= 20:
+                texts.append(ax.text(r[c], r.ext_acc, fs.label(r.model).replace(" (scratch)", "").replace(" (no SSM)", ""), fontsize=5.4))
         try:   # pip install adjustText: moves labels off each other and off the markers
             from adjustText import adjust_text
-            adjust_text(texts, x=list(d[c]), y=list(d.ext_acc), ax=ax, expand=(1.3, 1.6), min_arrow_len=0,
+            adjust_text(texts, x=list(d[c]), y=list(d.ext_acc), ax=ax, expand=(1.4, 1.9), force_text=(0.4, 0.8), force_static=(0.6, 1.0), min_arrow_len=0, time_lim=5,
                         arrowprops=dict(arrowstyle="-", color=fs.INK2, lw=.4))
         except ImportError:
             pass
