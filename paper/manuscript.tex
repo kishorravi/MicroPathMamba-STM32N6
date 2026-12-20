@@ -15,7 +15,7 @@
 \newcommand{\todo}[1]{\textcolor{blue}{[#1]}}
 % numbers below are generated from real results by scripts/fill_manuscript.py
 \input{results_macros}
-\journal{Computers in Biology and Medicine}
+\journal{Computer Methods and Programs in Biomedicine}
 
 \begin{document}
 \begin{frontmatter}
@@ -28,10 +28,10 @@
 \author[kmea]{Bushara A. R.}
 \author[pp]{Amarjith C. K.}
 \cortext[cor1]{Corresponding author.}
-\address[nicheRS]{Research Scholar, Department of Electronics and Communication Engineering, Noorul Islam Centre for Higher Education (NICHE), Kumaracoil, Nagercoil, Tamil Nadu, India}
-\address[niche]{Department of Electronics and Communication Engineering, Noorul Islam Centre for Higher Education (NICHE), Kumaracoil, Nagercoil, Tamil Nadu, India}
-\address[kmea]{Department of Computer Science and Engineering, KMEA Engineering College, Kochi, Kerala, India}
-\address[pp]{Purchasing Power, Atlanta, Georgia, USA}
+\address[nicheRS]{Research Scholar, Department of Electronics and Communication Engineering, Noorul Islam Centre for Higher Education (NICHE), Kumaracoil, Thuckalay, Kanyakumari District, Tamil Nadu 629180, India}
+\address[niche]{Department of Electronics and Communication Engineering, Noorul Islam Centre for Higher Education (NICHE), Kumaracoil, Thuckalay, Kanyakumari District, Tamil Nadu 629180, India}
+\address[kmea]{Department of Computer Science and Engineering, KMEA Engineering College, Edathala, Aluva, Kochi, Kerala 683561, India}
+\address[pp]{Purchasing Power, \todo{street address}, Atlanta, Georgia \todo{ZIP}, USA}
 
 \begin{highlights}
 \item Off-the-shelf Vision Mamba backbones fail to deploy on the STM32N6 NPU.
@@ -507,13 +507,22 @@ Off-the-shelf Vision Mamba backbones cannot currently be deployed on the STM32N6
 
 %% ------------------------------------------------------------------------------
 \section*{CRediT authorship contribution statement}
-\textbf{Kishor Ravikumar:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Embedded implementation, Writing -- original draft. \textbf{R.\,S. Vinod Kumar:} Supervision, Methodology, Writing -- review \& editing. \textbf{Bushara A.\,R.:} Validation, Writing -- review \& editing. \textbf{Amarjith C.\,K.:} Software, Formal analysis, Writing -- review \& editing.
+\textbf{Kishor Ravikumar:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Writing -- original draft. \textbf{R.\,S. Vinod Kumar:} Supervision, Methodology, Writing -- review \& editing. \textbf{Bushara A.\,R.:} Validation, Writing -- review \& editing. \textbf{Amarjith C.\,K.:} Software, Formal analysis, Writing -- review \& editing.
+
+\section*{Ethics statement}
+This study used only the publicly available, de-identified NCT-CRC-HE-100K and CRC-VAL-HE-7K datasets~\cite{kather2019}. No new human tissue or data were collected, so no further ethical approval or informed consent was required.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \section*{Declaration of competing interest}
-The authors declare no known competing financial interests or personal relationships that could have influenced the work reported in this paper.
+The authors declare no known competing financial interests or personal relationships that could have influenced the work reported in this paper. Amarjith C.\,K.\ is employed by Purchasing Power, which had no role in the study.
 
 \section*{Data and code availability}
 NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456). Code, trained weights, ONNX/INT8 models and ST Edge AI reports are available at \url{https://github.com/kishorravi/MicroPathMamba-STM32N6}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export and analysis scripts. \todo{authors: confirm or narrow this list, and add any other tools used.} After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from the released code and logs.
 
 %% ------------------------------------------------------------------------------
 \appendix
