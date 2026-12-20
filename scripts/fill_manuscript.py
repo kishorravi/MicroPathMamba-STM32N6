@@ -159,12 +159,14 @@ def main():
             i8 = json.loads(Path(d["int8_metrics"]).read_text())["accuracy"]
         f32 = d.get("fp32_acc")
         delta = None if (i8 is None or f32 is None) else (i8 - f32)
-        lat = XX if d.get("latency_ms") is None else (f"{d['latency_ms']:.1f}" + (f"$\\pm${d['latency_sd_ms']:.1f}" if d.get("latency_sd_ms") is not None else ""))
-        rows.append(f"{label} & {fmt(f32, 2, True)} & {fmt(i8, 2, True)} & {fmt(delta, 2, True)} & {lat} & "
-                    f"{fmt(d.get('energy_mj'))} & {fmt(d.get('ram_mb'))} & {fmt(d.get('agreement_pct'), 1)} \\\\")
+        # No board is available: Tier C reports host-side INT8 accuracy and the compiler's memory and
+        # operator mapping (from "deployability"), not measured latency or energy.
+        dp = st.get("deployability", {}).get(m.replace("micropathmamba_int8", "micropathmamba"), {})
+        rows.append(f"{label} & {fmt(f32, 2, True)} & {fmt(i8, 2, True)} & {fmt(delta, 2, True)} & "
+                    f"{fmt(dp.get('weights_mb'))} & {fmt(dp.get('activations_mb'))} & {fmt(dp.get('npu_epochs_pct'), 0)} \\\\")
     (paper / "tables" / "tierC.tex").write_text(
-        "\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lccccccc}\n\\toprule\n"
-        "Model & FP32 Acc (\\%) & INT8 Acc (\\%) & $\\Delta$ (pp) & Latency (ms) & Energy (mJ) & RAM (MB) & Agree (\\%) \\\\\n"
+        "\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lcccccc}\n\\toprule\n"
+        "Model & FP32 Acc (\\%) & INT8 Acc (\\%) & $\\Delta$ (pp) & Weights (MB) & Activ. (MB) & NPU epochs (\\%) \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}}\n")
 
     # ---------------- macros for abstract / text ----------------
@@ -181,7 +183,10 @@ def main():
         "resTeacherExtAcc": fmt(teachers.get(best_t, np.nan), 2, True) if best_t else XX,
         "resStudentIntEightAcc": fmt(sd.get("int8_acc"), 2, True),
         "resStudentLatency": fmt(sd.get("latency_ms"), 1), "resStudentEnergy": fmt(sd.get("energy_mj"), 2),
-        "resStudentRAM": fmt(sd.get("ram_mb"), 2), "resMambaWeightsMB": fmt(mv.get("weights_mb"), 1),
+        "resStudentRAM": fmt(sd.get("ram_mb"), 2),
+        "resStudentWeightsMB": fmt(dep.get("micropathmamba", {}).get("weights_mb"), 2),
+        "resStudentActMB": fmt(dep.get("micropathmamba", {}).get("activations_mb"), 2),
+        "resMambaWeightsMB": fmt(mv.get("weights_mb"), 1),
         "resMambaFallbackPct": fmt(None if mv.get("npu_epochs_pct") is None else 100 - mv["npu_epochs_pct"], 0),
         "resStudentParams": fmt(cx.loc["micropathmamba", "params_M"], 2) if "micropathmamba" in cx.index else XX,
         "resStudentIntEightMB": fmt(cx.loc["micropathmamba", "int8_weights_MB"], 1) if "micropathmamba" in cx.index else XX,
