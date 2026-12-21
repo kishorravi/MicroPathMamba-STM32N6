@@ -200,13 +200,18 @@ def fig_dataset(S, out, idx, A):
         vs = S.all_preds(m, "val")
         folds = {r[:2]: p[1] for r, p in vs.items()}
         tr = np.bincount(np.concatenate(list(folds.values())), minlength=9) if len(folds) >= 3 else None
+    trlab = "NCT-CRC-HE-100K"
+    if tr is None:                                  # folds are stratified, so one validation fold has the shares of the full set
+        m1 = next((m for m in S.m if S.all_preds(m, "val")), None)
+        if m1:
+            tr = np.bincount(next(iter(S.all_preds(m1, "val").values()))[1], minlength=9); trlab += ", one stratified fold"
     ec = np.bincount(ext[1], minlength=9)
-    fig, ax = plt.subplots(figsize=(fs.SINGLE, 2.2))
+    fig, ax = plt.subplots(figsize=(fs.SINGLE, 2.4))
     x = np.arange(9); w = 0.38
     if tr is not None:
-        ax.bar(x - w / 2, tr / tr.sum() * 100, w, color="#257de0", label=f"NCT-CRC-HE-100K (n={tr.sum():,})")
+        ax.bar(x - w / 2, tr / tr.sum() * 100, w, color="#257de0", label=f"{trlab} (n={tr.sum():,})")
     ax.bar(x + (w / 2 if tr is not None else 0), ec / ec.sum() * 100, w, color="#f47230", label=f"CRC-VAL-HE-7K (n={ec.sum():,})")
-    ax.set_xticks(x, CLASSES, rotation=45); ax.set_ylabel("Share of patches (%)"); ax.legend(loc="upper right")
+    ax.set_xticks(x, CLASSES, rotation=45); ax.set_ylabel("Share of patches (%)"); ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=6)
     ax.grid(axis="x", visible=False)
     pd.DataFrame({"class": CLASSES, "train_100k": tr if tr is not None else np.nan, "ext_7k": ec}).to_csv(A / "class_distribution.csv", index=False)
     fs.save(fig, out, "fig01_class_distribution", idx, "Class distribution of the internal (NCT-CRC-HE-100K) and external (CRC-VAL-HE-7K) sets; the external set is imbalanced, so balanced accuracy and macro-F1 are reported alongside accuracy.")
@@ -249,9 +254,9 @@ def fig_cv_vs_ext(S, out, idx, A):
         ax.text(cv + .3, i, f"−{cv - ex:.1f} pp", va="center", fontsize=6, color=fs.INK2)
         rows.append(dict(model=m, cv_acc=cv, ext_acc=ex, gap_pp=cv - ex))
     ax.set_yticks(range(len(ms)), [fs.label(m) for m in ms]); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Accuracy (%)   ○ internal patch-level CV   ● external 7K")
+    ax.set_xlabel("Accuracy (%)   ○ internal validation (patch-level)   ● external 7K")
     pd.DataFrame(rows).to_csv(A / "domain_shift_gap.csv", index=False)
-    fs.save(fig, out, "fig03_internal_vs_external_gap", idx, "Internal (patch-level 3-fold CV, optimistic: no patient IDs) versus external accuracy; the gap quantifies the domain shift each model suffers.")
+    fs.save(fig, out, "fig03_internal_vs_external_gap", idx, "Internal (patch-level validation, optimistic: no patient IDs) versus external accuracy; the gap quantifies the domain shift each model suffers.")
 
 
 def fig_pareto(S, out, idx, A):
@@ -303,7 +308,7 @@ def fig_pareto(S, out, idx, A):
         panel_label(ax, "abc"[i])
     fs.family_legend(axes[0], loc="lower left", bbox_to_anchor=(0, 1.08), ncol=4)
     df.to_csv(A / "pareto.csv", index=False)
-    fs.save(fig, out, "fig04_accuracy_vs_cost_pareto", idx, "Accuracy–efficiency trade-off: external accuracy against parameters, GMACs and GPU latency; dashed line = Pareto front. †Mamba-teacher GMACs are the authors' published values (fvcore cannot count selective-scan kernels).")
+    fs.save(fig, out, "fig04_accuracy_vs_cost_pareto", idx, "Accuracy–efficiency trade-off: external accuracy against parameters and GMACs" + (" and GPU latency" if len(cols) > 2 else "") + "; dashed line = Pareto front. †Mamba-teacher GMACs are the authors' published values (fvcore cannot count selective-scan kernels).")
 
 
 def pooled_cm(S, m):
@@ -702,6 +707,26 @@ def int8_rows(S):
     return pd.DataFrame(rows)
 
 
+def int8_deltas(S, df):
+    """INT8 - FP32 accuracy (pp) per model for the uniform and the best-practical recipe. Read from
+    results/tierC_int8_host.json (a copy of stm32/tierC_int8_host_*.json: both sides evaluated in ONNX Runtime on the
+    final checkpoints) and results/best_practical/<model>_metrics.json; falls back to the prediction files."""
+    f = S.res / "tierC_int8_host.json"
+    if not f.exists():
+        d = df.assign(uniform=(df.int8_accuracy - df.fp32_accuracy) * 100)
+        d = d.assign(best=np.nan, model=d.model.replace({"micropathmamba_int8": S.student, "micropathmamba_decayfp": S.student}))
+        return d.drop_duplicates("model").sort_values("uniform")
+    rows = []
+    for k, v in json.loads(f.read_text())["models"].items():
+        if k.endswith("all_int8_decay"):
+            continue
+        name = {"student_kd": S.student or "micropathmamba_kd-mambavision_t", "student_nokd": "micropathmamba"}.get(k, k)
+        bp = S.res / "best_practical" / f"{k}_metrics.json"
+        best = (json.loads(bp.read_text())["accuracy"] - v["fp32"]["accuracy"]) * 100 if bp.exists() else v["delta_acc_pp"]
+        rows.append(dict(model=name, uniform=v["delta_acc_pp"], best=best))
+    return pd.DataFrame(rows).sort_values("uniform")
+
+
 def fig_int8(S, out, idx, A):
     df = int8_rows(S)
     need(len(df), "no INT8 predictions (results/*_int8/preds.npz)")
@@ -716,23 +741,27 @@ def fig_int8(S, out, idx, A):
         axes[0].bar(x - .2, a32, .38, color="#257de0", label="FP32 (PyTorch)")
         axes[0].bar(x + .2, a8, .38, color="#f47230", label="INT8 (ONNX QDQ)")
         axes[0].set_xticks(x, CLASSES, rotation=45); axes[0].set_ylabel("Per-class recall (%)")
-        axes[0].set_ylim(max(0, min(a32 + a8) - 10), 100); axes[0].legend(fontsize=6, loc="lower left"); axes[0].grid(axis="x", visible=False)
+        axes[0].set_ylim(max(0, min(a32 + a8) - 10), 100); axes[0].legend(fontsize=6, loc="upper center", bbox_to_anchor=(.5, -.22), ncol=2, columnspacing=.8, handlelength=1.2); axes[0].grid(axis="x", visible=False)
         axes[0].set_title("Student, per class")
         axes[2].scatter(f32[0].max(1), i8[0].max(1), s=1, alpha=.15, color="#257de0", rasterized=True)
         axes[2].plot([0, 1], [0, 1], ls="--", color=fs.INK2, lw=.8)
         axes[2].set(xlabel="FP32 confidence", ylabel="INT8 confidence", title=f"Agreement {(f32[0].argmax(1) == i8[0].argmax(1)).mean() * 100:.2f}%")
     else:
         axes[0].axis("off"); axes[2].axis("off")
-    d = df.assign(delta=(df.int8_accuracy - df.fp32_accuracy) * 100).sort_values("delta")
     lab = {"micropathmamba_int8": "MicroPathMamba", "micropathmamba_decayfp": "MicroPathMamba (decay FP)"}
-    cols = ["#257de0" if k.startswith("micropathmamba_") and k != "micropathmamba_cnn" else fs.color(k) for k in d.model]
-    axes[1].barh(range(len(d)), d.delta, color=cols)
-    axes[1].set_yticks(range(len(d)), [lab.get(k, fs.label(k)) for k in d.model], fontsize=6)
+    d = int8_deltas(S, df)
+    axes[1].barh(range(len(d)), d.uniform, color=[fs.color(k) for k in d.model], alpha=.55, height=.62, label="Uniform MinMax")
+    axes[1].scatter(d.best, range(len(d)), marker="|", s=45, color=fs.INK, lw=1.6, zorder=4, label="Best-practical")
+    for i, v in enumerate(d.uniform):
+        axes[1].text(np.nanmin([v, d.best.iloc[i], 0]) - 3, i, f"{v:+.2f}".replace("-", "−"), va="center", ha="right", fontsize=5.4, color=fs.INK2)
+    axes[1].set_xlim(-124, 4)
+    axes[1].legend(fontsize=6, loc="upper center", bbox_to_anchor=(.3, -.22), ncol=2, columnspacing=.8, handlelength=1.2)
+    axes[1].set_yticks(range(len(d)), [fs.label(k) for k in d.model], fontsize=6)
     axes[1].axvline(0, color=fs.INK, lw=.8); axes[1].set_xlabel("INT8 − FP32 accuracy (pp)"); axes[1].grid(axis="y", visible=False)
     axes[1].set_title("Quantisation drop")
     for i, ax in enumerate(axes):
         panel_label(ax, "abc"[i])
-    fs.save(fig, out, "fig17_int8_quantisation", idx, "Post-training INT8 quantisation (QDQ, per-channel, 512 calibration patches): (a) per-class recall of the student before/after, (b) accuracy change of every deployed model, (c) FP32 vs INT8 top-1 confidence of the student per patch.")
+    fs.save(fig, out, "fig17_int8_quantisation", idx, "Post-training INT8 quantisation (QDQ, per-channel, 512 calibration patches): (a) per-class recall of the student before/after, (b) accuracy change of every deployed model with the uniform MinMax recipe (bars, values) and with the best-practical calibration (black ticks), (c) FP32 vs INT8 top-1 confidence of the student per patch.")
     tex = ["\\begin{tabular}{lcccccc}", "\\toprule", "Model & FP32 Acc & INT8 Acc & $\\Delta$ (pp) & INT8 F1 & INT8 MCC & Agree (\\%) \\\\", "\\midrule"]
     for r in df.itertuples():
         tex.append(f"{lab.get(r.model, fs.label(r.model))} & {r.fp32_accuracy * 100:.2f} & {r.int8_accuracy * 100:.2f} & "
@@ -753,8 +782,10 @@ def fig_stm32_memory(S, out, idx, A):
     Reads results/stm32_measurements.json["deployability"] (scripts/import_tierb.py fills it from ST Edge AI analyze).
     A failed analysis is drawn as a row with its reason, because it is a result."""
     dep = S.st.get("deployability", {})
-    dep = {k: v for k, v in dep.items() if v.get("weights_mb") is not None or v.get("status") == "FAIL"}
+    dep = {k: v for k, v in dep.items() if v.get("weights_mb") is not None or str(v.get("status")).upper() == "FAIL"}
     need(dep, "no deployability numbers in results/stm32_measurements.json (run scripts/import_tierb.py)")
+    dep = {k: {**v, "status": str(v.get("status") or "OK").upper()} for k, v in dep.items()}
+    need(any(v.get("epochs_total") for v in dep.values()), "no epoch counts: run scripts/import_tierb.py on stm32/tierB_analyze/*.csv first")
     ks = [k for k in TIERB_ORDER if k in dep] + [k for k in dep if k not in TIERB_ORDER]
     ks = ks[::-1]                                   # first in the list = top row
     n = len(ks); y = np.arange(n)
@@ -765,7 +796,7 @@ def fig_stm32_memory(S, out, idx, A):
     for i, k in enumerate(ks):
         d = dep[k]
         if d.get("status") == "FAIL":
-            txt = "analysis failed. INT8: " + (d.get("failure") or "see log")
+            txt = "Failed. INT8: " + (d.get("failure") or "see log")
             if d.get("note_fp32"):
                 txt += "\nFP32: " + d["note_fp32"].replace("FP32 analyse: ", "")
             ax.text(0.1, i, txt, va="center", fontsize=5.5, color="#ec4647", style="italic", linespacing=1.1)

@@ -9,7 +9,7 @@ Data split & One stratified three-fold patch-level split of NCT-CRC-HE-100K (\te
 Training seeds & Seed 1 (main tables); interim: seed 2 on fold~0, seed 1 on folds 1--2 (planned: seeds 1, 2, 3 on all folds) \\
 Optimiser and schedule & AdamW, learning rate $3\times10^{-4}$, weight decay 0.05, one-cycle, 30 epochs, early stopping on validation loss (patience 8), batch 64 \\
 Regularisation and augmentation & Label smoothing 0.1; random resized crop (scale 0.8--1), horizontal/vertical flips, $90^\circ$ rotations, mild colour jitter \\
-Input & $224\times224$, ImageNet mean/std normalisation; all backbones ImageNet-1k initialised \\
+Input & $224\times224$, ImageNet mean/std normalisation; all backbones ImageNet-1k initialised (MicroPathMamba-tiny: from scratch) \\
 Distillation & $\tau=4$, $\alpha=0.7$, teacher MambaVision-T (same fold and seed) \\
 Export & ONNX opset 17, static $1\times3\times224\times224$, re-parameterisable branches folded (\texttt{timm} \texttt{reparameterize\_model}) \\
 Quantization & ONNX Runtime static PTQ, QDQ format, INT8 per-channel weights, INT8 per-tensor activations; 512 calibration patches from the fold-0 training part. Uniform recipe: MinMax. Best-practical recipe: MinMax, percentile (99.9 / 99.99, 128 patches) or entropy (128 patches), chosen per model on 1\,080 fold-0 validation patches \\
