@@ -1,22 +1,22 @@
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Model & Seed 1 & Seed 2 & Mean & $\Delta$ vs.\ student \\
+Model & Seed 1 & Seed 2 & Mean & $\Delta$ vs.\ student & Board (ms) \\
 \midrule
-\textbf{MicroPathMamba (student)} & 95.10 & 95.68 & 95.39 & -- \\
+\textbf{MicroPathMamba (student)} & 95.10 & 95.68 & 95.39 & -- & 29.07$^{a}$ \\
 \midrule
-MicroPathMamba-CNN (no SSM blocks) & 95.38 & 94.69 & 95.04 & $-$0.35 \\
-EfficientNet-Lite0 & 96.04 & 95.82 & 95.93 & +0.54 \\
-MobileNetV4-Conv-S & 95.60 & 96.02 & 95.81 & +0.42 \\
-RepViT-M0.9 & 95.07 & 95.52 & 95.30 & $-$0.09 \\
+MicroPathMamba-CNN (no SSM blocks) & 95.38 & 94.69 & 95.04 & $-$0.35 & 17.07$^{a}$ \\
+EfficientNet-Lite0 & 96.04 & 95.82 & 95.93 & +0.54 & 22.85$^{a}$ \\
+MobileNetV4-Conv-S & 95.60 & 96.02 & 95.81 & +0.42 & 10.78$^{a}$ \\
+RepViT-M0.9 & 95.07 & 95.52 & 95.30 & $-$0.09 & 29.93$^{a}$ \\
 \midrule
-One SSM block & 95.64 & 96.35 & 96.00 & +0.61 \\
-State size $N=4$ & 95.10 & 95.45 & 95.28 & $-$0.11 \\
-State size $N=8$ & 95.39 & 96.77 & 96.08 & +0.69 \\
-State size $N=32$ & 95.14 & 96.17 & 95.66 & +0.27 \\
-2 heads & 95.60 & 96.75 & 96.18 & +0.79 \\
-8 heads & 94.67 & 95.67 & 95.17 & $-$0.22 \\
-Causal (forward-only) scan & 96.04 & 94.89 & 95.47 & +0.08 \\
-No decay mask (decay $=1$) & 95.54 & 95.81 & 95.68 & +0.29 \\
-Softmax attention in the mixer slot & 95.28 & 95.61 & 95.45 & +0.06 \\
+One SSM block & 95.64 & 96.35 & 96.00 & +0.61 & 22.98 \\
+State size $N=4$ & 95.10 & 95.45 & 95.28 & $-$0.11 & 28.93 \\
+State size $N=8$ & 95.39 & 96.77 & 96.08 & +0.69 & 28.89 \\
+State size $N=32$ & 95.14 & 96.17 & 95.66 & +0.27 & 29.29 \\
+2 heads & 95.60 & 96.75 & 96.18 & +0.79 & 24.35 \\
+8 heads & 94.67 & 95.67 & 95.17 & $-$0.22 & 37.23 \\
+Causal (forward-only) scan & 96.04 & 94.89 & 95.47 & +0.08 & 29.32 \\
+No decay mask (decay $=1$) & 95.54 & 95.81 & 95.68 & +0.29 & 20.52 \\
+Softmax attention in the mixer slot & 95.28 & 95.61 & 95.45 & +0.06 & 20.77 \\
 \bottomrule
 \end{tabular}
