@@ -214,7 +214,7 @@ def fig_dataset(S, out, idx, A):
     ax.set_xticks(x, CLASSES, rotation=45); ax.set_ylabel("Share of patches (%)"); ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=6)
     ax.grid(axis="x", visible=False)
     pd.DataFrame({"class": CLASSES, "train_100k": tr if tr is not None else np.nan, "ext_7k": ec}).to_csv(A / "class_distribution.csv", index=False)
-    fs.save(fig, out, "fig01_class_distribution", idx, "Class distribution of the internal (NCT-CRC-HE-100K) and external (CRC-VAL-HE-7K) sets; the external set is imbalanced, so balanced accuracy and macro-F1 are reported alongside accuracy.")
+    fs.save(fig, out, "fig01_class_distribution", idx, "Class distribution of the internal (NCT-CRC-HE-100K) and held-out (CRC-VAL-HE-7K) sets; the held-out set is imbalanced, so balanced accuracy and macro-F1 are reported alongside accuracy.")
 
 
 def fig_tierA(S, out, idx, A):
@@ -222,8 +222,8 @@ def fig_tierA(S, out, idx, A):
     need(ms, "no runs")
     ms = sorted(ms, key=lambda m: np.nan_to_num(S.mean(m, "external_7k", "accuracy"), nan=-1))
     fig, axes = plt.subplots(1, 3, figsize=(fs.DOUBLE, 0.24 * len(ms) + 0.8), sharey=True)
-    for ax, (key, lab, k) in zip(axes, [("accuracy", "External accuracy (%)", 100), ("f1_macro", "External macro-F1", 1),
-                                        ("mcc", "External MCC", 1)]):
+    for ax, (key, lab, k) in zip(axes, [("accuracy", "Held-out accuracy (%)", 100), ("f1_macro", "Held-out macro-F1", 1),
+                                        ("mcc", "Held-out MCC", 1)]):
         for i, m in enumerate(ms):
             v = S.vals(m, "external_7k", key) * k
             if not len(v):
@@ -254,9 +254,9 @@ def fig_cv_vs_ext(S, out, idx, A):
         ax.text(cv + .3, i, f"−{cv - ex:.1f} pp", va="center", fontsize=6, color=fs.INK2)
         rows.append(dict(model=m, cv_acc=cv, ext_acc=ex, gap_pp=cv - ex))
     ax.set_yticks(range(len(ms)), [fs.label(m) for m in ms]); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Accuracy (%)   ○ internal validation (patch-level)   ● external 7K")
+    ax.set_xlabel("Accuracy (%)   ○ internal validation (patch-level)   ● held-out 7K")
     pd.DataFrame(rows).to_csv(A / "domain_shift_gap.csv", index=False)
-    fs.save(fig, out, "fig03_internal_vs_external_gap", idx, "Internal (patch-level validation, optimistic: no patient IDs) versus external accuracy; the gap quantifies the domain shift each model suffers.")
+    fs.save(fig, out, "fig03_internal_vs_external_gap", idx, "Internal (patch-level validation, optimistic: no patient IDs) versus held-out accuracy; the gap quantifies the domain shift each model suffers.")
 
 
 def fig_pareto(S, out, idx, A):
@@ -303,12 +303,12 @@ def fig_pareto(S, out, idx, A):
             ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5)))
             ax.xaxis.set_major_formatter(ScalarFormatter()); ax.ticklabel_format(axis="x", style="plain")
         ax.set_xlabel(lab)
-    axes[0].set_ylabel("External accuracy (%)")
+    axes[0].set_ylabel("Held-out accuracy (%)")
     for i, ax in enumerate(axes):
         panel_label(ax, "abc"[i])
     fs.family_legend(axes[0], loc="lower left", bbox_to_anchor=(0, 1.08), ncol=4)
     df.to_csv(A / "pareto.csv", index=False)
-    fs.save(fig, out, "fig04_accuracy_vs_cost_pareto", idx, "Accuracy–efficiency trade-off: external accuracy against parameters and GMACs" + (" and GPU latency" if len(cols) > 2 else "") + "; dashed line = Pareto front. †Mamba-teacher GMACs are the authors' published values (fvcore cannot count selective-scan kernels).")
+    fs.save(fig, out, "fig04_accuracy_vs_cost_pareto", idx, "Accuracy–efficiency trade-off: held-out accuracy against parameters and GMACs" + (" and GPU latency" if len(cols) > 2 else "") + "; dashed line = Pareto front. †Mamba-teacher GMACs are the authors' published values (fvcore cannot count selective-scan kernels).")
 
 
 def pooled_cm(S, m):
@@ -347,7 +347,7 @@ def fig_confusion(S, out, idx, A):
         draw_cm(axes[-1], cm, "MicroPathMamba\nINT8 (deployed)\nhost ONNX", False)
         pd.DataFrame(cm, index=CLASSES, columns=CLASSES).to_csv(A / "confusion_student_int8.csv")
     shown = ", ".join(fs.label(m) for m, _ in panels) + (", and the deployed INT8 student (host ONNX)" if i8 is not None else "")
-    fs.save(fig, out, "fig05_confusion_matrices", idx, f"Row-normalised confusion matrices (%) on CRC-VAL-HE-7K (external test set), pooled over runs: {shown}.")
+    fs.save(fig, out, "fig05_confusion_matrices", idx, f"Row-normalised confusion matrices (%) on CRC-VAL-HE-7K (held-out test set), pooled over runs: {shown}.")
 
 
 def fig_perclass(S, out, idx, A):
@@ -370,7 +370,7 @@ def fig_perclass(S, out, idx, A):
             v = df.values[i, j]
             ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=5.5, color="white" if (v - vmin) / (1 - vmin) > .6 else fs.INK)
     ax.set_xticks(range(9), CLASSES); ax.set_yticks(range(len(df)), df.index); ax.grid(False)
-    fig.colorbar(im, ax=ax, fraction=.03, pad=.02, label="F1 (external)")
+    fig.colorbar(im, ax=ax, fraction=.03, pad=.02, label="F1 (held-out)")
     fs.save(fig, out, "fig06_per_class_f1_heatmap", idx, "Per-class F1 on CRC-VAL-HE-7K (mean over runs) for every model; rows sorted by mean F1. Stroma, muscle and debris are the hardest tissue types.")
 
 
@@ -460,8 +460,8 @@ def fig_calibration(S, out, idx, A):
         ax.scatter(r.ece * 100, i, color=fs.color(m), marker=fs.marker(m), s=24, zorder=2)
         ax.scatter(r.ece_ts * 100, i, facecolor="white", edgecolor=fs.color(m), marker=fs.marker(m), s=24, zorder=3)
     ax.set_yticks(yy, [fs.label(m) for m in g.index]); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("External ECE (%)   ● raw   ○ temperature-scaled")
-    fs.save(fig, out, "fig09_ece_before_after_temperature", idx, "Expected calibration error on the external set for every model, raw and after temperature scaling (temperature fitted on internal validation predictions).")
+    ax.set_xlabel("Held-out ECE (%)   ● raw   ○ temperature-scaled")
+    fs.save(fig, out, "fig09_ece_before_after_temperature", idx, "Expected calibration error on the held-out set for every model, raw and after temperature scaling (temperature fitted on internal validation predictions).")
     tex = ["\\begin{tabular}{lrrrrrr}", "\\toprule", "Model & ECE (\\%) & ECE$_{TS}$ (\\%) & $T$ & NLL & NLL$_{TS}$ & Brier \\\\", "\\midrule"]
     for m, r in g.iterrows():
         tex.append(f"{fs.label(m)} & {r.ece * 100:.2f} & {r.ece_ts * 100:.2f} & {r['T']:.2f} & {r.nll:.3f} & {r.nll_ts:.3f} & {r.brier:.3f} \\\\")
@@ -588,8 +588,8 @@ def fig_forest(S, out, idx, A):
         ax.text(1.01, i, star, transform=ax.get_yaxis_transform(), va="center", fontsize=6.5)
     ax.axvline(0, color=fs.INK, lw=.8)
     ax.set_yticks(range(len(df)), [fs.label(m) for m in df.model]); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Δ external accuracy vs. distilled student (pp)\n(paired bootstrap 95% CI; Holm-adjusted McNemar)")
-    fs.save(fig, out, "fig13_paired_differences_forest", idx, "Paired accuracy difference of every model relative to the distilled student on the same 7,180 external patches (fold-0/seed-1 models), with 95% paired-bootstrap CI and Holm-corrected exact McNemar significance (* p<.05, ** p<.01, *** p<.001).")
+    ax.set_xlabel("Δ held-out accuracy vs. distilled student (pp)\n(paired bootstrap 95% CI; Holm-adjusted McNemar)")
+    fs.save(fig, out, "fig13_paired_differences_forest", idx, "Paired accuracy difference of every model relative to the distilled student on the same 7,180 held-out patches (fold-0/seed-1 models), with 95% paired-bootstrap CI and Holm-corrected exact McNemar significance (* p<.05, ** p<.01, *** p<.001).")
 
 
 def fig_mcnemar_matrix(S, out, idx, A):
@@ -659,7 +659,7 @@ def fig_cd(S, out, idx, A):
         ax.plot([ranks[i], ranks[i], xe], [0, yy, yy], color=fs.color(ms[i]), lw=.8)
         ax.text(xe + (-.05 if left else .05), yy, f"{fs.label(ms[i])} ({ranks[i]:.1f})", ha="right" if left else "left", va="center", fontsize=6)
     ax.set_ylim(top - half * .5, 1.2)
-    ax.set_title(f"Mean rank by external accuracy over {N} matched runs — Friedman χ²={fr.statistic:.1f}, p={fr.pvalue:.2g}", fontsize=7.5)
+    ax.set_title(f"Mean rank by held-out accuracy over {N} matched runs — Friedman χ²={fr.statistic:.1f}, p={fr.pvalue:.2g}", fontsize=7.5)
     fs.save(fig, out, "fig15_critical_difference", idx, "Critical-difference diagram (Friedman test + Nemenyi post-hoc, α=0.05) over the matched fold×seed runs; models joined by a bar are not significantly different.")
 
 
@@ -872,7 +872,7 @@ def fig_stm32_ondevice(S, out, idx, A):
         axes[2].scatter(dev[k]["latency_ms"], acc * 100, color="#257de0" if k.startswith("micropathmamba_") and k != "micropathmamba_cnn" else fs.color(k),
                         marker="*" if k.startswith("micropathmamba") else fs.marker(k), s=60 if k.startswith("micropathmamba") else 25)
         axes[2].annotate(ST_LABEL.get(k, fs.label(k)), (dev[k]["latency_ms"], acc * 100), xytext=(3, 2), textcoords="offset points", fontsize=5.5)
-    axes[2].set(xlabel="On-board latency (ms)", ylabel="INT8 external accuracy (%)")
+    axes[2].set(xlabel="On-board latency (ms)", ylabel="INT8 held-out accuracy (%)")
     for i, ax in enumerate(axes):
         panel_label(ax, "abc"[i])
     pd.DataFrame(dev).T.to_csv(A / "stm32_on_device.csv")
