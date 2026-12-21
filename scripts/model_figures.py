@@ -234,7 +234,8 @@ def fig_ops_and_complexity(out, idx, tables):
                    zorder=3, alpha=1 if main or not name.startswith("micropathmamba") else .45)
         if name not in hide:
             lab = {"micropathmamba": "MicroPathMamba", "convnextv2_t": "ConvNeXt V2-T / Swin-T / ResNet-50"}.get(name, fs.label(name))
-            ax.annotate(lab, (r.params_M, r.gmacs), xytext=(-4, 4) if name == "convnextv2_t" else (4, -2 if main else (-9 if name == "mobilenetv4_m" else 2)), textcoords="offset points",
+            ax.annotate(lab, (r.params_M, r.gmacs), xytext={"convnextv2_t": (-4, 6), "mobilenetv4_m": (4, 5), "efficientvit_b1": (7, -3), "repvit_m0_9": (4, -9), "efficientnet_lite0": (5, -1),
+                                                    "mobileone_s0": (-14, 6), "micropathmamba": (7, -6)}.get(name, (4, 2)), textcoords="offset points",
                         fontsize=6.5 if main else 5.5, fontweight="bold" if main else "normal", ha="right" if name == "convnextv2_t" else "left")
     ax.axvspan(0, 4.2, color="#00b894", alpha=.08, lw=0)
     ax.axvline(4.2, color="#ec4647", ls="--", lw=.9); ax.text(4.4, ax.get_ylim()[0] * 1.3 if ax.get_yscale() == "log" else .05, "4.2 MB INT8\nweights", color="#ec4647", fontsize=6)

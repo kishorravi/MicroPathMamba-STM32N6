@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,multirow,graphicx,xcolor}
 \usepackage[section]{placeins}
-\usepackage{rotating}
+\usepackage{rotating,pdflscape,float}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{}
 \setlength{\emergencystretch}{3em}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
@@ -531,7 +531,9 @@ This research did not receive any specific grant from funding agencies in the pu
 The authors declare no known competing financial interests or personal relationships that could have influenced the work reported in this paper. Amarjith C.\,K.\ is employed by Purchasing Power, which had no role in the study.
 
 \section*{Data and code availability}
-NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456). Code, the ST Edge AI analysis results, the board measurements and the trained ONNX models (FP32 for the two students; INT8 for the students, the CNN ablation and the lightweight baselines) are available at \url{https://github.com/kishorravi/MicroPathMamba-STM32N6}. The PyTorch checkpoints are available from the corresponding author on request.
+NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456). Code, the ST Edge AI analysis results, the board measurements and the trained ONNX models (FP32 for the two students; INT8 for the students, the CNN ablation and the lightweight baselines) are available at the address below. The PyTorch checkpoints are available from the corresponding author on request.
+
+\noindent \url{https://github.com/kishorravi/MicroPathMamba-STM32N6}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export and analysis scripts. \todo{authors: confirm or narrow this list, and add any other tools used.} After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from the released code and logs.
