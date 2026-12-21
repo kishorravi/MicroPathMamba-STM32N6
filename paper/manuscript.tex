@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,multirow,graphicx,xcolor}
 \usepackage[section]{placeins}
-\usepackage{rotating,pdflscape,float}
+\usepackage{rotating,pdflscape,float,longtable}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{}
 \setlength{\emergencystretch}{3em}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
@@ -319,7 +319,7 @@ in matrix form, as in MicroPathMamba, gives a static graph that the compiler map
 
 \subsection{Tier C: quantization and compiled footprint of the student}\label{sec:tierC}
 \begin{table}[!htbp]\centering\small
-\caption{INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1) and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core \resSTVersion). FP32 and INT8 are the exported ONNX graphs evaluated with the same ONNX Runtime pipeline on the host, so $\Delta$ (percentage points) is a paired difference; host FP32 accuracies differ from Table~\ref{tab:tierA} by at most 0.18\,pp (GPU vs.\ CPU evaluation). Every model uses the same recipe (QDQ, per-channel INT8 weights, MinMax calibration on 512 training patches). Weights and activations from the Tier-B analysis (Table~\ref{tab:tierB}; the trained models' memory on the board is in Table~\ref{tab:board}); NPU epochs: share of compiled epochs executed in hardware. $^{*}$All-INT8 decay graph: memory from the board-farm run (Core 4.1.0, Table~\ref{tab:tierB_board}); not analysed with Core 4.0.1.}
+\caption{INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1) and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core \resSTVersion). FP32 and INT8 are the exported ONNX graphs evaluated with the same ONNX Runtime pipeline on the host, so $\Delta$ (percentage points) is a paired difference; host FP32 accuracies differ from Table~\ref{tab:tierA} by at most 0.18\,pp (GPU vs.\ CPU evaluation). Every model uses the same recipe (QDQ, per-channel INT8 weights, MinMax calibration on 512 training patches). Weights and activations from the Tier-B analysis (Table~\ref{tab:tierB}; the trained models' memory on the board is in Table~\ref{tab:board}); NPU epochs: share of compiled epochs executed in hardware. $^{*}$All-INT8 decay graph: memory from the board-farm run (Core 4.1.0, Table~\ref{tab:tierB_board}); not analysed with Core 4.0.1. FastViT-T8: the saved prediction files do not reproduce its accuracies (Appendix~\ref{sec:provenance}).}
 \label{tab:tierC}
 \input{tables/tierC}
 \end{table}
@@ -535,8 +535,10 @@ NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456)
 
 \noindent \url{https://github.com/kishorravi/MicroPathMamba-STM32N6}
 
+The file \texttt{provenance/PROVENANCE.md} in the repository traces each table and figure to its data split, training seed, software environment, model file and script, and states what is missing (Appendix~\ref{sec:provenance}). Saved per-run metrics and training histories are provided with it.
+
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export and analysis scripts. \todo{authors: confirm or narrow this list, and add any other tools used.} After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from the released code and logs.
+During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export and analysis scripts. \todo{authors: confirm or narrow this list, and add any other tools used.} After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from experiment code and logs; Appendix~\ref{sec:provenance} states which of these are released.
 
 %% ------------------------------------------------------------------------------
 \appendix
@@ -554,6 +556,12 @@ During the preparation of this work the authors used Claude (Anthropic) in order
 \InputIfFileExists{figures/tex/figM2_student_param_mac_breakdown.tex}{}{}
 \InputIfFileExists{figures/tex/figM4_params_vs_gmacs_budget.tex}{}{}
 \clearpage
+
+\clearpage
+\section{Provenance of reported numbers}\label{sec:provenance}
+{\footnotesize
+\input{tables/provenance}
+}
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}

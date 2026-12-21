@@ -1,0 +1,61 @@
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.23\linewidth}p{0.04\linewidth}p{0.08\linewidth}p{0.08\linewidth}p{0.03\linewidth}p{0.30\linewidth}p{0.13\linewidth}@{}}
+\caption{Provenance of the reported numbers. D: data split; E: environment; M: model files (codes below). Status \emph{Recomputed}: a script reproduces the checked cells from saved outputs; \emph{Source file}: the source is identified but not recomputed; \emph{Gap}: something needed is missing.}\label{tab:provenance}\\
+\toprule
+Item & D & Seed & E & M & Script & Status \\
+\midrule
+\endfirsthead
+\toprule
+Item & D & Seed & E & M & Script & Status \\
+\midrule
+\endhead
+\raggedright Table~\ref{tab:repro}: Reproducibility settings & D1 & 1, 2 & E1, E2 & N & {\raggedright \path{train.py}, \newline \path{make_folds.py}\par} & Source file \\
+\raggedright Table~\ref{tab:tierA}: Tier A accuracy & D1 & 1 & E1 & C & {\raggedright \path{train.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:perclass}: Per-class F1 & D1 & 1 & E1 & C & {\raggedright \path{train.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:calib}: Temperature scaling & D1 & 1 & E1 & C & {\raggedright \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:tierB}: STM32N6 compile analysis & D3 & -- & E3 & N & {\raggedright \path{export_onnx.py}, \newline \path{import_tierb.py}\par} & Source file \\
+\raggedright Table~\ref{tab:tierC}: INT8 accuracy and footprint & D1 & 1 & E2, E3 & O & {\raggedright \path{quantize_onnx.py}, \newline \path{evaluate.py}\par} & Gap \\
+\raggedright Table~\ref{tab:fairq}: Best-practical INT8 & D1 & 1 & E2 & O & {\raggedright \path{quantize_onnx.py}, \newline \path{evaluate.py}\par} & Gap \\
+\raggedright Table~\ref{tab:tierB_board}: Student on the board & D3 & 1 & E4 & O & {\raggedright \path{stm32/board_repeated/pool_sessions.py}\par} & Source file \\
+\raggedright Table~\ref{tab:board}: On-board latency and memory & D3 & 1 & E4 & O & {\raggedright \path{stm32/board_repeated/}\par} & Recomputed \\
+\raggedright Table~\ref{tab:stain}: Stain-variation check & D1 & 1 & E6 & C & {\raggedright \path{stain_robustness.py}, \newline \path{stain_tables.py}\par} & Source file \\
+\raggedright Table~\ref{tab:extperclass}: Sensitivity and specificity per class & D1 & 1 & E1 & C & {\raggedright \path{stain_tables.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:interim}: Interim seeds and ablations & D2 & 1, 2 & E5 & C & {\raggedright \path{train_pack.py}\par} & Gap \\
+\raggedright Table~\ref{tab:selective}: Selective prediction & D1 & 1 & E1 & C & {\raggedright \path{check_numbers.py}\par} & Recomputed \\
+\raggedright supp. tables: Full metrics, calibration, paired tests, student per class & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright supp. INT8: INT8 agreement table & D1 & 1 & E2 & O & {\raggedright \path{make_figures.py}\par} & Gap \\
+\raggedright supp. complexity: Parameters, GMACs, ONNX nodes & D3 & -- & E6 & N & {\raggedright \path{complexity.py}, \newline \path{model_figures.py}\par} & Gap \\
+\raggedright Data figures: Figures drawn from predictions and histories & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}\par} & Source file \\
+\raggedright Model figures: Architecture, equivalence, operator figures & D3 & -- & E6 & N & {\raggedright \path{arch_diagram.py}, \newline \path{model_figures.py}\par} & Source file \\
+\raggedright Screenshots: Model Bench and Colab screenshots & D3 & -- & E4 & N & {\raggedright manual captures\par} & Source file \\
+\raggedright Numbers in prose: Text, abstract, highlights & D1 & 1 & E1, E2, E4 & C & {\raggedright --\par} & Gap \\
+\bottomrule
+\end{longtable}
+\noindent\textbf{Codes.}
+\begin{description}\setlength{\itemsep}{0pt}
+\item[D1] Fold 0 of make\_folds.py (stratified 3-fold, seed 123, patch level) on NCT-CRC-HE-100K for training and validation; all 7,180 CRC-VAL-HE-7K patches for testing.
+\item[D2] As D1, but folds 0 to 2 are used as listed in the interim files.
+\item[D3] No image data: the compiled graph only.
+\item[E1] Training: Kaggle T4 (Swin-T and ResNet-50: Colab A100), Python 3.13 image. PyTorch and timm versions NOT LOGGED.
+\item[E2] Host evaluation and quantization: PyTorch 2.16.0, timm 1.0.32, ONNX 1.24.0, ONNX Runtime 1.29.0.
+\item[E3] ST Edge AI Core 4.0.1, stedgeai analyze.
+\item[E4] ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK.
+\item[E5] Interim training: Colab L4 and Kaggle, train\_pack.py. Per-run env.json files are not in the repository.
+\item[E6] Environment NOT RECORDED.
+\item[C] PyTorch best.pt of each run; NOT RELEASED (kept by the authors).
+\item[O] ONNX files in models/ (hashes in models/SHA256SUMS).
+\item[N] No model file needed.
+\end{description}
+\noindent\textbf{Gaps.}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Table~\ref{tab:tierC}: FastViT-T8: the saved predictions give 93.13 (FP32) and 89.30 (INT8), not the printed 94.96 and 93.36. All other accuracy cells are recomputed.
+\item Table~\ref{tab:fairq}: The script that chose the calibration on 1,080 validation patches is not in the repository; FastViT-T8 as in tab:tierC.
+\item Table~\ref{tab:interim}: Source is a transcription of the run metrics; the metrics.json and env.json files are not in the repository; train\_pack.py is on another branch. Latency column: board sessions (E4).
+\item supp. INT8: FastViT-T8 as in tab:tierC.
+\item supp. complexity: The CSV behind the table was not kept; rerun the scripts.
+\item Numbers in prose: Not checked automatically.
+\item folds.csv is not tracked. It can be regenerated with make\_folds.py --seed 123 from the same dataset files, but that has not been compared with the file used.
+\item The git commit of train.py behind each run was not recorded.
+\item PyTorch checkpoints are not released.
+\item Prediction files are not in the repository; runs.csv gives their SHA-256.
+\end{itemize}
