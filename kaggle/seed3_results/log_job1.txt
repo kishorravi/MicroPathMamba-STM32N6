@@ -1,0 +1,529 @@
+=== pack B fold 0 seed 3: micropathmamba_b1 micropathmamba_n4 micropathmamba_n8 micropathmamba_n32 micropathmamba_h2
+device: cuda | pack: ['micropathmamba_b1', 'micropathmamba_n4', 'micropathmamba_n8', 'micropathmamba_n32', 'micropathmamba_h2']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+  epoch 1 step 200/1041: 2.861 s/step
+  epoch 1 step 400/1041: 2.699 s/step
+  epoch 1 step 600/1041: 2.559 s/step
+  epoch 1 step 800/1041: 2.429 s/step
+  epoch 1 step 1000/1041: 2.304 s/step
+micropathmamba_b1 {'epoch': 1, 'train_loss': 0.9142153140281403, 'val_loss': 0.17055189609527588, 'val_acc': 0.9745605087898243, 'sec': 2375.754606485367, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 1, 'train_loss': 0.9124506284125341, 'val_loss': 0.16137336194515228, 'val_acc': 0.9754904901901962, 'sec': 2375.754606485367, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 1, 'train_loss': 0.908511448395734, 'val_loss': 0.17082953453063965, 'val_acc': 0.9718905621887562, 'sec': 2375.754606485367, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 1, 'train_loss': 0.9238544924511745, 'val_loss': 0.16385425627231598, 'val_acc': 0.9753104937901242, 'sec': 2375.754606485367, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 1, 'train_loss': 0.9214037843503435, 'val_loss': 0.18289320170879364, 'val_acc': 0.9703305933881322, 'sec': 2375.754606485367, 'pack_size': 5}
+  epoch 2 step 200/1041: 0.727 s/step
+  epoch 2 step 400/1041: 0.729 s/step
+  epoch 2 step 600/1041: 0.727 s/step
+  epoch 2 step 800/1041: 0.726 s/step
+  epoch 2 step 1000/1041: 0.725 s/step
+micropathmamba_b1 {'epoch': 2, 'train_loss': 0.5622989628333783, 'val_loss': 0.1296282857656479, 'val_acc': 0.9847003059938801, 'sec': 754.7138593196869, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 2, 'train_loss': 0.562073726206012, 'val_loss': 0.1313750445842743, 'val_acc': 0.9860502789944201, 'sec': 754.7138593196869, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 2, 'train_loss': 0.5623410335665857, 'val_loss': 0.13319119811058044, 'val_acc': 0.9853002939941201, 'sec': 754.7138593196869, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 2, 'train_loss': 0.5634055754620046, 'val_loss': 0.13243433833122253, 'val_acc': 0.9857802843943121, 'sec': 754.7138593196869, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 2, 'train_loss': 0.5634537400061501, 'val_loss': 0.14301007986068726, 'val_acc': 0.9794804103917921, 'sec': 754.7138593196869, 'pack_size': 5}
+  epoch 3 step 200/1041: 0.731 s/step
+  epoch 3 step 400/1041: 0.728 s/step
+  epoch 3 step 600/1041: 0.725 s/step
+  epoch 3 step 800/1041: 0.724 s/step
+  epoch 3 step 1000/1041: 0.722 s/step
+micropathmamba_b1 {'epoch': 3, 'train_loss': 0.5375822312910629, 'val_loss': 0.12186956405639648, 'val_acc': 0.990790184196316, 'sec': 751.8076703548431, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 3, 'train_loss': 0.5382180970247202, 'val_loss': 0.1397920399904251, 'val_acc': 0.9872202555948881, 'sec': 751.8076703548431, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 3, 'train_loss': 0.5379622155596556, 'val_loss': 0.127582848072052, 'val_acc': 0.9901001979960401, 'sec': 751.8076703548431, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 3, 'train_loss': 0.5399105944184441, 'val_loss': 0.13447916507720947, 'val_acc': 0.987130257394852, 'sec': 751.8076703548431, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 3, 'train_loss': 0.5386710898358984, 'val_loss': 0.12590941786766052, 'val_acc': 0.9892902141957161, 'sec': 751.8076703548431, 'pack_size': 5}
+  epoch 4 step 200/1041: 0.725 s/step
+  epoch 4 step 400/1041: 0.721 s/step
+  epoch 4 step 600/1041: 0.717 s/step
+  epoch 4 step 800/1041: 0.716 s/step
+  epoch 4 step 1000/1041: 0.715 s/step
+micropathmamba_b1 {'epoch': 4, 'train_loss': 0.5281563362508626, 'val_loss': 0.11337549984455109, 'val_acc': 0.991810163796724, 'sec': 744.3498914241791, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 4, 'train_loss': 0.5292230461367113, 'val_loss': 0.12011983245611191, 'val_acc': 0.9894702105957881, 'sec': 744.3498914241791, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 4, 'train_loss': 0.5298917832928329, 'val_loss': 0.11353549361228943, 'val_acc': 0.990910181796364, 'sec': 744.3498914241791, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 4, 'train_loss': 0.5287135683856838, 'val_loss': 0.11077751219272614, 'val_acc': 0.991030179396412, 'sec': 744.3498914241791, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 4, 'train_loss': 0.5298871543402934, 'val_loss': 0.11981302499771118, 'val_acc': 0.9905801883962321, 'sec': 744.3498914241791, 'pack_size': 5}
+  epoch 5 step 200/1041: 0.716 s/step
+  epoch 5 step 400/1041: 0.713 s/step
+  epoch 5 step 600/1041: 0.713 s/step
+  epoch 5 step 800/1041: 0.713 s/step
+  epoch 5 step 1000/1041: 0.712 s/step
+micropathmamba_b1 {'epoch': 5, 'train_loss': 0.520769524101491, 'val_loss': 0.11360626667737961, 'val_acc': 0.994060118797624, 'sec': 741.288747549057, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 5, 'train_loss': 0.5205804987737377, 'val_loss': 0.11872386932373047, 'val_acc': 0.9924701505969881, 'sec': 741.288747549057, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 5, 'train_loss': 0.5218432653076531, 'val_loss': 0.12057000398635864, 'val_acc': 0.992530149397012, 'sec': 741.288747549057, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 5, 'train_loss': 0.5232210525230252, 'val_loss': 0.11431793868541718, 'val_acc': 0.993670126597468, 'sec': 741.288747549057, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 5, 'train_loss': 0.5228758146956469, 'val_loss': 0.11046341806650162, 'val_acc': 0.9923501529969401, 'sec': 741.288747549057, 'pack_size': 5}
+  epoch 6 step 200/1041: 0.715 s/step
+  epoch 6 step 400/1041: 0.715 s/step
+  epoch 6 step 600/1041: 0.715 s/step
+  epoch 6 step 800/1041: 0.713 s/step
+  epoch 6 step 1000/1041: 0.713 s/step
+micropathmamba_b1 {'epoch': 6, 'train_loss': 0.5166860262352624, 'val_loss': 0.11778758466243744, 'val_acc': 0.9937301253974921, 'sec': 741.6190695762634, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 6, 'train_loss': 0.5179221909406594, 'val_loss': 0.11748500168323517, 'val_acc': 0.992410151796964, 'sec': 741.6190695762634, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 6, 'train_loss': 0.5186533310645607, 'val_loss': 0.12342226505279541, 'val_acc': 0.9918701625967481, 'sec': 741.6190695762634, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 6, 'train_loss': 0.5178920148576486, 'val_loss': 0.11399350315332413, 'val_acc': 0.99355012899742, 'sec': 741.6190695762634, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 6, 'train_loss': 0.5188715363716138, 'val_loss': 0.11922637373209, 'val_acc': 0.991570168596628, 'sec': 741.6190695762634, 'pack_size': 5}
+  epoch 7 step 200/1041: 0.715 s/step
+  epoch 7 step 400/1041: 0.714 s/step
+  epoch 7 step 600/1041: 0.719 s/step
+  epoch 7 step 800/1041: 0.722 s/step
+  epoch 7 step 1000/1041: 0.722 s/step
+micropathmamba_b1 {'epoch': 7, 'train_loss': 0.5124304368043681, 'val_loss': 0.1183890774846077, 'val_acc': 0.99220015599688, 'sec': 751.7837142944336, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 7, 'train_loss': 0.5151550148313984, 'val_loss': 0.11244919151067734, 'val_acc': 0.9943601127977441, 'sec': 751.7837142944336, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 7, 'train_loss': 0.5142756310375604, 'val_loss': 0.11987189203500748, 'val_acc': 0.992560148797024, 'sec': 751.7837142944336, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 7, 'train_loss': 0.5140696719467195, 'val_loss': 0.11701734364032745, 'val_acc': 0.993670126597468, 'sec': 751.7837142944336, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 7, 'train_loss': 0.5140118393371433, 'val_loss': 0.11630015820264816, 'val_acc': 0.9938801223975521, 'sec': 751.7837142944336, 'pack_size': 5}
+  epoch 8 step 200/1041: 0.725 s/step
+  epoch 8 step 400/1041: 0.725 s/step
+  epoch 8 step 600/1041: 0.726 s/step
+  epoch 8 step 800/1041: 0.721 s/step
+  epoch 8 step 1000/1041: 0.724 s/step
+micropathmamba_b1 {'epoch': 8, 'train_loss': 0.510687313904389, 'val_loss': 0.1084471344947815, 'val_acc': 0.9942701145977081, 'sec': 754.2386929988861, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 8, 'train_loss': 0.5103725451317013, 'val_loss': 0.14474467933177948, 'val_acc': 0.9804403911921762, 'sec': 754.2386929988861, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 8, 'train_loss': 0.5120200420754207, 'val_loss': 0.12289932370185852, 'val_acc': 0.9901301973960521, 'sec': 754.2386929988861, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 8, 'train_loss': 0.5111960885233853, 'val_loss': 0.1122632548213005, 'val_acc': 0.9926201475970481, 'sec': 754.2386929988861, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 8, 'train_loss': 0.5121083437396874, 'val_loss': 0.11240030825138092, 'val_acc': 0.9920801583968321, 'sec': 754.2386929988861, 'pack_size': 5}
+  epoch 9 step 200/1041: 0.733 s/step
+  epoch 9 step 400/1041: 0.732 s/step
+  epoch 9 step 600/1041: 0.730 s/step
+  epoch 9 step 800/1041: 0.729 s/step
+  epoch 9 step 1000/1041: 0.729 s/step
+micropathmamba_b1 {'epoch': 9, 'train_loss': 0.5091119465882159, 'val_loss': 0.10813739150762558, 'val_acc': 0.9945101097978041, 'sec': 758.8524627685547, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 9, 'train_loss': 0.5100305299928, 'val_loss': 0.1138584315776825, 'val_acc': 0.9931001379972401, 'sec': 758.8524627685547, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 9, 'train_loss': 0.510592156702817, 'val_loss': 0.11429257690906525, 'val_acc': 0.992680146397072, 'sec': 758.8524627685547, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 9, 'train_loss': 0.5095585526167762, 'val_loss': 0.10909721255302429, 'val_acc': 0.99385012299754, 'sec': 758.8524627685547, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 9, 'train_loss': 0.5106383876338764, 'val_loss': 0.11029797047376633, 'val_acc': 0.994480110397792, 'sec': 758.8524627685547, 'pack_size': 5}
+  epoch 10 step 200/1041: 0.721 s/step
+  epoch 10 step 400/1041: 0.721 s/step
+  epoch 10 step 600/1041: 0.720 s/step
+  epoch 10 step 800/1041: 0.722 s/step
+  epoch 10 step 1000/1041: 0.722 s/step
+micropathmamba_b1 {'epoch': 10, 'train_loss': 0.5057154087165872, 'val_loss': 0.12288558483123779, 'val_acc': 0.9901901961960761, 'sec': 751.0972273349762, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 10, 'train_loss': 0.5066709065528155, 'val_loss': 0.10799268633127213, 'val_acc': 0.994540109197816, 'sec': 751.0972273349762, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 10, 'train_loss': 0.5072659906286563, 'val_loss': 0.11090655624866486, 'val_acc': 0.99445011099778, 'sec': 751.0972273349762, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 10, 'train_loss': 0.5073369483694837, 'val_loss': 0.11570504307746887, 'val_acc': 0.9945101097978041, 'sec': 751.0972273349762, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 10, 'train_loss': 0.5069867886178862, 'val_loss': 0.11547919362783432, 'val_acc': 0.9913601727965441, 'sec': 751.0972273349762, 'pack_size': 5}
+  epoch 11 step 200/1041: 0.719 s/step
+  epoch 11 step 400/1041: 0.717 s/step
+  epoch 11 step 600/1041: 0.719 s/step
+  epoch 11 step 800/1041: 0.720 s/step
+  epoch 11 step 1000/1041: 0.721 s/step
+micropathmamba_b1 {'epoch': 11, 'train_loss': 0.5047596179086791, 'val_loss': 0.103591687977314, 'val_acc': 0.994990100197996, 'sec': 750.6872899532318, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 11, 'train_loss': 0.5056455642681427, 'val_loss': 0.1156291663646698, 'val_acc': 0.9937301253974921, 'sec': 750.6872899532318, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 11, 'train_loss': 0.505870800895509, 'val_loss': 0.11073076725006104, 'val_acc': 0.99430011399772, 'sec': 750.6872899532318, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 11, 'train_loss': 0.5056895100201002, 'val_loss': 0.10721343755722046, 'val_acc': 0.99445011099778, 'sec': 750.6872899532318, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 11, 'train_loss': 0.5059362507687577, 'val_loss': 0.11211729049682617, 'val_acc': 0.992830143397132, 'sec': 750.6872899532318, 'pack_size': 5}
+  epoch 12 step 200/1041: 0.720 s/step
+  epoch 12 step 400/1041: 0.719 s/step
+  epoch 12 step 600/1041: 0.716 s/step
+  epoch 12 step 800/1041: 0.717 s/step
+  epoch 12 step 1000/1041: 0.717 s/step
+micropathmamba_b1 {'epoch': 12, 'train_loss': 0.5018886712304623, 'val_loss': 0.10818032175302505, 'val_acc': 0.9924701505969881, 'sec': 746.6037373542786, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 12, 'train_loss': 0.5025725843195932, 'val_loss': 0.11436568200588226, 'val_acc': 0.9936101277974441, 'sec': 746.6037373542786, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 12, 'train_loss': 0.5034381398501485, 'val_loss': 0.11002832651138306, 'val_acc': 0.9943901121977561, 'sec': 746.6037373542786, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 12, 'train_loss': 0.5028818452247023, 'val_loss': 0.10885002464056015, 'val_acc': 0.9927701445971081, 'sec': 746.6037373542786, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 12, 'train_loss': 0.5035315392216422, 'val_loss': 0.12200312316417694, 'val_acc': 0.9901301973960521, 'sec': 746.6037373542786, 'pack_size': 5}
+  epoch 13 step 200/1041: 0.723 s/step
+  epoch 13 step 400/1041: 0.719 s/step
+  epoch 13 step 600/1041: 0.716 s/step
+  epoch 13 step 800/1041: 0.714 s/step
+  epoch 13 step 1000/1041: 0.714 s/step
+micropathmamba_b1 {'epoch': 13, 'train_loss': 0.500979697296973, 'val_loss': 0.102432020008564, 'val_acc': 0.9961600767984641, 'sec': 742.9386103153229, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 13, 'train_loss': 0.5020325789195392, 'val_loss': 0.11279592663049698, 'val_acc': 0.99445011099778, 'sec': 742.9386103153229, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 13, 'train_loss': 0.5018887884191342, 'val_loss': 0.11246488243341446, 'val_acc': 0.9931301373972521, 'sec': 742.9386103153229, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 13, 'train_loss': 0.5021739084578346, 'val_loss': 0.1129993200302124, 'val_acc': 0.993310133797324, 'sec': 742.9386103153229, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 13, 'train_loss': 0.5021232829515795, 'val_loss': 0.11810345947742462, 'val_acc': 0.993310133797324, 'sec': 742.9386103153229, 'pack_size': 5}
+  epoch 14 step 200/1041: 0.719 s/step
+  epoch 14 step 400/1041: 0.719 s/step
+  epoch 14 step 600/1041: 0.719 s/step
+  epoch 14 step 800/1041: 0.719 s/step
+  epoch 14 step 1000/1041: 0.720 s/step
+micropathmamba_b1 {'epoch': 14, 'train_loss': 0.4996062460624606, 'val_loss': 0.10717316716909409, 'val_acc': 0.9960400791984161, 'sec': 748.9407391548157, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 14, 'train_loss': 0.5006731317313173, 'val_loss': 0.11024888604879379, 'val_acc': 0.99520009599808, 'sec': 748.9407391548157, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 14, 'train_loss': 0.5002882841328413, 'val_loss': 0.10968878120183945, 'val_acc': 0.9956500869982601, 'sec': 748.9407391548157, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 14, 'train_loss': 0.500502680808058, 'val_loss': 0.1089162603020668, 'val_acc': 0.995710085798284, 'sec': 748.9407391548157, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 14, 'train_loss': 0.5002255881933819, 'val_loss': 0.10448170453310013, 'val_acc': 0.995920081598368, 'sec': 748.9407391548157, 'pack_size': 5}
+  epoch 15 step 200/1041: 0.737 s/step
+  epoch 15 step 400/1041: 0.730 s/step
+  epoch 15 step 600/1041: 0.731 s/step
+  epoch 15 step 800/1041: 0.730 s/step
+  epoch 15 step 1000/1041: 0.729 s/step
+micropathmamba_b1 {'epoch': 15, 'train_loss': 0.49666082598325983, 'val_loss': 0.10327239334583282, 'val_acc': 0.996970060598788, 'sec': 758.0717837810516, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 15, 'train_loss': 0.49733571554465544, 'val_loss': 0.11245785653591156, 'val_acc': 0.9935201295974081, 'sec': 758.0717837810516, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 15, 'train_loss': 0.4986519201129511, 'val_loss': 0.105195052921772, 'val_acc': 0.9964000719985601, 'sec': 758.0717837810516, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 15, 'train_loss': 0.49787941238787387, 'val_loss': 0.10289118438959122, 'val_acc': 0.996730065398692, 'sec': 758.0717837810516, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 15, 'train_loss': 0.49854709484594845, 'val_loss': 0.10571260750293732, 'val_acc': 0.996220075598488, 'sec': 758.0717837810516, 'pack_size': 5}
+  epoch 16 step 200/1041: 0.730 s/step
+  epoch 16 step 400/1041: 0.727 s/step
+  epoch 16 step 600/1041: 0.725 s/step
+  epoch 16 step 800/1041: 0.723 s/step
+  epoch 16 step 1000/1041: 0.722 s/step
+micropathmamba_b1 {'epoch': 16, 'train_loss': 0.4965607468574686, 'val_loss': 0.10277602821588516, 'val_acc': 0.996220075598488, 'sec': 750.8669128417969, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 16, 'train_loss': 0.49720118294932947, 'val_loss': 0.11221639811992645, 'val_acc': 0.9940001199976001, 'sec': 750.8669128417969, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 16, 'train_loss': 0.49728122281222814, 'val_loss': 0.11181970685720444, 'val_acc': 0.993670126597468, 'sec': 750.8669128417969, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 16, 'train_loss': 0.49800662069120694, 'val_loss': 0.10881783068180084, 'val_acc': 0.9940301193976121, 'sec': 750.8669128417969, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 16, 'train_loss': 0.49790706891443914, 'val_loss': 0.10489952564239502, 'val_acc': 0.995680086398272, 'sec': 750.8669128417969, 'pack_size': 5}
+  epoch 17 step 200/1041: 0.716 s/step
+  epoch 17 step 400/1041: 0.712 s/step
+  epoch 17 step 600/1041: 0.711 s/step
+  epoch 17 step 800/1041: 0.708 s/step
+  epoch 17 step 1000/1041: 0.707 s/step
+micropathmamba_b1 {'epoch': 17, 'train_loss': 0.495242315704407, 'val_loss': 0.1021154373884201, 'val_acc': 0.995920081598368, 'sec': 735.5765933990479, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 17, 'train_loss': 0.49578109062340625, 'val_loss': 0.10027450323104858, 'val_acc': 0.997180056398872, 'sec': 735.5765933990479, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 17, 'train_loss': 0.4968113548322983, 'val_loss': 0.10355977714061737, 'val_acc': 0.996190076198476, 'sec': 735.5765933990479, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 17, 'train_loss': 0.4958611890806408, 'val_loss': 0.09870140999555588, 'val_acc': 0.99655006899862, 'sec': 735.5765933990479, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 17, 'train_loss': 0.4962552359898599, 'val_loss': 0.10472835600376129, 'val_acc': 0.9957700845983081, 'sec': 735.5765933990479, 'pack_size': 5}
+  epoch 18 step 200/1041: 0.709 s/step
+  epoch 18 step 400/1041: 0.704 s/step
+  epoch 18 step 600/1041: 0.706 s/step
+  epoch 18 step 800/1041: 0.709 s/step
+  epoch 18 step 1000/1041: 0.712 s/step
+micropathmamba_b1 {'epoch': 18, 'train_loss': 0.4938631808193082, 'val_loss': 0.09923486411571503, 'val_acc': 0.997330053398932, 'sec': 741.0525896549225, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 18, 'train_loss': 0.49421867265547653, 'val_loss': 0.10027225315570831, 'val_acc': 0.997120057598848, 'sec': 741.0525896549225, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 18, 'train_loss': 0.49460475073500737, 'val_loss': 0.10299402475357056, 'val_acc': 0.997120057598848, 'sec': 741.0525896549225, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 18, 'train_loss': 0.49443898735862357, 'val_loss': 0.10105545818805695, 'val_acc': 0.997330053398932, 'sec': 741.0525896549225, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 18, 'train_loss': 0.4949592464674647, 'val_loss': 0.10504403710365295, 'val_acc': 0.9965200695986081, 'sec': 741.0525896549225, 'pack_size': 5}
+  epoch 19 step 200/1041: 0.718 s/step
+  epoch 19 step 400/1041: 0.716 s/step
+  epoch 19 step 600/1041: 0.717 s/step
+  epoch 19 step 800/1041: 0.718 s/step
+  epoch 19 step 1000/1041: 0.718 s/step
+micropathmamba_b1 {'epoch': 19, 'train_loss': 0.49264002405649054, 'val_loss': 0.10160447657108307, 'val_acc': 0.9962500749985, 'sec': 746.3792519569397, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 19, 'train_loss': 0.49341563728137283, 'val_loss': 0.10189735144376755, 'val_acc': 0.996610067798644, 'sec': 746.3792519569397, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 19, 'train_loss': 0.49337702361398617, 'val_loss': 0.10365661978721619, 'val_acc': 0.996310073798524, 'sec': 746.3792519569397, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 19, 'train_loss': 0.49386341519665194, 'val_loss': 0.10029115527868271, 'val_acc': 0.99655006899862, 'sec': 746.3792519569397, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 19, 'train_loss': 0.4939160329103291, 'val_loss': 0.10140275210142136, 'val_acc': 0.996880062398752, 'sec': 746.3792519569397, 'pack_size': 5}
+  epoch 20 step 200/1041: 0.717 s/step
+  epoch 20 step 400/1041: 0.714 s/step
+  epoch 20 step 600/1041: 0.712 s/step
+  epoch 20 step 800/1041: 0.710 s/step
+  epoch 20 step 1000/1041: 0.710 s/step
+micropathmamba_b1 {'epoch': 20, 'train_loss': 0.4917548980177302, 'val_loss': 0.10588186234235764, 'val_acc': 0.99505009899802, 'sec': 737.8881301879883, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 20, 'train_loss': 0.49208566304413043, 'val_loss': 0.10268697887659073, 'val_acc': 0.99655006899862, 'sec': 737.8881301879883, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 20, 'train_loss': 0.4923795722332223, 'val_loss': 0.10592902451753616, 'val_acc': 0.996490070198596, 'sec': 737.8881301879883, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 20, 'train_loss': 0.4928177406774068, 'val_loss': 0.09943251311779022, 'val_acc': 0.997360052798944, 'sec': 737.8881301879883, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 20, 'train_loss': 0.49260586355863556, 'val_loss': 0.10570624470710754, 'val_acc': 0.9960100797984041, 'sec': 737.8881301879883, 'pack_size': 5}
+  epoch 21 step 200/1041: 0.686 s/step
+  epoch 21 step 400/1041: 0.685 s/step
+  epoch 21 step 600/1041: 0.680 s/step
+  epoch 21 step 800/1041: 0.679 s/step
+  epoch 21 step 1000/1041: 0.678 s/step
+micropathmamba_b1 {'epoch': 21, 'train_loss': 0.49144604727297275, 'val_loss': 0.09759407490491867, 'val_acc': 0.997210055798884, 'sec': 705.3913452625275, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 21, 'train_loss': 0.49151791322600724, 'val_loss': 0.10071878880262375, 'val_acc': 0.997510049799004, 'sec': 705.3913452625275, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 21, 'train_loss': 0.4923307631513815, 'val_loss': 0.10232936590909958, 'val_acc': 0.9970000599988, 'sec': 705.3913452625275, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 21, 'train_loss': 0.4917073194169442, 'val_loss': 0.0984332412481308, 'val_acc': 0.997480050398992, 'sec': 705.3913452625275, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 21, 'train_loss': 0.4916457367698677, 'val_loss': 0.10110544413328171, 'val_acc': 0.996610067798644, 'sec': 705.3913452625275, 'pack_size': 5}
+  epoch 22 step 200/1041: 0.691 s/step
+  epoch 22 step 400/1041: 0.695 s/step
+  epoch 22 step 600/1041: 0.695 s/step
+  epoch 22 step 800/1041: 0.695 s/step
+  epoch 22 step 1000/1041: 0.694 s/step
+micropathmamba_b1 {'epoch': 22, 'train_loss': 0.49044988496759967, 'val_loss': 0.09768236428499222, 'val_acc': 0.998140037199256, 'sec': 720.5327777862549, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 22, 'train_loss': 0.4910628696130711, 'val_loss': 0.10017229616641998, 'val_acc': 0.9976600467990641, 'sec': 720.5327777862549, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 22, 'train_loss': 0.4912984774378994, 'val_loss': 0.10087189078330994, 'val_acc': 0.997390052198956, 'sec': 720.5327777862549, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 22, 'train_loss': 0.49096522215222155, 'val_loss': 0.10094752907752991, 'val_acc': 0.9976600467990641, 'sec': 720.5327777862549, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 22, 'train_loss': 0.49086666647916477, 'val_loss': 0.10108903795480728, 'val_acc': 0.997270054598908, 'sec': 720.5327777862549, 'pack_size': 5}
+  epoch 23 step 200/1041: 0.687 s/step
+  epoch 23 step 400/1041: 0.687 s/step
+  epoch 23 step 600/1041: 0.685 s/step
+  epoch 23 step 800/1041: 0.684 s/step
+  epoch 23 step 1000/1041: 0.682 s/step
+micropathmamba_b1 {'epoch': 23, 'train_loss': 0.48963565807533077, 'val_loss': 0.0947466790676117, 'val_acc': 0.998260034799304, 'sec': 708.6049830913544, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 23, 'train_loss': 0.4904292597613476, 'val_loss': 0.09839429706335068, 'val_acc': 0.9976600467990641, 'sec': 708.6049830913544, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 23, 'train_loss': 0.49065235769545196, 'val_loss': 0.1007135808467865, 'val_acc': 0.997930041399172, 'sec': 708.6049830913544, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 23, 'train_loss': 0.4907724760841358, 'val_loss': 0.09863840043544769, 'val_acc': 0.997810043799124, 'sec': 708.6049830913544, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 23, 'train_loss': 0.4911275577599526, 'val_loss': 0.09908100217580795, 'val_acc': 0.9976600467990641, 'sec': 708.6049830913544, 'pack_size': 5}
+  epoch 24 step 200/1041: 0.686 s/step
+  epoch 24 step 400/1041: 0.683 s/step
+  epoch 24 step 600/1041: 0.680 s/step
+  epoch 24 step 800/1041: 0.680 s/step
+  epoch 24 step 1000/1041: 0.679 s/step
+micropathmamba_b1 {'epoch': 24, 'train_loss': 0.489438839700897, 'val_loss': 0.0961180105805397, 'val_acc': 0.998320033599328, 'sec': 705.8594722747803, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 24, 'train_loss': 0.48964538473509733, 'val_loss': 0.10085384547710419, 'val_acc': 0.997780044399112, 'sec': 705.8594722747803, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 24, 'train_loss': 0.48970857872641227, 'val_loss': 0.10331570357084274, 'val_acc': 0.997720045599088, 'sec': 705.8594722747803, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 24, 'train_loss': 0.48972287574438245, 'val_loss': 0.09582280367612839, 'val_acc': 0.9980500389992201, 'sec': 705.8594722747803, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 24, 'train_loss': 0.4898374862654877, 'val_loss': 0.10034230351448059, 'val_acc': 0.997990040199196, 'sec': 705.8594722747803, 'pack_size': 5}
+  epoch 25 step 200/1041: 0.676 s/step
+  epoch 25 step 400/1041: 0.674 s/step
+  epoch 25 step 600/1041: 0.675 s/step
+  epoch 25 step 800/1041: 0.677 s/step
+  epoch 25 step 1000/1041: 0.680 s/step
+micropathmamba_b1 {'epoch': 25, 'train_loss': 0.489159520501455, 'val_loss': 0.09525411576032639, 'val_acc': 0.998470030599388, 'sec': 707.657057762146, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 25, 'train_loss': 0.48950821539465394, 'val_loss': 0.09795017540454865, 'val_acc': 0.998320033599328, 'sec': 707.657057762146, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 25, 'train_loss': 0.48966885176664265, 'val_loss': 0.1002257838845253, 'val_acc': 0.997810043799124, 'sec': 707.657057762146, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 25, 'train_loss': 0.48949350821633214, 'val_loss': 0.09796067327260971, 'val_acc': 0.998110037799244, 'sec': 707.657057762146, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 25, 'train_loss': 0.4894756369438694, 'val_loss': 0.09880824387073517, 'val_acc': 0.997930041399172, 'sec': 707.657057762146, 'pack_size': 5}
+  epoch 26 step 200/1041: 0.688 s/step
+  epoch 26 step 400/1041: 0.682 s/step
+  epoch 26 step 600/1041: 0.680 s/step
+  epoch 26 step 800/1041: 0.680 s/step
+  epoch 26 step 1000/1041: 0.676 s/step
+micropathmamba_b1 {'epoch': 26, 'train_loss': 0.48924131819443195, 'val_loss': 0.09643162041902542, 'val_acc': 0.99820003599928, 'sec': 702.6576914787292, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 26, 'train_loss': 0.4894421502808778, 'val_loss': 0.09940090030431747, 'val_acc': 0.997960040799184, 'sec': 702.6576914787292, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 26, 'train_loss': 0.4894862425186752, 'val_loss': 0.09962333738803864, 'val_acc': 0.997990040199196, 'sec': 702.6576914787292, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 26, 'train_loss': 0.489347784102841, 'val_loss': 0.09753488749265671, 'val_acc': 0.9980500389992201, 'sec': 702.6576914787292, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 26, 'train_loss': 0.48979163619761196, 'val_loss': 0.09883991628885269, 'val_acc': 0.9981700365992681, 'sec': 702.6576914787292, 'pack_size': 5}
+  epoch 27 step 200/1041: 0.688 s/step
+  epoch 27 step 400/1041: 0.682 s/step
+  epoch 27 step 600/1041: 0.686 s/step
+  epoch 27 step 800/1041: 0.686 s/step
+  epoch 27 step 1000/1041: 0.687 s/step
+micropathmamba_b1 {'epoch': 27, 'train_loss': 0.48843057766515163, 'val_loss': 0.09643931686878204, 'val_acc': 0.998320033599328, 'sec': 714.4296505451202, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 27, 'train_loss': 0.4887699267617676, 'val_loss': 0.0984015092253685, 'val_acc': 0.99835003299934, 'sec': 714.4296505451202, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 27, 'train_loss': 0.48889215454654544, 'val_loss': 0.09957318753004074, 'val_acc': 0.998140037199256, 'sec': 714.4296505451202, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 27, 'train_loss': 0.48898886449802, 'val_loss': 0.09758483618497849, 'val_acc': 0.998260034799304, 'sec': 714.4296505451202, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 27, 'train_loss': 0.48903650169314195, 'val_loss': 0.09829390048980713, 'val_acc': 0.998140037199256, 'sec': 714.4296505451202, 'pack_size': 5}
+  epoch 28 step 200/1041: 0.696 s/step
+  epoch 28 step 400/1041: 0.689 s/step
+  epoch 28 step 600/1041: 0.684 s/step
+  epoch 28 step 800/1041: 0.683 s/step
+  epoch 28 step 1000/1041: 0.681 s/step
+micropathmamba_b1 {'epoch': 28, 'train_loss': 0.48864658568460684, 'val_loss': 0.09618561714887619, 'val_acc': 0.9981700365992681, 'sec': 708.1108000278473, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 28, 'train_loss': 0.4887591161067861, 'val_loss': 0.09968671202659607, 'val_acc': 0.998410031799364, 'sec': 708.1108000278473, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 28, 'train_loss': 0.4888490584124591, 'val_loss': 0.10114113241434097, 'val_acc': 0.997780044399112, 'sec': 708.1108000278473, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 28, 'train_loss': 0.48887932238697385, 'val_loss': 0.09809879213571548, 'val_acc': 0.9980500389992201, 'sec': 708.1108000278473, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 28, 'train_loss': 0.4889467351704767, 'val_loss': 0.0994463711977005, 'val_acc': 0.997990040199196, 'sec': 708.1108000278473, 'pack_size': 5}
+  epoch 29 step 200/1041: 0.689 s/step
+  epoch 29 step 400/1041: 0.683 s/step
+  epoch 29 step 600/1041: 0.682 s/step
+  epoch 29 step 800/1041: 0.680 s/step
+  epoch 29 step 1000/1041: 0.677 s/step
+micropathmamba_b1 {'epoch': 29, 'train_loss': 0.4885226000697507, 'val_loss': 0.0963161364197731, 'val_acc': 0.99835003299934, 'sec': 704.1299097537994, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 29, 'train_loss': 0.48873711393363933, 'val_loss': 0.09930532425642014, 'val_acc': 0.9982900341993161, 'sec': 704.1299097537994, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 29, 'train_loss': 0.4887407467824678, 'val_loss': 0.10115234553813934, 'val_acc': 0.998020039599208, 'sec': 704.1299097537994, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 29, 'train_loss': 0.4887605516680167, 'val_loss': 0.09723838418722153, 'val_acc': 0.9980500389992201, 'sec': 704.1299097537994, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 29, 'train_loss': 0.4887310787170372, 'val_loss': 0.10004424303770065, 'val_acc': 0.997870042599148, 'sec': 704.1299097537994, 'pack_size': 5}
+  epoch 30 step 200/1041: 0.679 s/step
+  epoch 30 step 400/1041: 0.678 s/step
+  epoch 30 step 600/1041: 0.678 s/step
+  epoch 30 step 800/1041: 0.680 s/step
+  epoch 30 step 1000/1041: 0.678 s/step
+micropathmamba_b1 {'epoch': 30, 'train_loss': 0.4884313393915189, 'val_loss': 0.09590418636798859, 'val_acc': 0.998230035399292, 'sec': 704.8746647834778, 'pack_size': 5}
+micropathmamba_n4 {'epoch': 30, 'train_loss': 0.4886254624264993, 'val_loss': 0.09989538043737411, 'val_acc': 0.998320033599328, 'sec': 704.8746647834778, 'pack_size': 5}
+micropathmamba_n8 {'epoch': 30, 'train_loss': 0.48868206455502056, 'val_loss': 0.10180198401212692, 'val_acc': 0.997810043799124, 'sec': 704.8746647834778, 'pack_size': 5}
+micropathmamba_n32 {'epoch': 30, 'train_loss': 0.4887231391845168, 'val_loss': 0.0976540818810463, 'val_acc': 0.9980500389992201, 'sec': 704.8746647834778, 'pack_size': 5}
+micropathmamba_h2 {'epoch': 30, 'train_loss': 0.4886710488198632, 'val_loss': 0.09881490468978882, 'val_acc': 0.9980500389992201, 'sec': 704.8746647834778, 'pack_size': 5}
+micropathmamba_b1 {'internal_cv': 0.9983, 'external_7k': 0.9414}
+micropathmamba_n4 {'internal_cv': 0.9983, 'external_7k': 0.9518}
+micropathmamba_n8 {'internal_cv': 0.9981, 'external_7k': 0.9561}
+micropathmamba_n32 {'internal_cv': 0.9981, 'external_7k': 0.9634}
+micropathmamba_h2 {'internal_cv': 0.9981, 'external_7k': 0.9458}
+=== pack C fold 0 seed 3: micropathmamba_h8 micropathmamba_causal micropathmamba_nodecay micropathmamba_attn
+device: cuda | pack: ['micropathmamba_h8', 'micropathmamba_causal', 'micropathmamba_nodecay', 'micropathmamba_attn']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+  epoch 1 step 200/1041: 0.548 s/step
+  epoch 1 step 400/1041: 0.498 s/step
+  epoch 1 step 600/1041: 0.483 s/step
+  epoch 1 step 800/1041: 0.474 s/step
+  epoch 1 step 1000/1041: 0.468 s/step
+micropathmamba_h8 {'epoch': 1, 'train_loss': 0.9103939672209223, 'val_loss': 0.16198398172855377, 'val_acc': 0.9747105057898842, 'sec': 485.95466136932373, 'pack_size': 4}
+micropathmamba_causal {'epoch': 1, 'train_loss': 0.9130184075278253, 'val_loss': 0.17461782693862915, 'val_acc': 0.9726405471890562, 'sec': 485.95466136932373, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 1, 'train_loss': 1.0078552738652387, 'val_loss': 0.18470986187458038, 'val_acc': 0.9694306113877722, 'sec': 485.95466136932373, 'pack_size': 4}
+micropathmamba_attn {'epoch': 1, 'train_loss': 0.8885461901494015, 'val_loss': 0.16341355443000793, 'val_acc': 0.9763604727905442, 'sec': 485.95466136932373, 'pack_size': 4}
+  epoch 2 step 200/1041: 0.451 s/step
+  epoch 2 step 400/1041: 0.450 s/step
+  epoch 2 step 600/1041: 0.450 s/step
+  epoch 2 step 800/1041: 0.450 s/step
+  epoch 2 step 1000/1041: 0.450 s/step
+micropathmamba_h8 {'epoch': 2, 'train_loss': 0.5625450004500046, 'val_loss': 0.12722913920879364, 'val_acc': 0.9855402891942161, 'sec': 468.3013153076172, 'pack_size': 4}
+micropathmamba_causal {'epoch': 2, 'train_loss': 0.5630930918684187, 'val_loss': 0.1454840749502182, 'val_acc': 0.9840403191936161, 'sec': 468.3013153076172, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 2, 'train_loss': 0.5663640034837848, 'val_loss': 0.13688066601753235, 'val_acc': 0.9807103857922842, 'sec': 468.3013153076172, 'pack_size': 4}
+micropathmamba_attn {'epoch': 2, 'train_loss': 0.5638074740122401, 'val_loss': 0.12188821285963058, 'val_acc': 0.9863502729945401, 'sec': 468.3013153076172, 'pack_size': 4}
+  epoch 3 step 200/1041: 0.452 s/step
+  epoch 3 step 400/1041: 0.450 s/step
+  epoch 3 step 600/1041: 0.448 s/step
+  epoch 3 step 800/1041: 0.448 s/step
+  epoch 3 step 1000/1041: 0.447 s/step
+micropathmamba_h8 {'epoch': 3, 'train_loss': 0.5387084730222302, 'val_loss': 0.12644441425800323, 'val_acc': 0.988780224395512, 'sec': 465.6148838996887, 'pack_size': 4}
+micropathmamba_causal {'epoch': 3, 'train_loss': 0.5385745263702637, 'val_loss': 0.12433044612407684, 'val_acc': 0.9898002039959201, 'sec': 465.6148838996887, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 3, 'train_loss': 0.5424480807308073, 'val_loss': 0.12652552127838135, 'val_acc': 0.9870402591948161, 'sec': 465.6148838996887, 'pack_size': 4}
+micropathmamba_attn {'epoch': 3, 'train_loss': 0.5407609740159902, 'val_loss': 0.12804947793483734, 'val_acc': 0.9885402291954161, 'sec': 465.6148838996887, 'pack_size': 4}
+  epoch 4 step 200/1041: 0.451 s/step
+  epoch 4 step 400/1041: 0.448 s/step
+  epoch 4 step 600/1041: 0.447 s/step
+  epoch 4 step 800/1041: 0.448 s/step
+  epoch 4 step 1000/1041: 0.447 s/step
+micropathmamba_h8 {'epoch': 4, 'train_loss': 0.529322773696487, 'val_loss': 0.11398780345916748, 'val_acc': 0.991810163796724, 'sec': 465.6763882637024, 'pack_size': 4}
+micropathmamba_causal {'epoch': 4, 'train_loss': 0.5298195364766147, 'val_loss': 0.11239344626665115, 'val_acc': 0.992830143397132, 'sec': 465.6763882637024, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 4, 'train_loss': 0.5326356388563885, 'val_loss': 0.10949299484491348, 'val_acc': 0.991690166196676, 'sec': 465.6763882637024, 'pack_size': 4}
+micropathmamba_attn {'epoch': 4, 'train_loss': 0.5318733851401014, 'val_loss': 0.11432500183582306, 'val_acc': 0.9911201775964481, 'sec': 465.6763882637024, 'pack_size': 4}
+  epoch 5 step 200/1041: 0.450 s/step
+  epoch 5 step 400/1041: 0.448 s/step
+  epoch 5 step 600/1041: 0.448 s/step
+  epoch 5 step 800/1041: 0.447 s/step
+  epoch 5 step 1000/1041: 0.446 s/step
+micropathmamba_h8 {'epoch': 5, 'train_loss': 0.5220281890318903, 'val_loss': 0.11542846262454987, 'val_acc': 0.993340133197336, 'sec': 464.22838068008423, 'pack_size': 4}
+micropathmamba_causal {'epoch': 5, 'train_loss': 0.5216742792427924, 'val_loss': 0.13353247940540314, 'val_acc': 0.991420171596568, 'sec': 464.22838068008423, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 5, 'train_loss': 0.5240631703192032, 'val_loss': 0.12460586428642273, 'val_acc': 0.9887502249955001, 'sec': 464.22838068008423, 'pack_size': 4}
+micropathmamba_attn {'epoch': 5, 'train_loss': 0.5236523068355684, 'val_loss': 0.11493082344532013, 'val_acc': 0.992290154196916, 'sec': 464.22838068008423, 'pack_size': 4}
+  epoch 6 step 200/1041: 0.454 s/step
+  epoch 6 step 400/1041: 0.451 s/step
+  epoch 6 step 600/1041: 0.449 s/step
+  epoch 6 step 800/1041: 0.449 s/step
+  epoch 6 step 1000/1041: 0.448 s/step
+micropathmamba_h8 {'epoch': 6, 'train_loss': 0.5193619123691237, 'val_loss': 0.12091930210590363, 'val_acc': 0.9919601607967841, 'sec': 466.60415863990784, 'pack_size': 4}
+micropathmamba_causal {'epoch': 6, 'train_loss': 0.5178961164611646, 'val_loss': 0.12107057124376297, 'val_acc': 0.9931301373972521, 'sec': 466.60415863990784, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 6, 'train_loss': 0.5222926252700028, 'val_loss': 0.1220986619591713, 'val_acc': 0.9901301973960521, 'sec': 466.60415863990784, 'pack_size': 4}
+micropathmamba_attn {'epoch': 6, 'train_loss': 0.5211921650466504, 'val_loss': 0.10901113599538803, 'val_acc': 0.992410151796964, 'sec': 466.60415863990784, 'pack_size': 4}
+  epoch 7 step 200/1041: 0.449 s/step
+  epoch 7 step 400/1041: 0.446 s/step
+  epoch 7 step 600/1041: 0.446 s/step
+  epoch 7 step 800/1041: 0.446 s/step
+  epoch 7 step 1000/1041: 0.445 s/step
+micropathmamba_h8 {'epoch': 7, 'train_loss': 0.5139759210092101, 'val_loss': 0.11806773394346237, 'val_acc': 0.990790184196316, 'sec': 463.47749280929565, 'pack_size': 4}
+micropathmamba_causal {'epoch': 7, 'train_loss': 0.5133950167626676, 'val_loss': 0.11125413328409195, 'val_acc': 0.993820123597528, 'sec': 463.47749280929565, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 7, 'train_loss': 0.5166983896401464, 'val_loss': 0.11836865544319153, 'val_acc': 0.9908501829963401, 'sec': 463.47749280929565, 'pack_size': 4}
+micropathmamba_attn {'epoch': 7, 'train_loss': 0.5149331180811808, 'val_loss': 0.11324924975633621, 'val_acc': 0.9916301673966521, 'sec': 463.47749280929565, 'pack_size': 4}
+  epoch 8 step 200/1041: 0.449 s/step
+  epoch 8 step 400/1041: 0.448 s/step
+  epoch 8 step 600/1041: 0.447 s/step
+  epoch 8 step 800/1041: 0.446 s/step
+  epoch 8 step 1000/1041: 0.445 s/step
+micropathmamba_h8 {'epoch': 8, 'train_loss': 0.5117092577175771, 'val_loss': 0.11425074189901352, 'val_acc': 0.9936101277974441, 'sec': 463.54952573776245, 'pack_size': 4}
+micropathmamba_causal {'epoch': 8, 'train_loss': 0.5100766437351874, 'val_loss': 0.11642996221780777, 'val_acc': 0.9929801403971921, 'sec': 463.54952573776245, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 8, 'train_loss': 0.513257027101521, 'val_loss': 0.11129130423069, 'val_acc': 0.9912101757964841, 'sec': 463.54952573776245, 'pack_size': 4}
+micropathmamba_attn {'epoch': 8, 'train_loss': 0.5133866963669637, 'val_loss': 0.11106663942337036, 'val_acc': 0.993040139197216, 'sec': 463.54952573776245, 'pack_size': 4}
+  epoch 9 step 200/1041: 0.449 s/step
+  epoch 9 step 400/1041: 0.447 s/step
+  epoch 9 step 600/1041: 0.446 s/step
+  epoch 9 step 800/1041: 0.445 s/step
+  epoch 9 step 1000/1041: 0.445 s/step
+micropathmamba_h8 {'epoch': 9, 'train_loss': 0.5102540087900879, 'val_loss': 0.10932983458042145, 'val_acc': 0.9940301193976121, 'sec': 462.5351574420929, 'pack_size': 4}
+micropathmamba_causal {'epoch': 9, 'train_loss': 0.5093770273640237, 'val_loss': 0.10895431786775589, 'val_acc': 0.993820123597528, 'sec': 462.5351574420929, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 9, 'train_loss': 0.512438757200072, 'val_loss': 0.10848463326692581, 'val_acc': 0.992410151796964, 'sec': 462.5351574420929, 'pack_size': 4}
+micropathmamba_attn {'epoch': 9, 'train_loss': 0.5111193885376354, 'val_loss': 0.11872924864292145, 'val_acc': 0.9898302033959321, 'sec': 462.5351574420929, 'pack_size': 4}
+  epoch 10 step 200/1041: 0.445 s/step
+  epoch 10 step 400/1041: 0.443 s/step
+  epoch 10 step 600/1041: 0.443 s/step
+  epoch 10 step 800/1041: 0.443 s/step
+  epoch 10 step 1000/1041: 0.443 s/step
+micropathmamba_h8 {'epoch': 10, 'train_loss': 0.5066017652364023, 'val_loss': 0.11150055378675461, 'val_acc': 0.994810103797924, 'sec': 461.23786902427673, 'pack_size': 4}
+micropathmamba_causal {'epoch': 10, 'train_loss': 0.5056184350906009, 'val_loss': 0.11606208235025406, 'val_acc': 0.993340133197336, 'sec': 461.23786902427673, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 10, 'train_loss': 0.5091860684231843, 'val_loss': 0.1045432984828949, 'val_acc': 0.994330113397732, 'sec': 461.23786902427673, 'pack_size': 4}
+micropathmamba_attn {'epoch': 10, 'train_loss': 0.5078967586550865, 'val_loss': 0.1154508888721466, 'val_acc': 0.9923501529969401, 'sec': 461.23786902427673, 'pack_size': 4}
+  epoch 11 step 200/1041: 0.447 s/step
+  epoch 11 step 400/1041: 0.446 s/step
+  epoch 11 step 600/1041: 0.444 s/step
+  epoch 11 step 800/1041: 0.444 s/step
+  epoch 11 step 1000/1041: 0.443 s/step
+micropathmamba_h8 {'epoch': 11, 'train_loss': 0.5054650937134372, 'val_loss': 0.10597136616706848, 'val_acc': 0.99520009599808, 'sec': 461.14354944229126, 'pack_size': 4}
+micropathmamba_causal {'epoch': 11, 'train_loss': 0.5045485611106111, 'val_loss': 0.11015479266643524, 'val_acc': 0.995110097798044, 'sec': 461.14354944229126, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 11, 'train_loss': 0.5056708770212702, 'val_loss': 0.10101576894521713, 'val_acc': 0.994930101397972, 'sec': 461.14354944229126, 'pack_size': 4}
+micropathmamba_attn {'epoch': 11, 'train_loss': 0.5060453534222842, 'val_loss': 0.10445481538772583, 'val_acc': 0.994420111597768, 'sec': 461.14354944229126, 'pack_size': 4}
+  epoch 12 step 200/1041: 0.444 s/step
+  epoch 12 step 400/1041: 0.443 s/step
+  epoch 12 step 600/1041: 0.443 s/step
+  epoch 12 step 800/1041: 0.443 s/step
+  epoch 12 step 1000/1041: 0.443 s/step
+micropathmamba_h8 {'epoch': 12, 'train_loss': 0.5037286505677557, 'val_loss': 0.10641997307538986, 'val_acc': 0.9946301073978521, 'sec': 460.6103217601776, 'pack_size': 4}
+micropathmamba_causal {'epoch': 12, 'train_loss': 0.5025207283322833, 'val_loss': 0.10620484501123428, 'val_acc': 0.9950200995980081, 'sec': 460.6103217601776, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 12, 'train_loss': 0.5055385124163742, 'val_loss': 0.10693918168544769, 'val_acc': 0.9932801343973121, 'sec': 460.6103217601776, 'pack_size': 4}
+micropathmamba_attn {'epoch': 12, 'train_loss': 0.5039024413681636, 'val_loss': 0.11170072108507156, 'val_acc': 0.993160136797264, 'sec': 460.6103217601776, 'pack_size': 4}
+  epoch 13 step 200/1041: 0.446 s/step
+  epoch 13 step 400/1041: 0.445 s/step
+  epoch 13 step 600/1041: 0.445 s/step
+  epoch 13 step 800/1041: 0.444 s/step
+  epoch 13 step 1000/1041: 0.444 s/step
+micropathmamba_h8 {'epoch': 13, 'train_loss': 0.5021145523955239, 'val_loss': 0.10997840762138367, 'val_acc': 0.994480110397792, 'sec': 462.14431738853455, 'pack_size': 4}
+micropathmamba_causal {'epoch': 13, 'train_loss': 0.501614859898599, 'val_loss': 0.11294391006231308, 'val_acc': 0.9942701145977081, 'sec': 462.14431738853455, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 13, 'train_loss': 0.5030287998192482, 'val_loss': 0.10520283132791519, 'val_acc': 0.9948701025979481, 'sec': 462.14431738853455, 'pack_size': 4}
+micropathmamba_attn {'epoch': 13, 'train_loss': 0.5033404630921309, 'val_loss': 0.11963112652301788, 'val_acc': 0.9912101757964841, 'sec': 462.14431738853455, 'pack_size': 4}
+  epoch 14 step 200/1041: 0.446 s/step
+  epoch 14 step 400/1041: 0.445 s/step
+  epoch 14 step 600/1041: 0.444 s/step
+  epoch 14 step 800/1041: 0.444 s/step
+  epoch 14 step 1000/1041: 0.443 s/step
+micropathmamba_h8 {'epoch': 14, 'train_loss': 0.49951577640776407, 'val_loss': 0.10847504436969757, 'val_acc': 0.99580008399832, 'sec': 461.0111651420593, 'pack_size': 4}
+micropathmamba_causal {'epoch': 14, 'train_loss': 0.49995330031425317, 'val_loss': 0.1092165932059288, 'val_acc': 0.994690106197876, 'sec': 461.0111651420593, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 14, 'train_loss': 0.5009224506307564, 'val_loss': 0.10278379172086716, 'val_acc': 0.995230095398092, 'sec': 461.0111651420593, 'pack_size': 4}
+micropathmamba_attn {'epoch': 14, 'train_loss': 0.5007306713692137, 'val_loss': 0.10826495289802551, 'val_acc': 0.994090118197636, 'sec': 461.0111651420593, 'pack_size': 4}
+  epoch 15 step 200/1041: 0.445 s/step
+  epoch 15 step 400/1041: 0.443 s/step
+  epoch 15 step 600/1041: 0.443 s/step
+  epoch 15 step 800/1041: 0.443 s/step
+  epoch 15 step 1000/1041: 0.443 s/step
+micropathmamba_h8 {'epoch': 15, 'train_loss': 0.4970652440899409, 'val_loss': 0.1009984016418457, 'val_acc': 0.99655006899862, 'sec': 460.8125190734863, 'pack_size': 4}
+micropathmamba_causal {'epoch': 15, 'train_loss': 0.4978033569398194, 'val_loss': 0.1073077991604805, 'val_acc': 0.996220075598488, 'sec': 460.8125190734863, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 15, 'train_loss': 0.4996807194634446, 'val_loss': 0.10054201632738113, 'val_acc': 0.996610067798644, 'sec': 460.8125190734863, 'pack_size': 4}
+micropathmamba_attn {'epoch': 15, 'train_loss': 0.49845961350238505, 'val_loss': 0.10487216711044312, 'val_acc': 0.995860082798344, 'sec': 460.8125190734863, 'pack_size': 4}
+  epoch 16 step 200/1041: 0.445 s/step
+  epoch 16 step 400/1041: 0.443 s/step
+  epoch 16 step 600/1041: 0.443 s/step
+  epoch 16 step 800/1041: 0.442 s/step
+  epoch 16 step 1000/1041: 0.442 s/step
+micropathmamba_h8 {'epoch': 16, 'train_loss': 0.49764099203492035, 'val_loss': 0.10632457584142685, 'val_acc': 0.995710085798284, 'sec': 460.3365912437439, 'pack_size': 4}
+micropathmamba_causal {'epoch': 16, 'train_loss': 0.4970215913096631, 'val_loss': 0.10601849853992462, 'val_acc': 0.995860082798344, 'sec': 460.3365912437439, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 16, 'train_loss': 0.4980167575113251, 'val_loss': 0.09838271141052246, 'val_acc': 0.996460070798584, 'sec': 460.3365912437439, 'pack_size': 4}
+micropathmamba_attn {'epoch': 16, 'train_loss': 0.4982896313338133, 'val_loss': 0.10359393060207367, 'val_acc': 0.9955000899982, 'sec': 460.3365912437439, 'pack_size': 4}
+  epoch 17 step 200/1041: 0.445 s/step
+  epoch 17 step 400/1041: 0.444 s/step
+  epoch 17 step 600/1041: 0.444 s/step
+  epoch 17 step 800/1041: 0.444 s/step
+  epoch 17 step 1000/1041: 0.444 s/step
+micropathmamba_h8 {'epoch': 17, 'train_loss': 0.49632086164611644, 'val_loss': 0.10057206451892853, 'val_acc': 0.996460070798584, 'sec': 462.1021919250488, 'pack_size': 4}
+micropathmamba_causal {'epoch': 17, 'train_loss': 0.4959329085478355, 'val_loss': 0.105279341340065, 'val_acc': 0.9960100797984041, 'sec': 462.1021919250488, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 17, 'train_loss': 0.4966485797670477, 'val_loss': 0.10076746344566345, 'val_acc': 0.99670006599868, 'sec': 462.1021919250488, 'pack_size': 4}
+micropathmamba_attn {'epoch': 17, 'train_loss': 0.49716315522530224, 'val_loss': 0.10181796550750732, 'val_acc': 0.996760064798704, 'sec': 462.1021919250488, 'pack_size': 4}
+  epoch 18 step 200/1041: 0.446 s/step
+  epoch 18 step 400/1041: 0.444 s/step
+  epoch 18 step 600/1041: 0.444 s/step
+  epoch 18 step 800/1041: 0.444 s/step
+  epoch 18 step 1000/1041: 0.445 s/step
+micropathmamba_h8 {'epoch': 18, 'train_loss': 0.4942833022080221, 'val_loss': 0.09806076437234879, 'val_acc': 0.997240055198896, 'sec': 462.6984603404999, 'pack_size': 4}
+micropathmamba_causal {'epoch': 18, 'train_loss': 0.49489098406609067, 'val_loss': 0.1041593924164772, 'val_acc': 0.996970060598788, 'sec': 462.6984603404999, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 18, 'train_loss': 0.49499311399363993, 'val_loss': 0.09925704449415207, 'val_acc': 0.9970300593988121, 'sec': 462.6984603404999, 'pack_size': 4}
+micropathmamba_attn {'epoch': 18, 'train_loss': 0.49569149988374883, 'val_loss': 0.10497361421585083, 'val_acc': 0.994840103197936, 'sec': 462.6984603404999, 'pack_size': 4}
+  epoch 19 step 200/1041: 0.448 s/step
+  epoch 19 step 400/1041: 0.447 s/step
+  epoch 19 step 600/1041: 0.446 s/step
+  epoch 19 step 800/1041: 0.445 s/step
+  epoch 19 step 1000/1041: 0.445 s/step
+micropathmamba_h8 {'epoch': 19, 'train_loss': 0.49385445026325264, 'val_loss': 0.1020546481013298, 'val_acc': 0.996580068398632, 'sec': 463.2132308483124, 'pack_size': 4}
+micropathmamba_causal {'epoch': 19, 'train_loss': 0.4931456345813458, 'val_loss': 0.10249010473489761, 'val_acc': 0.9971500569988601, 'sec': 463.2132308483124, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 19, 'train_loss': 0.4940793939189392, 'val_loss': 0.10337263345718384, 'val_acc': 0.996190076198476, 'sec': 463.2132308483124, 'pack_size': 4}
+micropathmamba_attn {'epoch': 19, 'train_loss': 0.4937227887903879, 'val_loss': 0.1023101806640625, 'val_acc': 0.996490070198596, 'sec': 463.2132308483124, 'pack_size': 4}
+  epoch 20 step 200/1041: 0.447 s/step
+  epoch 20 step 400/1041: 0.445 s/step
+  epoch 20 step 600/1041: 0.445 s/step
+  epoch 20 step 800/1041: 0.444 s/step
+  epoch 20 step 1000/1041: 0.444 s/step
+micropathmamba_h8 {'epoch': 20, 'train_loss': 0.49233597804728046, 'val_loss': 0.10129573941230774, 'val_acc': 0.9967900641987161, 'sec': 461.8988661766052, 'pack_size': 4}
+micropathmamba_causal {'epoch': 20, 'train_loss': 0.49206773317733177, 'val_loss': 0.10452576726675034, 'val_acc': 0.997270054598908, 'sec': 461.8988661766052, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 20, 'train_loss': 0.49282746733717336, 'val_loss': 0.10004724562168121, 'val_acc': 0.99655006899862, 'sec': 461.8988661766052, 'pack_size': 4}
+micropathmamba_attn {'epoch': 20, 'train_loss': 0.4929890705157052, 'val_loss': 0.09913559257984161, 'val_acc': 0.99730005399892, 'sec': 461.8988661766052, 'pack_size': 4}
+  epoch 21 step 200/1041: 0.446 s/step
+  epoch 21 step 400/1041: 0.445 s/step
+  epoch 21 step 600/1041: 0.444 s/step
+  epoch 21 step 800/1041: 0.444 s/step
+  epoch 21 step 1000/1041: 0.444 s/step
+micropathmamba_h8 {'epoch': 21, 'train_loss': 0.491666127598776, 'val_loss': 0.09865304082632065, 'val_acc': 0.997690046199076, 'sec': 461.62040662765503, 'pack_size': 4}
+micropathmamba_causal {'epoch': 21, 'train_loss': 0.49197632601326013, 'val_loss': 0.0992206484079361, 'val_acc': 0.997810043799124, 'sec': 461.62040662765503, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 21, 'train_loss': 0.49223742237422374, 'val_loss': 0.09889370948076248, 'val_acc': 0.9974200515989681, 'sec': 461.62040662765503, 'pack_size': 4}
+micropathmamba_attn {'epoch': 21, 'train_loss': 0.49245023700237, 'val_loss': 0.0999566912651062, 'val_acc': 0.996940061198776, 'sec': 461.62040662765503, 'pack_size': 4}
+  epoch 22 step 200/1041: 0.446 s/step
+  epoch 22 step 400/1041: 0.443 s/step
+  epoch 22 step 600/1041: 0.443 s/step
+  epoch 22 step 800/1041: 0.442 s/step
+  epoch 22 step 1000/1041: 0.442 s/step
+micropathmamba_h8 {'epoch': 22, 'train_loss': 0.49110409072840727, 'val_loss': 0.10017795860767365, 'val_acc': 0.9977500449991, 'sec': 460.5423650741577, 'pack_size': 4}
+micropathmamba_causal {'epoch': 22, 'train_loss': 0.49065868588373385, 'val_loss': 0.10112006217241287, 'val_acc': 0.997690046199076, 'sec': 460.5423650741577, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 22, 'train_loss': 0.49146233649836496, 'val_loss': 0.09842731803655624, 'val_acc': 0.997360052798944, 'sec': 460.5423650741577, 'pack_size': 4}
+micropathmamba_attn {'epoch': 22, 'train_loss': 0.49156651722767225, 'val_loss': 0.09837515652179718, 'val_acc': 0.997510049799004, 'sec': 460.5423650741577, 'pack_size': 4}
+  epoch 23 step 200/1041: 0.444 s/step
+  epoch 23 step 400/1041: 0.442 s/step
+  epoch 23 step 600/1041: 0.442 s/step
+  epoch 23 step 800/1041: 0.441 s/step
+  epoch 23 step 1000/1041: 0.441 s/step
+micropathmamba_h8 {'epoch': 23, 'train_loss': 0.4905448077918279, 'val_loss': 0.09852494299411774, 'val_acc': 0.997960040799184, 'sec': 459.499258518219, 'pack_size': 4}
+micropathmamba_causal {'epoch': 23, 'train_loss': 0.4901479190573156, 'val_loss': 0.10022486746311188, 'val_acc': 0.99835003299934, 'sec': 459.499258518219, 'pack_size': 4}
+micropathmamba_nodecay {'epoch': 23, 'train_loss': 0.4911293448871989, 'val_loss': 0.09790566563606262, 'val_acc': 0.9976600467990641, 'sec': 459.499258518219, 'pack_size': 4}
+micropathmamba_attn {'epoch': 23, 'train_loss': 0.49073646986469865, 'val_loss': 0.09893563389778137, 'val_acc': 0.99790004199916, 'sec': 459.499258518219, 'pack_size': 4}
+TIME BUDGET: stopping after epoch 23/30; rerun the same command to resume
+time budget reached; rerun the same command to resume
