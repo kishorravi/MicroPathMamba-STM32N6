@@ -21,6 +21,9 @@ declare -A PACK=(
   [A]="micropathmamba micropathmamba_cnn efficientnet_lite0 mobilenetv4_s repvit_m0_9"
   [B]="micropathmamba_b1 micropathmamba_n4 micropathmamba_n8 micropathmamba_n32 micropathmamba_h2"
   [C]="micropathmamba_h8 micropathmamba_causal micropathmamba_nodecay micropathmamba_attn"
+  # A split over two GPUs; same batches and init as A (both depend on the seed only)
+  [A1]="micropathmamba micropathmamba_cnn efficientnet_lite0"
+  [A2]="mobilenetv4_s repvit_m0_9"
 )
 case "$PHASE" in
   probe) CELLS=${CELLS:-"0:1"}; PACKS=${PACKS:-"A B"} ;;
