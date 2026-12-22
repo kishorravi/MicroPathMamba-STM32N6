@@ -16,6 +16,8 @@ for cell in $CELLS; do F=${cell%%:*}; S=${cell##*:}
     CK="$RUNS/$M/f${F}_s${S}/best.pt"; [ -f "$CK" ] || { echo "skip $M f$F s$S (no checkpoint)"; continue; }
     B=deploy/ablations/${M}_f${F}_s${S}
     python scripts/export_onnx.py --model $M --ckpt "$CK" --out ${B}_fp32.onnx || { echo "$M export failed"; continue; }
+    # FP32 ONNX on the same images: separates export effects from quantisation effects
+    [ -n "${FP32_ONNX:-}" ] && python evaluate.py --onnx ${B}_fp32.onnx --data "$EXT" --out $OUT/${M}_f${F}_s${S}_fp32onnx
     python scripts/quantize_onnx.py --fp32 ${B}_fp32.onnx --out ${B}_int8_decayfp.onnx --folds "$FOLDS" --fold $F --keep-decay-float
     python evaluate.py --onnx ${B}_int8_decayfp.onnx --data "$EXT" --out $OUT/${M}_f${F}_s${S}_decayfp
     # the linear/NPU decay path only exists for the SSD mixer (no decay in cnn / nodecay / attn)
