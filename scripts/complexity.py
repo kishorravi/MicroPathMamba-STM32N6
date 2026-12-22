@@ -46,8 +46,14 @@ for name in a.models:
         from fvcore.nn import FlopCountAnalysis
         fl = FlopCountAnalysis(m, torch.randn(1, 3, a.img, a.img)).unsupported_ops_warnings(False)
         gflops = fl.total() / 1e9          # fvcore counts one fused multiply-add as one "flop" (= MACs)
-    except Exception as e:  # noqa: BLE001
-        gflops = float("nan"); print(name, "flops failed:", e)
+    except Exception as e:  # noqa: BLE001  (fvcore missing or failed: count MatMul/Conv with torch's own counter)
+        try:
+            from torch.utils.flop_counter import FlopCounterMode
+            with torch.no_grad(), FlopCounterMode(display=False) as fc:
+                m(torch.randn(1, 3, a.img, a.img))
+            gflops = fc.get_total_flops() / 2e9    # torch counts a multiply-add as 2 flops
+        except Exception as e2:  # noqa: BLE001
+            gflops = float("nan"); print(name, "flops failed:", e, e2)
     r = dict(model=name, params_M=round(params, 3), gmacs_fvcore=round(gflops, 3),
              int8_weights_MB=round(params, 2), fp32_weights_MB=round(params * 4, 2))
     if torch.cuda.is_available():

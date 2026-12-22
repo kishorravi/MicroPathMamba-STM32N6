@@ -1,0 +1,288 @@
+=== pack A fold 2 seed 3: micropathmamba micropathmamba_cnn efficientnet_lite0 mobilenetv4_s repvit_m0_9
+device: cuda | pack: ['micropathmamba', 'micropathmamba_cnn', 'efficientnet_lite0', 'mobilenetv4_s', 'repvit_m0_9']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Unexpected keys (bn2.num_batches_tracked, bn2.bias, bn2.running_mean, bn2.running_var, bn2.weight, classifier.bias, classifier.weight, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+/kaggle/working/MicroPathMamba-STM32N6/train_pack.py:154: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  scalers[k].step(opts[k]); scalers[k].update(); scheds[k].step()
+  epoch 1 step 200/1041: 3.010 s/step
+  epoch 1 step 400/1041: 2.761 s/step
+  epoch 1 step 600/1041: 2.595 s/step
+  epoch 1 step 800/1041: 2.449 s/step
+  epoch 1 step 1000/1041: 2.318 s/step
+micropathmamba {'epoch': 1, 'train_loss': 0.9146047238513807, 'val_loss': 0.17091147601604462, 'val_acc': 0.970209702097021, 'sec': 2385.1029510498047, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 1, 'train_loss': 0.9594890697421513, 'val_loss': 0.17228397727012634, 'val_acc': 0.9747997479974799, 'sec': 2385.1029510498047, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 1, 'train_loss': 1.043058105021975, 'val_loss': 0.20430733263492584, 'val_acc': 0.968529685296853, 'sec': 2385.1029510498047, 'pack_size': 5}
+mobilenetv4_s {'epoch': 1, 'train_loss': 1.1766698197759011, 'val_loss': 0.2653173506259918, 'val_acc': 0.9339693396933969, 'sec': 2385.1029510498047, 'pack_size': 5}
+repvit_m0_9 {'epoch': 1, 'train_loss': 0.9590834272391138, 'val_loss': 0.21382275223731995, 'val_acc': 0.9662196621966219, 'sec': 2385.1029510498047, 'pack_size': 5}
+  epoch 2 step 200/1041: 0.741 s/step
+  epoch 2 step 400/1041: 0.735 s/step
+  epoch 2 step 600/1041: 0.732 s/step
+  epoch 2 step 800/1041: 0.731 s/step
+  epoch 2 step 1000/1041: 0.730 s/step
+micropathmamba {'epoch': 2, 'train_loss': 0.5639092312350938, 'val_loss': 0.1270194947719574, 'val_acc': 0.98709987099871, 'sec': 758.0454046726227, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 2, 'train_loss': 0.5635948773381133, 'val_loss': 0.12622199952602386, 'val_acc': 0.988779887798878, 'sec': 758.0454046726227, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 2, 'train_loss': 0.5770795755396223, 'val_loss': 0.13891200721263885, 'val_acc': 0.985149851498515, 'sec': 758.0454046726227, 'pack_size': 5}
+mobilenetv4_s {'epoch': 2, 'train_loss': 0.5946548587569562, 'val_loss': 0.16136853396892548, 'val_acc': 0.9757297572975729, 'sec': 758.0454046726227, 'pack_size': 5}
+repvit_m0_9 {'epoch': 2, 'train_loss': 0.5401321235581322, 'val_loss': 0.12377557158470154, 'val_acc': 0.990579905799058, 'sec': 758.0454046726227, 'pack_size': 5}
+  epoch 3 step 200/1041: 0.743 s/step
+  epoch 3 step 400/1041: 0.736 s/step
+  epoch 3 step 600/1041: 0.732 s/step
+  epoch 3 step 800/1041: 0.728 s/step
+  epoch 3 step 1000/1041: 0.725 s/step
+micropathmamba {'epoch': 3, 'train_loss': 0.5387178532857335, 'val_loss': 0.12127301096916199, 'val_acc': 0.9908799087990879, 'sec': 752.8293850421906, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 3, 'train_loss': 0.5371816500292499, 'val_loss': 0.11464012414216995, 'val_acc': 0.991149911499115, 'sec': 752.8293850421906, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 3, 'train_loss': 0.5391176364430678, 'val_loss': 0.12486107647418976, 'val_acc': 0.990069900699007, 'sec': 752.8293850421906, 'pack_size': 5}
+mobilenetv4_s {'epoch': 3, 'train_loss': 0.5554454649601752, 'val_loss': 0.14469318091869354, 'val_acc': 0.983709837098371, 'sec': 752.8293850421906, 'pack_size': 5}
+repvit_m0_9 {'epoch': 3, 'train_loss': 0.5214334279891101, 'val_loss': 0.13426591455936432, 'val_acc': 0.990729907299073, 'sec': 752.8293850421906, 'pack_size': 5}
+  epoch 4 step 200/1041: 0.724 s/step
+  epoch 4 step 400/1041: 0.720 s/step
+  epoch 4 step 600/1041: 0.719 s/step
+  epoch 4 step 800/1041: 0.717 s/step
+  epoch 4 step 1000/1041: 0.716 s/step
+micropathmamba {'epoch': 4, 'train_loss': 0.5282954835225824, 'val_loss': 0.1168007180094719, 'val_acc': 0.991809918099181, 'sec': 743.8459401130676, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 4, 'train_loss': 0.5263935985007575, 'val_loss': 0.11141624301671982, 'val_acc': 0.993369933699337, 'sec': 743.8459401130676, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 4, 'train_loss': 0.524700364779426, 'val_loss': 0.14018356800079346, 'val_acc': 0.9855098550985509, 'sec': 743.8459401130676, 'pack_size': 5}
+mobilenetv4_s {'epoch': 4, 'train_loss': 0.5418020370835646, 'val_loss': 0.1609848290681839, 'val_acc': 0.977739777397774, 'sec': 743.8459401130676, 'pack_size': 5}
+repvit_m0_9 {'epoch': 4, 'train_loss': 0.5140887381500593, 'val_loss': 0.12580156326293945, 'val_acc': 0.992919929199292, 'sec': 743.8459401130676, 'pack_size': 5}
+  epoch 5 step 200/1041: 0.725 s/step
+  epoch 5 step 400/1041: 0.721 s/step
+  epoch 5 step 600/1041: 0.719 s/step
+  epoch 5 step 800/1041: 0.717 s/step
+  epoch 5 step 1000/1041: 0.716 s/step
+micropathmamba {'epoch': 5, 'train_loss': 0.5227391245856271, 'val_loss': 0.11649153381586075, 'val_acc': 0.991749917499175, 'sec': 743.3818738460541, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 5, 'train_loss': 0.5207629430602847, 'val_loss': 0.11390596628189087, 'val_acc': 0.993669936699367, 'sec': 743.3818738460541, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 5, 'train_loss': 0.519144298809756, 'val_loss': 0.12133658677339554, 'val_acc': 0.991869918699187, 'sec': 743.3818738460541, 'pack_size': 5}
+mobilenetv4_s {'epoch': 5, 'train_loss': 0.5343970545772271, 'val_loss': 0.14830458164215088, 'val_acc': 0.983169831698317, 'sec': 743.3818738460541, 'pack_size': 5}
+repvit_m0_9 {'epoch': 5, 'train_loss': 0.5103856316655917, 'val_loss': 0.1269562989473343, 'val_acc': 0.9919299192991929, 'sec': 743.3818738460541, 'pack_size': 5}
+  epoch 6 step 200/1041: 0.723 s/step
+  epoch 6 step 400/1041: 0.722 s/step
+  epoch 6 step 600/1041: 0.720 s/step
+  epoch 6 step 800/1041: 0.718 s/step
+  epoch 6 step 1000/1041: 0.717 s/step
+micropathmamba {'epoch': 6, 'train_loss': 0.5185395557397213, 'val_loss': 0.11474734544754028, 'val_acc': 0.993159931599316, 'sec': 745.1871998310089, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 6, 'train_loss': 0.5154544344465778, 'val_loss': 0.10855769366025925, 'val_acc': 0.9939999399994, 'sec': 745.1871998310089, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 6, 'train_loss': 0.5122418723843881, 'val_loss': 0.12561394274234772, 'val_acc': 0.992529925299253, 'sec': 745.1871998310089, 'pack_size': 5}
+mobilenetv4_s {'epoch': 6, 'train_loss': 0.5290336438942805, 'val_loss': 0.14320729672908783, 'val_acc': 0.984309843098431, 'sec': 745.1871998310089, 'pack_size': 5}
+repvit_m0_9 {'epoch': 6, 'train_loss': 0.5070861755066225, 'val_loss': 0.11774592101573944, 'val_acc': 0.993549935499355, 'sec': 745.1871998310089, 'pack_size': 5}
+  epoch 7 step 200/1041: 0.723 s/step
+  epoch 7 step 400/1041: 0.719 s/step
+  epoch 7 step 600/1041: 0.720 s/step
+  epoch 7 step 800/1041: 0.724 s/step
+  epoch 7 step 1000/1041: 0.724 s/step
+micropathmamba {'epoch': 7, 'train_loss': 0.5146191261231193, 'val_loss': 0.11659708619117737, 'val_acc': 0.9909999099991, 'sec': 752.5236098766327, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 7, 'train_loss': 0.5115212314563428, 'val_loss': 0.10854773223400116, 'val_acc': 0.993189931899319, 'sec': 752.5236098766327, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 7, 'train_loss': 0.509659014204929, 'val_loss': 0.11366710811853409, 'val_acc': 0.992919929199292, 'sec': 752.5236098766327, 'pack_size': 5}
+mobilenetv4_s {'epoch': 7, 'train_loss': 0.5255093060472198, 'val_loss': 0.14186498522758484, 'val_acc': 0.984309843098431, 'sec': 752.5236098766327, 'pack_size': 5}
+repvit_m0_9 {'epoch': 7, 'train_loss': 0.5055337418625407, 'val_loss': 0.11971356719732285, 'val_acc': 0.993159931599316, 'sec': 752.5236098766327, 'pack_size': 5}
+  epoch 8 step 200/1041: 0.730 s/step
+  epoch 8 step 400/1041: 0.730 s/step
+  epoch 8 step 600/1041: 0.731 s/step
+  epoch 8 step 800/1041: 0.729 s/step
+  epoch 8 step 1000/1041: 0.731 s/step
+micropathmamba {'epoch': 8, 'train_loss': 0.5117596482330088, 'val_loss': 0.11217595636844635, 'val_acc': 0.992889928899289, 'sec': 759.37806224823, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 8, 'train_loss': 0.5103596161706692, 'val_loss': 0.1063796877861023, 'val_acc': 0.994419944199442, 'sec': 759.37806224823, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 8, 'train_loss': 0.5066796541017294, 'val_loss': 0.11208976060152054, 'val_acc': 0.994749947499475, 'sec': 759.37806224823, 'pack_size': 5}
+mobilenetv4_s {'epoch': 8, 'train_loss': 0.5213553815043425, 'val_loss': 0.12491112947463989, 'val_acc': 0.989379893798938, 'sec': 759.37806224823, 'pack_size': 5}
+repvit_m0_9 {'epoch': 8, 'train_loss': 0.5031636365255674, 'val_loss': 0.1171807050704956, 'val_acc': 0.993729937299373, 'sec': 759.37806224823, 'pack_size': 5}
+  epoch 9 step 200/1041: 0.737 s/step
+  epoch 9 step 400/1041: 0.734 s/step
+  epoch 9 step 600/1041: 0.730 s/step
+  epoch 9 step 800/1041: 0.731 s/step
+  epoch 9 step 1000/1041: 0.729 s/step
+micropathmamba {'epoch': 9, 'train_loss': 0.5086183944080279, 'val_loss': 0.10676182806491852, 'val_acc': 0.99489994899949, 'sec': 757.7941620349884, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 9, 'train_loss': 0.5076576374930626, 'val_loss': 0.10438966751098633, 'val_acc': 0.994239942399424, 'sec': 757.7941620349884, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 9, 'train_loss': 0.5031003555919721, 'val_loss': 0.11049655079841614, 'val_acc': 0.995349953499535, 'sec': 757.7941620349884, 'pack_size': 5}
+mobilenetv4_s {'epoch': 9, 'train_loss': 0.5179025276748617, 'val_loss': 0.1377013474702835, 'val_acc': 0.985809858098581, 'sec': 757.7941620349884, 'pack_size': 5}
+repvit_m0_9 {'epoch': 9, 'train_loss': 0.5007849179504102, 'val_loss': 0.12247143685817719, 'val_acc': 0.991629916299163, 'sec': 757.7941620349884, 'pack_size': 5}
+  epoch 10 step 200/1041: 0.729 s/step
+  epoch 10 step 400/1041: 0.725 s/step
+  epoch 10 step 600/1041: 0.724 s/step
+  epoch 10 step 800/1041: 0.724 s/step
+  epoch 10 step 1000/1041: 0.724 s/step
+micropathmamba {'epoch': 10, 'train_loss': 0.5073609202266489, 'val_loss': 0.11204291135072708, 'val_acc': 0.993429934299343, 'sec': 752.1034593582153, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 10, 'train_loss': 0.503476466992665, 'val_loss': 0.10336435586214066, 'val_acc': 0.995289952899529, 'sec': 752.1034593582153, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 10, 'train_loss': 0.5008377692486538, 'val_loss': 0.11011683940887451, 'val_acc': 0.995919959199592, 'sec': 752.1034593582153, 'pack_size': 5}
+mobilenetv4_s {'epoch': 10, 'train_loss': 0.5133697378388108, 'val_loss': 0.1295088529586792, 'val_acc': 0.988179881798818, 'sec': 752.1034593582153, 'pack_size': 5}
+repvit_m0_9 {'epoch': 10, 'train_loss': 0.49927596065144675, 'val_loss': 0.11670155823230743, 'val_acc': 0.99459994599946, 'sec': 752.1034593582153, 'pack_size': 5}
+  epoch 11 step 200/1041: 0.728 s/step
+  epoch 11 step 400/1041: 0.726 s/step
+  epoch 11 step 600/1041: 0.723 s/step
+  epoch 11 step 800/1041: 0.722 s/step
+  epoch 11 step 1000/1041: 0.723 s/step
+micropathmamba {'epoch': 11, 'train_loss': 0.505947939010305, 'val_loss': 0.10582679510116577, 'val_acc': 0.995619956199562, 'sec': 751.4111890792847, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 11, 'train_loss': 0.5028644583339583, 'val_loss': 0.10036294162273407, 'val_acc': 0.995619956199562, 'sec': 751.4111890792847, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 11, 'train_loss': 0.4994603542607287, 'val_loss': 0.10929486900568008, 'val_acc': 0.995289952899529, 'sec': 751.4111890792847, 'pack_size': 5}
+mobilenetv4_s {'epoch': 11, 'train_loss': 0.5112964669551652, 'val_loss': 0.14880138635635376, 'val_acc': 0.98679986799868, 'sec': 751.4111890792847, 'pack_size': 5}
+repvit_m0_9 {'epoch': 11, 'train_loss': 0.49725179108479456, 'val_loss': 0.11124540865421295, 'val_acc': 0.996159961599616, 'sec': 751.4111890792847, 'pack_size': 5}
+  epoch 12 step 200/1041: 0.726 s/step
+  epoch 12 step 400/1041: 0.718 s/step
+  epoch 12 step 600/1041: 0.718 s/step
+  epoch 12 step 800/1041: 0.719 s/step
+  epoch 12 step 1000/1041: 0.719 s/step
+micropathmamba {'epoch': 12, 'train_loss': 0.5029824655564222, 'val_loss': 0.11201494187116623, 'val_acc': 0.994149941499415, 'sec': 748.1513316631317, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 12, 'train_loss': 0.5014753832480837, 'val_loss': 0.09970130771398544, 'val_acc': 0.996159961599616, 'sec': 748.1513316631317, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 12, 'train_loss': 0.497850674809126, 'val_loss': 0.09918377548456192, 'val_acc': 0.996969969699697, 'sec': 748.1513316631317, 'pack_size': 5}
+mobilenetv4_s {'epoch': 12, 'train_loss': 0.5081876739053804, 'val_loss': 0.18529848754405975, 'val_acc': 0.981609816098161, 'sec': 748.1513316631317, 'pack_size': 5}
+repvit_m0_9 {'epoch': 12, 'train_loss': 0.49591298918505405, 'val_loss': 0.10902217775583267, 'val_acc': 0.996309963099631, 'sec': 748.1513316631317, 'pack_size': 5}
+  epoch 13 step 200/1041: 0.729 s/step
+  epoch 13 step 400/1041: 0.721 s/step
+  epoch 13 step 600/1041: 0.717 s/step
+  epoch 13 step 800/1041: 0.715 s/step
+  epoch 13 step 1000/1041: 0.715 s/step
+micropathmamba {'epoch': 13, 'train_loss': 0.5008940189674052, 'val_loss': 0.10728639364242554, 'val_acc': 0.99489994899949, 'sec': 743.266369342804, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 13, 'train_loss': 0.5000793941342794, 'val_loss': 0.1006457731127739, 'val_acc': 0.995919959199592, 'sec': 743.266369342804, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 13, 'train_loss': 0.49606175797246016, 'val_loss': 0.10840778797864914, 'val_acc': 0.996309963099631, 'sec': 743.266369342804, 'pack_size': 5}
+mobilenetv4_s {'epoch': 13, 'train_loss': 0.50623633600582, 'val_loss': 0.13257239758968353, 'val_acc': 0.990369903699037, 'sec': 743.266369342804, 'pack_size': 5}
+repvit_m0_9 {'epoch': 13, 'train_loss': 0.4963137098377008, 'val_loss': 0.10533804446458817, 'val_acc': 0.996339963399634, 'sec': 743.266369342804, 'pack_size': 5}
+  epoch 14 step 200/1041: 0.723 s/step
+  epoch 14 step 400/1041: 0.721 s/step
+  epoch 14 step 600/1041: 0.722 s/step
+  epoch 14 step 800/1041: 0.721 s/step
+  epoch 14 step 1000/1041: 0.721 s/step
+micropathmamba {'epoch': 14, 'train_loss': 0.5000254881538092, 'val_loss': 0.10742157697677612, 'val_acc': 0.995409954099541, 'sec': 749.251935005188, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 14, 'train_loss': 0.49896506376843114, 'val_loss': 0.09785722196102142, 'val_acc': 0.99669996699967, 'sec': 749.251935005188, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 14, 'train_loss': 0.49368673078509606, 'val_loss': 0.10787258297204971, 'val_acc': 0.995529955299553, 'sec': 749.251935005188, 'pack_size': 5}
+mobilenetv4_s {'epoch': 14, 'train_loss': 0.503981542592287, 'val_loss': 0.29986563324928284, 'val_acc': 0.975519755197552, 'sec': 749.251935005188, 'pack_size': 5}
+repvit_m0_9 {'epoch': 14, 'train_loss': 0.4936906565467173, 'val_loss': 0.1105165183544159, 'val_acc': 0.996519965199652, 'sec': 749.251935005188, 'pack_size': 5}
+  epoch 15 step 200/1041: 0.736 s/step
+  epoch 15 step 400/1041: 0.734 s/step
+  epoch 15 step 600/1041: 0.733 s/step
+  epoch 15 step 800/1041: 0.732 s/step
+  epoch 15 step 1000/1041: 0.729 s/step
+micropathmamba {'epoch': 15, 'train_loss': 0.49875119765026177, 'val_loss': 0.11074911803007126, 'val_acc': 0.99489994899949, 'sec': 758.0032184123993, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 15, 'train_loss': 0.4967204656164219, 'val_loss': 0.10265800356864929, 'val_acc': 0.995859958599586, 'sec': 758.0032184123993, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 15, 'train_loss': 0.4934063610931945, 'val_loss': 0.10438653826713562, 'val_acc': 0.996039960399604, 'sec': 758.0032184123993, 'pack_size': 5}
+mobilenetv4_s {'epoch': 15, 'train_loss': 0.5011739785051075, 'val_loss': 0.1444654017686844, 'val_acc': 0.9876698766987669, 'sec': 758.0032184123993, 'pack_size': 5}
+repvit_m0_9 {'epoch': 15, 'train_loss': 0.49424155222973887, 'val_loss': 0.10585135221481323, 'val_acc': 0.997149971499715, 'sec': 758.0032184123993, 'pack_size': 5}
+  epoch 16 step 200/1041: 0.723 s/step
+  epoch 16 step 400/1041: 0.727 s/step
+  epoch 16 step 600/1041: 0.728 s/step
+  epoch 16 step 800/1041: 0.726 s/step
+  epoch 16 step 1000/1041: 0.724 s/step
+micropathmamba {'epoch': 16, 'train_loss': 0.49584062626561864, 'val_loss': 0.10866763442754745, 'val_acc': 0.994839948399484, 'sec': 752.5418448448181, 'pack_size': 5}
+micropathmamba_cnn {'epoch': 16, 'train_loss': 0.49475570981520095, 'val_loss': 0.10088323801755905, 'val_acc': 0.996579965799658, 'sec': 752.5418448448181, 'pack_size': 5}
+efficientnet_lite0 {'epoch': 16, 'train_loss': 0.491684240797546, 'val_loss': 0.10875089466571808, 'val_acc': 0.995649956499565, 'sec': 752.5418448448181, 'pack_size': 5}
+mobilenetv4_s {'epoch': 16, 'train_loss': 0.49907686008444957, 'val_loss': 0.26614031195640564, 'val_acc': 0.9757897578975789, 'sec': 752.5418448448181, 'pack_size': 5}
+repvit_m0_9 {'epoch': 16, 'train_loss': 0.49297042577287115, 'val_loss': 0.11974450200796127, 'val_acc': 0.996849968499685, 'sec': 752.5418448448181, 'pack_size': 5}
+  epoch 17 step 200/1041: 0.709 s/step
+  epoch 17 step 400/1041: 0.711 s/step
+  epoch 17 step 600/1041: 0.710 s/step
+  epoch 17 step 800/1041: 0.709 s/step
+  epoch 17 step 1000/1041: 0.709 s/step
+micropathmamba {'epoch': 17, 'train_loss': 0.4957873062197189, 'val_loss': 0.10629981756210327, 'val_acc': 0.99639996399964, 'sec': 736.7155613899231, 'pack_size': 4}
+micropathmamba_cnn {'epoch': 17, 'train_loss': 0.4942656341405793, 'val_loss': 0.09929689019918442, 'val_acc': 0.996879968799688, 'sec': 736.7155613899231, 'pack_size': 4}
+efficientnet_lite0 {'epoch': 17, 'train_loss': 0.4900160557790961, 'val_loss': 0.10082802921533585, 'val_acc': 0.997629976299763, 'sec': 736.7155613899231, 'pack_size': 4}
+repvit_m0_9 {'epoch': 17, 'train_loss': 0.49117084492702534, 'val_loss': 0.10368125885725021, 'val_acc': 0.997359973599736, 'sec': 736.7155613899231, 'pack_size': 4}
+  epoch 18 step 200/1041: 0.705 s/step
+  epoch 18 step 400/1041: 0.703 s/step
+  epoch 18 step 600/1041: 0.703 s/step
+  epoch 18 step 800/1041: 0.705 s/step
+  epoch 18 step 1000/1041: 0.709 s/step
+micropathmamba {'epoch': 18, 'train_loss': 0.4942011813378433, 'val_loss': 0.10463621467351913, 'val_acc': 0.996639966399664, 'sec': 738.4968202114105, 'pack_size': 4}
+micropathmamba_cnn {'epoch': 18, 'train_loss': 0.49349184894700526, 'val_loss': 0.10203373432159424, 'val_acc': 0.996189961899619, 'sec': 738.4968202114105, 'pack_size': 4}
+efficientnet_lite0 {'epoch': 18, 'train_loss': 0.4894903552825986, 'val_loss': 0.10229236632585526, 'val_acc': 0.998019980199802, 'sec': 738.4968202114105, 'pack_size': 4}
+repvit_m0_9 {'epoch': 18, 'train_loss': 0.4904659656389218, 'val_loss': 0.10396510362625122, 'val_acc': 0.997419974199742, 'sec': 738.4968202114105, 'pack_size': 4}
+  epoch 19 step 200/1041: 0.721 s/step
+  epoch 19 step 400/1041: 0.718 s/step
+  epoch 19 step 600/1041: 0.720 s/step
+  epoch 19 step 800/1041: 0.720 s/step
+  epoch 19 step 1000/1041: 0.722 s/step
+micropathmamba {'epoch': 19, 'train_loss': 0.4940432133776831, 'val_loss': 0.10435206443071365, 'val_acc': 0.99609996099961, 'sec': 751.017660856247, 'pack_size': 4}
+micropathmamba_cnn {'epoch': 19, 'train_loss': 0.4924706821778391, 'val_loss': 0.0962960422039032, 'val_acc': 0.997539975399754, 'sec': 751.017660856247, 'pack_size': 4}
+efficientnet_lite0 {'epoch': 19, 'train_loss': 0.48858649261441195, 'val_loss': 0.10041730850934982, 'val_acc': 0.997839978399784, 'sec': 751.017660856247, 'pack_size': 4}
+repvit_m0_9 {'epoch': 19, 'train_loss': 0.4900407236245069, 'val_loss': 0.10320404917001724, 'val_acc': 0.997839978399784, 'sec': 751.017660856247, 'pack_size': 4}
+  epoch 20 step 200/1041: 0.708 s/step
+  epoch 20 step 400/1041: 0.710 s/step
+  epoch 20 step 600/1041: 0.709 s/step
+  epoch 20 step 800/1041: 0.708 s/step
+  epoch 20 step 1000/1041: 0.708 s/step
+micropathmamba {'epoch': 20, 'train_loss': 0.49214355490722544, 'val_loss': 0.10215243697166443, 'val_acc': 0.996789967899679, 'sec': 736.3462154865265, 'pack_size': 4}
+micropathmamba_cnn {'epoch': 20, 'train_loss': 0.4918068769031155, 'val_loss': 0.10032443702220917, 'val_acc': 0.997449974499745, 'sec': 736.3462154865265, 'pack_size': 4}
+efficientnet_lite0 {'epoch': 20, 'train_loss': 0.48802909305765974, 'val_loss': 0.10214084386825562, 'val_acc': 0.997989979899799, 'sec': 736.3462154865265, 'pack_size': 4}
+repvit_m0_9 {'epoch': 20, 'train_loss': 0.489212592999535, 'val_loss': 0.10731542855501175, 'val_acc': 0.996549965499655, 'sec': 736.3462154865265, 'pack_size': 4}
+  epoch 21 step 200/1041: 0.682 s/step
+  epoch 21 step 400/1041: 0.681 s/step
+  epoch 21 step 600/1041: 0.680 s/step
+  epoch 21 step 800/1041: 0.681 s/step
+  epoch 21 step 1000/1041: 0.680 s/step
+micropathmamba {'epoch': 21, 'train_loss': 0.49193097784511075, 'val_loss': 0.10299205034971237, 'val_acc': 0.99759997599976, 'sec': 707.7228527069092, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 21, 'train_loss': 0.4913759806200969, 'val_loss': 0.09692402929067612, 'val_acc': 0.997629976299763, 'sec': 707.7228527069092, 'pack_size': 3}
+repvit_m0_9 {'epoch': 21, 'train_loss': 0.4884180950188999, 'val_loss': 0.10353043675422668, 'val_acc': 0.998259982599826, 'sec': 707.7228527069092, 'pack_size': 3}
+  epoch 22 step 200/1041: 0.680 s/step
+  epoch 22 step 400/1041: 0.685 s/step
+  epoch 22 step 600/1041: 0.688 s/step
+  epoch 22 step 800/1041: 0.687 s/step
+  epoch 22 step 1000/1041: 0.687 s/step
+micropathmamba {'epoch': 22, 'train_loss': 0.4910528962980185, 'val_loss': 0.10193751752376556, 'val_acc': 0.997119971199712, 'sec': 715.3012337684631, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 22, 'train_loss': 0.4904541590573297, 'val_loss': 0.0989169329404831, 'val_acc': 0.997539975399754, 'sec': 715.3012337684631, 'pack_size': 3}
+repvit_m0_9 {'epoch': 22, 'train_loss': 0.4880380285598572, 'val_loss': 0.1026114895939827, 'val_acc': 0.997749977499775, 'sec': 715.3012337684631, 'pack_size': 3}
+  epoch 23 step 200/1041: 0.682 s/step
+  epoch 23 step 400/1041: 0.683 s/step
+  epoch 23 step 600/1041: 0.683 s/step
+  epoch 23 step 800/1041: 0.683 s/step
+  epoch 23 step 1000/1041: 0.682 s/step
+micropathmamba {'epoch': 23, 'train_loss': 0.4899090641265544, 'val_loss': 0.10137322545051575, 'val_acc': 0.997239972399724, 'sec': 708.8761942386627, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 23, 'train_loss': 0.48972595957332715, 'val_loss': 0.09691399335861206, 'val_acc': 0.998079980799808, 'sec': 708.8761942386627, 'pack_size': 3}
+repvit_m0_9 {'epoch': 23, 'train_loss': 0.4875031874840626, 'val_loss': 0.10159418731927872, 'val_acc': 0.998229982299823, 'sec': 708.8761942386627, 'pack_size': 3}
+  epoch 24 step 200/1041: 0.674 s/step
+  epoch 24 step 400/1041: 0.678 s/step
+  epoch 24 step 600/1041: 0.678 s/step
+  epoch 24 step 800/1041: 0.678 s/step
+  epoch 24 step 1000/1041: 0.678 s/step
+micropathmamba {'epoch': 24, 'train_loss': 0.48991565589047054, 'val_loss': 0.0998198390007019, 'val_acc': 0.997839978399784, 'sec': 706.006608247757, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 24, 'train_loss': 0.48980371309080956, 'val_loss': 0.0970737487077713, 'val_acc': 0.998169981699817, 'sec': 706.006608247757, 'pack_size': 3}
+repvit_m0_9 {'epoch': 24, 'train_loss': 0.48724133332458336, 'val_loss': 0.10061067342758179, 'val_acc': 0.997989979899799, 'sec': 706.006608247757, 'pack_size': 3}
+  epoch 25 step 200/1041: 0.672 s/step
+  epoch 25 step 400/1041: 0.673 s/step
+  epoch 25 step 600/1041: 0.673 s/step
+  epoch 25 step 800/1041: 0.674 s/step
+  epoch 25 step 1000/1041: 0.678 s/step
+micropathmamba {'epoch': 25, 'train_loss': 0.4896642313663432, 'val_loss': 0.10067586600780487, 'val_acc': 0.997839978399784, 'sec': 705.5987703800201, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 25, 'train_loss': 0.4893720843895781, 'val_loss': 0.09640587121248245, 'val_acc': 0.99819998199982, 'sec': 705.5987703800201, 'pack_size': 3}
+repvit_m0_9 {'epoch': 25, 'train_loss': 0.48706663693244034, 'val_loss': 0.10044579207897186, 'val_acc': 0.99819998199982, 'sec': 705.5987703800201, 'pack_size': 3}
+  epoch 26 step 200/1041: 0.678 s/step
+  epoch 26 step 400/1041: 0.680 s/step
+  epoch 26 step 600/1041: 0.679 s/step
+  epoch 26 step 800/1041: 0.678 s/step
+  epoch 26 step 1000/1041: 0.676 s/step
+micropathmamba {'epoch': 26, 'train_loss': 0.4890109143204284, 'val_loss': 0.09707769006490707, 'val_acc': 0.998289982899829, 'sec': 702.8059611320496, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 26, 'train_loss': 0.48912561101256996, 'val_loss': 0.09695786237716675, 'val_acc': 0.99849998499985, 'sec': 702.8059611320496, 'pack_size': 3}
+repvit_m0_9 {'epoch': 26, 'train_loss': 0.48695920582897084, 'val_loss': 0.10151772946119308, 'val_acc': 0.998109981099811, 'sec': 702.8059611320496, 'pack_size': 3}
+  epoch 27 step 200/1041: 0.666 s/step
+  epoch 27 step 400/1041: 0.674 s/step
+  epoch 27 step 600/1041: 0.676 s/step
+  epoch 27 step 800/1041: 0.679 s/step
+  epoch 27 step 1000/1041: 0.681 s/step
+micropathmamba {'epoch': 27, 'train_loss': 0.4889836683629082, 'val_loss': 0.09831079840660095, 'val_acc': 0.998109981099811, 'sec': 708.9725048542023, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 27, 'train_loss': 0.48900379521539894, 'val_loss': 0.09536269307136536, 'val_acc': 0.998289982899829, 'sec': 708.9725048542023, 'pack_size': 3}
+repvit_m0_9 {'epoch': 27, 'train_loss': 0.48696746750641245, 'val_loss': 0.09924068301916122, 'val_acc': 0.99849998499985, 'sec': 708.9725048542023, 'pack_size': 3}
+  epoch 28 step 200/1041: 0.688 s/step
+  epoch 28 step 400/1041: 0.685 s/step
+  epoch 28 step 600/1041: 0.683 s/step
+  epoch 28 step 800/1041: 0.681 s/step
+  epoch 28 step 1000/1041: 0.681 s/step
+micropathmamba {'epoch': 28, 'train_loss': 0.4887112087877061, 'val_loss': 0.10084123909473419, 'val_acc': 0.998259982599826, 'sec': 708.5318315029144, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 28, 'train_loss': 0.4889797718980155, 'val_loss': 0.09714045375585556, 'val_acc': 0.998259982599826, 'sec': 708.5318315029144, 'pack_size': 3}
+repvit_m0_9 {'epoch': 28, 'train_loss': 0.4867924781469843, 'val_loss': 0.09994850307703018, 'val_acc': 0.998409984099841, 'sec': 708.5318315029144, 'pack_size': 3}
+  epoch 29 step 200/1041: 0.679 s/step
+  epoch 29 step 400/1041: 0.680 s/step
+  epoch 29 step 600/1041: 0.680 s/step
+  epoch 29 step 800/1041: 0.679 s/step
+  epoch 29 step 1000/1041: 0.677 s/step
+micropathmamba {'epoch': 29, 'train_loss': 0.48892861981002594, 'val_loss': 0.09874527156352997, 'val_acc': 0.998229982299823, 'sec': 704.5168673992157, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 29, 'train_loss': 0.488860651399868, 'val_loss': 0.09528980404138565, 'val_acc': 0.998229982299823, 'sec': 704.5168673992157, 'pack_size': 3}
+repvit_m0_9 {'epoch': 29, 'train_loss': 0.48674091590479546, 'val_loss': 0.09955951571464539, 'val_acc': 0.998409984099841, 'sec': 704.5168673992157, 'pack_size': 3}
+  epoch 30 step 200/1041: 0.661 s/step
+  epoch 30 step 400/1041: 0.668 s/step
+  epoch 30 step 600/1041: 0.674 s/step
+  epoch 30 step 800/1041: 0.678 s/step
+  epoch 30 step 1000/1041: 0.679 s/step
+micropathmamba {'epoch': 30, 'train_loss': 0.4884530460160199, 'val_loss': 0.09903989732265472, 'val_acc': 0.998169981699817, 'sec': 705.2135982513428, 'pack_size': 3}
+micropathmamba_cnn {'epoch': 30, 'train_loss': 0.4887130251848741, 'val_loss': 0.09498900920152664, 'val_acc': 0.99819998199982, 'sec': 705.2135982513428, 'pack_size': 3}
+repvit_m0_9 {'epoch': 30, 'train_loss': 0.48666506667466664, 'val_loss': 0.09993164986371994, 'val_acc': 0.998439984399844, 'sec': 705.2135982513428, 'pack_size': 3}
+micropathmamba {'internal_cv': 0.9983, 'external_7k': 0.9481}
+micropathmamba_cnn {'internal_cv': 0.9982, 'external_7k': 0.9497}
+efficientnet_lite0 {'internal_cv': 0.997, 'external_7k': 0.9401}
+mobilenetv4_s {'internal_cv': 0.9894, 'external_7k': 0.9586}
+repvit_m0_9 {'internal_cv': 0.9985, 'external_7k': 0.9508}

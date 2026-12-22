@@ -53,8 +53,20 @@ class SSDMixer(nn.Module):
     symmetric depthwise-conv branch (as in MambaVision), then they are concatenated.
     """
 
-    def __init__(self, dim, tokens=49, d_state=16, heads=4, expand=2, dt_max=0.5):
+    MIXERS = ("ssd", "nodecay", "attn")
+    DIRECTIONS = ("bi", "causal")
+
+    def __init__(self, dim, tokens=49, d_state=16, heads=4, expand=2, dt_max=0.5, mixer="ssd", direction="bi"):
         super().__init__()
+        # Ablation switches (defaults = the deployed student):
+        #   mixer="ssd"     : the selective state-space mixer below (decay-masked C B^T)
+        #   mixer="nodecay" : same graph without the decay mask (decay = 1): isolates the state-space decay;
+        #                     this is non-causal linear attention with C/B as query/key
+        #   mixer="attn"    : softmax multi-head self-attention over the 49 tokens in the same slot
+        #                     (q/k from a 1x1 conv, head key size = d_state, v = the SSM-branch features)
+        #   direction="causal": keep only j <= i (one forward scan in raster order) instead of both directions
+        assert mixer in self.MIXERS and direction in self.DIRECTIONS, (mixer, direction)
+        self.mixer, self.direction = mixer, direction
         # decay_mode "abs": exp(-|c_i - c_j|) with c = cumsum as MatMul (training default).
         # decay_mode "linear": exp(-clip(delta @ W, 0, decay_clip)) with a constant 0/1 matrix W, so the
         # exponent is one MatMul with a constant second input; no Sub/Abs/Neg. Numerically identical
@@ -70,8 +82,12 @@ class SSDMixer(nn.Module):
         self.dw_ssm = conv_bn_act(self.half, self.half, 3, groups=self.half, act=False)
         self.dw_sym = conv_bn_act(self.half, self.half, 3, groups=self.half, act=False)
         # per-token SSM parameters: B, C (shared across heads) and dt (per head)
-        self.bcdt = nn.Conv2d(self.half, 2 * d_state + heads, 1, bias=True)
-        self.A_log = nn.Parameter(torch.log(torch.linspace(1.0, 16.0, heads)))   # A = -exp(A_log)
+        if mixer == "attn":   # per-head queries and keys of size d_state
+            self.qk = nn.Conv2d(self.half, 2 * heads * d_state, 1, bias=True)
+        else:
+            self.bcdt = nn.Conv2d(self.half, 2 * d_state + heads, 1, bias=True)
+        if mixer == "ssd":
+            self.A_log = nn.Parameter(torch.log(torch.linspace(1.0, 16.0, heads)))   # A = -exp(A_log)
         self.D = nn.Parameter(torch.ones(heads))
         self.out_proj = nn.Conv2d(inner, dim, 1, bias=False)
         self.out_bn = nn.BatchNorm2d(dim)
@@ -81,6 +97,8 @@ class SSDMixer(nn.Module):
         k, i, j = torch.meshgrid(torch.arange(tokens), torch.arange(tokens), torch.arange(tokens), indexing="ij")
         W = ((torch.minimum(i, j) < k) & (k <= torch.maximum(i, j))).float().reshape(tokens, tokens * tokens)
         self.register_buffer("span", W, persistent=False)
+        # constant lower-triangular mask (j <= i) for the causal ablation: one Mul by a constant
+        self.register_buffer("causal_mask", torch.tril(torch.ones(tokens, tokens)), persistent=False)
 
     def forward(self, x):
         b, _, h, w = x.shape
@@ -91,24 +109,36 @@ class SSDMixer(nn.Module):
         xs = F.silu(self.dw_ssm(xs))
         zs = F.silu(self.dw_sym(zs))
 
-        p = self.bcdt(xs).flatten(2)                                   # (b, 2N+H, L)
-        Bm = p[:, : self.d_state].transpose(1, 2)                      # (b, L, N)
-        Cm = p[:, self.d_state: 2 * self.d_state].transpose(1, 2)      # (b, L, N)
-        dt = self.dt_max * torch.sigmoid(p[:, 2 * self.d_state:])      # (b, H, L)
-
-        A = -torch.exp(self.A_log).view(1, -1, 1)                      # (1, H, 1)
-        if self.decay_mode == "linear":
-            D = torch.matmul(dt * (-A), self.span)                     # |c_i - c_j| >= 0, (b, H, L*L)
-            if self.decay_clip is not None:                            # clip right after the MatMul so INT8
-                D = torch.clamp(D, max=self.decay_clip)                # calibration sees the clipped range
-            decay = torch.exp(-D).view(b, self.heads, L, L)
-        else:
-            c = torch.matmul(dt * A, self.tri)                         # cumsum over tokens (b, H, L)
-            decay = torch.exp(-torch.abs(c.unsqueeze(-1) - c.unsqueeze(-2)))   # (b, H, L, L)
-        scores = torch.matmul(Cm, Bm.transpose(1, 2)).unsqueeze(1)     # (b, 1, L, L)
-
         xv = xs.flatten(2).view(b, self.heads, self.head_dim, L).transpose(2, 3)   # (b, H, L, P)
-        y = torch.matmul(decay * scores, dt.unsqueeze(-1) * xv)         # (b, H, L, P)
+        if self.mixer == "attn":
+            qk = self.qk(xs).flatten(2).view(b, 2, self.heads, self.d_state, L)
+            q, k_ = qk[:, 0].transpose(2, 3), qk[:, 1].transpose(2, 3)              # (b, H, L, N)
+            att = torch.matmul(q, k_.transpose(2, 3)) * self.d_state ** -0.5      # (b, H, L, L)
+            if self.direction == "causal":
+                att = att.masked_fill(self.causal_mask == 0, float("-inf"))
+            y = torch.matmul(torch.softmax(att, dim=-1), xv)                       # (b, H, L, P)
+        else:
+            p = self.bcdt(xs).flatten(2)                                   # (b, 2N+H, L)
+            Bm = p[:, : self.d_state].transpose(1, 2)                      # (b, L, N)
+            Cm = p[:, self.d_state: 2 * self.d_state].transpose(1, 2)      # (b, L, N)
+            dt = self.dt_max * torch.sigmoid(p[:, 2 * self.d_state:])      # (b, H, L)
+            scores = torch.matmul(Cm, Bm.transpose(1, 2)).unsqueeze(1)     # (b, 1, L, L)
+            if self.mixer == "nodecay":
+                M = scores                                                 # broadcasts over heads
+            else:
+                A = -torch.exp(self.A_log).view(1, -1, 1)                  # (1, H, 1)
+                if self.decay_mode == "linear":
+                    D = torch.matmul(dt * (-A), self.span)                 # |c_i - c_j| >= 0, (b, H, L*L)
+                    if self.decay_clip is not None:                        # clip right after the MatMul so INT8
+                        D = torch.clamp(D, max=self.decay_clip)            # calibration sees the clipped range
+                    decay = torch.exp(-D).view(b, self.heads, L, L)
+                else:
+                    c = torch.matmul(dt * A, self.tri)                     # cumsum over tokens (b, H, L)
+                    decay = torch.exp(-torch.abs(c.unsqueeze(-1) - c.unsqueeze(-2)))   # (b, H, L, L)
+                M = decay * scores
+            if self.direction == "causal":
+                M = M * self.causal_mask                                   # forward scan only: j <= i
+            y = torch.matmul(M, dt.unsqueeze(-1) * xv)                     # (b, H, L, P)
         y = y + self.D.view(1, -1, 1, 1) * xv
         y = y.transpose(2, 3).reshape(b, self.half, h, w)
 
@@ -117,10 +147,10 @@ class SSDMixer(nn.Module):
 
 
 class MambaBlock(nn.Module):
-    def __init__(self, dim, tokens, d_state, heads, mlp_ratio=2.0):
+    def __init__(self, dim, tokens, d_state, heads, mlp_ratio=2.0, mixer="ssd", direction="bi"):
         super().__init__()
         self.norm1 = nn.BatchNorm2d(dim)
-        self.mixer = SSDMixer(dim, tokens, d_state, heads)
+        self.mixer = SSDMixer(dim, tokens, d_state, heads, mixer=mixer, direction=direction)
         self.norm2 = nn.BatchNorm2d(dim)
         hid = int(dim * mlp_ratio)
         self.mlp = nn.Sequential(nn.Conv2d(dim, hid, 1), nn.ReLU6(inplace=True), nn.Conv2d(hid, dim, 1))
@@ -137,10 +167,11 @@ class MicroPathMamba(nn.Module):
                         1x1 projection to `dim`, then `depth_ssm` SSD-Mamba blocks (~2.3 M params).
     backbone="custom" : the original 0.95 M-parameter from-scratch backbone (ablation).
     depth_ssm=0 gives the same network without SSM blocks (ablation "MicroPathMamba-CNN").
+    depth_ssm / d_state / heads / mixer / direction are the SSD-mixer ablation axes (models/registry.py).
     """
 
     def __init__(self, num_classes=9, width=1.0, img_size=224, depth_ssm=2, d_state=16, heads=4,
-                 backbone="mnv2", dim=160, pretrained=True):
+                 backbone="mnv2", dim=160, pretrained=True, mixer="ssd", direction="bi"):
         super().__init__()
 
         def ch(c):
@@ -166,7 +197,7 @@ class MicroPathMamba(nn.Module):
             self.features = nn.Sequential(*layers)
             self.proj = nn.Identity()
         tokens = (img_size // 32) ** 2                                  # 49 for 224 input
-        self.ssm = nn.Sequential(*[MambaBlock(cin, tokens, d_state, heads) for _ in range(depth_ssm)])
+        self.ssm = nn.Sequential(*[MambaBlock(cin, tokens, d_state, heads, mixer=mixer, direction=direction) for _ in range(depth_ssm)])
         self.head = nn.Sequential(conv_bn_act(cin, ch(320), 1), nn.AdaptiveAvgPool2d(1), nn.Flatten(),
                                   nn.Dropout(0.2), nn.Linear(ch(320), num_classes))
 
