@@ -14,7 +14,7 @@ Item & D & Seed & E & M & Script & Status \\
 \raggedright Table~\ref{tab:perclass}: Per-class F1 & D1 & 1 & E1 & C & {\raggedright \path{train.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
 \raggedright Table~\ref{tab:calib}: Temperature scaling & D1 & 1 & E1 & C & {\raggedright \path{check_numbers.py}\par} & Recomputed \\
 \raggedright Table~\ref{tab:tierB}: STM32N6 compile analysis & D3 & -- & E3 & N & {\raggedright \path{export_onnx.py}, \newline \path{import_tierb.py}\par} & Source file \\
-\raggedright Table~\ref{tab:tierC}: INT8 accuracy and footprint & D1 & 1 & E2, E3 & O & {\raggedright \path{quantize_onnx.py}, \newline \path{evaluate.py}\par} & Gap \\
+\raggedright Table~\ref{tab:tierC}: INT8 accuracy and footprint & D1 & 1 & E2, E3, E7 & O & {\raggedright \path{quantize_onnx.py}, \newline \path{evaluate.py}\par} & Recomputed \\
 \raggedright Table~\ref{tab:fairq}: Best-practical INT8 & D1 & 1 & E2 & O & {\raggedright \path{quantize_onnx.py}, \newline \path{evaluate.py}\par} & Gap \\
 \raggedright Table~\ref{tab:tierB_board}: Student on the board & D3 & 1 & E4 & O & {\raggedright \path{stm32/board_repeated/pool_sessions.py}\par} & Source file \\
 \raggedright Table~\ref{tab:board}: On-board latency and memory & D3 & 1 & E4 & O & {\raggedright \path{stm32/board_repeated/}\par} & Recomputed \\
@@ -42,16 +42,16 @@ Item & D & Seed & E & M & Script & Status \\
 \item[E4] ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK.
 \item[E5] Interim training: Colab L4 and Kaggle, train\_pack.py. Per-run env.json files are not in the repository.
 \item[E6] Environment NOT RECORDED.
+\item[E7] FastViT-T8 re-run: Kaggle CPU, ONNX Runtime 1.29.0, torch 2.11.0, torchvision 0.26.0, Pillow 13.0.0.
 \item[C] PyTorch best.pt of each run; NOT RELEASED (kept by the authors).
 \item[O] ONNX files in models/ (hashes in models/SHA256SUMS).
 \item[N] No model file needed.
 \end{description}
 \noindent\textbf{Gaps.}
 \begin{itemize}\setlength{\itemsep}{0pt}
-\item Table~\ref{tab:tierC}: FastViT-T8: the saved predictions give 93.13 (FP32) and 89.30 (INT8), not the printed 94.96 and 93.36. All other accuracy cells are recomputed.
-\item Table~\ref{tab:fairq}: The script that chose the calibration on 1,080 validation patches is not in the repository; FastViT-T8 as in tab:tierC.
+\item Table~\ref{tab:fairq}: The script that chose the calibration on 1,080 validation patches is not in the repository.
 \item Table~\ref{tab:interim}: Source is a transcription of the run metrics; the metrics.json and env.json files are not in the repository; train\_pack.py is on another branch. Latency column: board sessions (E4).
-\item supp. INT8: FastViT-T8 as in tab:tierC.
+\item supp. INT8: FastViT-T8: no agreement value, as the re-run kept no FP32 comparison; its earlier saved predictions (93.13 FP32, 89.30 INT8) match neither the old nor the new values.
 \item supp. complexity: The CSV behind the table was not kept; rerun the scripts.
 \item Numbers in prose: Not checked automatically.
 \item folds.csv is not tracked. It can be regenerated with make\_folds.py --seed 123 from the same dataset files, but that has not been compared with the file used.

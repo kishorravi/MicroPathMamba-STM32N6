@@ -29,6 +29,7 @@ ENVS = {
     "E4": "ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK",
     "E5": "Interim training: Colab L4 and Kaggle, train_pack.py. Per-run env.json files are not in the repository",
     "E6": "Environment NOT RECORDED",
+    "E7": "FastViT-T8 re-run: Kaggle CPU, ONNX Runtime 1.29.0, torch 2.11.0, torchvision 0.26.0, Pillow 13.0.0",
 }
 MODELS_NOTE = {
     "C": "PyTorch best.pt of each run; NOT RELEASED (kept by the authors)",
@@ -53,12 +54,12 @@ ROWS = [
     ("tab:tierB", "STM32N6 compile analysis", "D3", "--", "E3", "N", "export_onnx.py, import_tierb.py",
      "stm32/tierB_analyze/*.csv", SRC, "Architecture-only weights; VMamba-T and MambaVision-T failures were "
      "entered by hand"),
-    ("tab:tierC", "INT8 accuracy and footprint", "D1", "1", "E2, E3", "O", "quantize_onnx.py, evaluate.py",
-     "stm32/tierC_int8_host_2026-12-19.json", GAP, "FastViT-T8: the saved predictions give 93.13 (FP32) and 89.30 "
-     "(INT8), not the printed 94.96 and 93.36. All other accuracy cells are recomputed"),
+    ("tab:tierC", "INT8 accuracy and footprint", "D1", "1", "E2, E3, E7", "O", "quantize_onnx.py, evaluate.py",
+     "stm32/tierC_int8_host_2026-12-19.json, int8/rerun_fastvit_t8_2026-12-22.json", OK, "FastViT-T8 INT8 is from "
+     "the re-run; its FP32 value is from the training run"),
     ("tab:fairq", "Best-practical INT8", "D1", "1", "E2", "O", "quantize_onnx.py, evaluate.py",
      "int8/calibration_picks.json, int8/best_*.json", GAP, "The script that chose the calibration on 1,080 "
-     "validation patches is not in the repository; FastViT-T8 as in tab:tierC"),
+     "validation patches is not in the repository"),
     ("tab:tierB_board", "Student on the board", "D3", "1", "E4", "O",
      "stm32/board_repeated/pool_sessions.py", "stm32/board_repeated/*.json", SRC, ""),
     ("tab:board", "On-board latency and memory", "D3", "1", "E4", "O", "stm32/board_repeated/",
@@ -75,7 +76,8 @@ ROWS = [
     ("supp. tables", "Full metrics, calibration, paired tests, student per class", "D1", "1", "E1", "C",
      "make_figures.py; check_numbers.py", "test predictions", OK, "Bootstrap intervals are not recomputed"),
     ("supp. INT8", "INT8 agreement table", "D1", "1", "E2", "O", "make_figures.py", "int8/*.json", GAP,
-     "FastViT-T8 as in tab:tierC"),
+     "FastViT-T8: no agreement value, as the re-run kept no FP32 comparison; its earlier "
+     "saved predictions (93.13 FP32, 89.30 INT8) match neither the old nor the new values"),
     ("supp. complexity", "Parameters, GMACs, ONNX nodes", "D3", "--", "E6", "N",
      "complexity.py, model_figures.py", "", GAP, "The CSV behind the table was not kept; rerun the scripts"),
     ("Data figures", "Figures drawn from predictions and histories", "D1", "1", "E1", "C", "make_figures.py",

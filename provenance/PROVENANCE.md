@@ -16,6 +16,7 @@ Written by `scripts/make_provenance.py`. Keys are the LaTeX labels in `paper/man
 - **E4**: ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK.
 - **E5**: Interim training: Colab L4 and Kaggle, train_pack.py. Per-run env.json files are not in the repository.
 - **E6**: Environment NOT RECORDED.
+- **E7**: FastViT-T8 re-run: Kaggle CPU, ONNX Runtime 1.29.0, torch 2.11.0, torchvision 0.26.0, Pillow 13.0.0.
 
 ## Model files
 
@@ -36,8 +37,8 @@ Written by `scripts/make_provenance.py`. Keys are the LaTeX labels in `paper/man
 | tab:perclass | Per-class F1 | D1 | 1 | E1 | C | train.py; check_numbers.py | runs/<model>/metrics.json | Recomputed | -- |
 | tab:calib | Temperature scaling | D1 | 1 | E1 | C | check_numbers.py | val and test predictions | Recomputed | T is fitted on fold-0 validation |
 | tab:tierB | STM32N6 compile analysis | D3 | -- | E3 | N | export_onnx.py, import_tierb.py | stm32/tierB_analyze/*.csv | Source file | Architecture-only weights; VMamba-T and MambaVision-T failures were entered by hand |
-| tab:tierC | INT8 accuracy and footprint | D1 | 1 | E2, E3 | O | quantize_onnx.py, evaluate.py | stm32/tierC_int8_host_2026-12-19.json | Gap | FastViT-T8: the saved predictions give 93.13 (FP32) and 89.30 (INT8), not the printed 94.96 and 93.36. All other accuracy cells are recomputed |
-| tab:fairq | Best-practical INT8 | D1 | 1 | E2 | O | quantize_onnx.py, evaluate.py | int8/calibration_picks.json, int8/best_*.json | Gap | The script that chose the calibration on 1,080 validation patches is not in the repository; FastViT-T8 as in tab:tierC |
+| tab:tierC | INT8 accuracy and footprint | D1 | 1 | E2, E3, E7 | O | quantize_onnx.py, evaluate.py | stm32/tierC_int8_host_2026-12-19.json, int8/rerun_fastvit_t8_2026-12-22.json | Recomputed | FastViT-T8 INT8 is from the re-run; its FP32 value is from the training run |
+| tab:fairq | Best-practical INT8 | D1 | 1 | E2 | O | quantize_onnx.py, evaluate.py | int8/calibration_picks.json, int8/best_*.json | Gap | The script that chose the calibration on 1,080 validation patches is not in the repository |
 | tab:tierB_board | Student on the board | D3 | 1 | E4 | O | stm32/board_repeated/pool_sessions.py | stm32/board_repeated/*.json | Source file | -- |
 | tab:board | On-board latency and memory | D3 | 1 | E4 | O | stm32/board_repeated/ | board/baselines_trained_pooled_2026-12-20.csv | Recomputed | Latency, flash and RAM checked against the session files. Arch-only column is not rechecked |
 | tab:stain | Stain-variation check | D1 | 1 | E6 | C | stain_robustness.py, stain_tables.py | stain/*.csv | Source file | Per-image predictions are not in the repository; library versions not recorded |
@@ -45,7 +46,7 @@ Written by `scripts/make_provenance.py`. Keys are the LaTeX labels in `paper/man
 | tab:interim | Interim seeds and ablations | D2 | 1, 2 | E5 | C | train_pack.py | interim/*.md | Gap | Source is a transcription of the run metrics; the metrics.json and env.json files are not in the repository; train_pack.py is on another branch. Latency column: board sessions (E4) |
 | tab:selective | Selective prediction | D1 | 1 | E1 | C | check_numbers.py | test predictions | Recomputed | -- |
 | supp. tables | Full metrics, calibration, paired tests, student per class | D1 | 1 | E1 | C | make_figures.py; check_numbers.py | test predictions | Recomputed | Bootstrap intervals are not recomputed |
-| supp. INT8 | INT8 agreement table | D1 | 1 | E2 | O | make_figures.py | int8/*.json | Gap | FastViT-T8 as in tab:tierC |
+| supp. INT8 | INT8 agreement table | D1 | 1 | E2 | O | make_figures.py | int8/*.json | Gap | FastViT-T8: no agreement value, as the re-run kept no FP32 comparison; its earlier saved predictions (93.13 FP32, 89.30 INT8) match neither the old nor the new values |
 | supp. complexity | Parameters, GMACs, ONNX nodes | D3 | -- | E6 | N | complexity.py, model_figures.py | -- | Gap | The CSV behind the table was not kept; rerun the scripts |
 | Data figures | Figures drawn from predictions and histories | D1 | 1 | E1 | C | make_figures.py | runs/<model>/history.csv and predictions | Source file | complexity.csv and the merged board JSON used as inputs were not kept |
 | Model figures | Architecture, equivalence, operator figures | D3 | -- | E6 | N | arch_diagram.py, model_figures.py | -- | Source file | Labels of the parameters-vs-GMACs plot were redrawn with a temporary script |

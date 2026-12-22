@@ -198,14 +198,16 @@ def main():
             return f"{STUDENT}_fp32", "student_int8"
         return f"{m}_fp32", f"{m}_int8"
 
+    # FastViT-T8 INT8 is taken from the re-run of the released files; its FP32 value from the training run
+    rerun = json.loads((ROOT / "provenance/int8/rerun_fastvit_t8_2026-12-22.json").read_text())
     for table in ("tierC", "supp_int8"):
         for m, c in rows(table):
             fp, q = (onnx(n) for n in names(m))
             if fp is None or q is None:
                 r.skipped.append(f"{table}: {m} (no prediction file)")
                 continue
-            a_fp = acc[m] if table == "supp_int8" else 100 * (fp[0] == fp[1]).mean()
-            a_q = 100 * (q[0] == q[1]).mean()
+            a_fp = acc[m] if table == "supp_int8" or m == "fastvit_t8" else 100 * (fp[0] == fp[1]).mean()
+            a_q = 100 * rerun["fastvit_t8_int8"]["accuracy"] if m == "fastvit_t8" else 100 * (q[0] == q[1]).mean()
             r.cell(table, m, "FP32 acc", c[1], a_fp)
             r.cell(table, m, "INT8 acc", c[2], a_q)
             r.cell(table, m, "delta", c[3], a_q - a_fp)
@@ -220,8 +222,10 @@ def main():
             r.cell("tierC_fairq", m, "best-practical MCC", c[7], d["mcc"])
         fp, q = (onnx(n) for n in names(m))
         if fp is not None and q is not None:
-            r.cell("tierC_fairq", m, "FP32 acc", c[1], 100 * (fp[0] == fp[1]).mean())
-            r.cell("tierC_fairq", m, "uniform INT8 acc", c[2], 100 * (q[0] == q[1]).mean())
+            again = m == "fastvit_t8"
+            rr = json.loads((src / "int8" / "rerun_fastvit_t8_2026-12-22.json").read_text())["fastvit_t8_int8"]
+            r.cell("tierC_fairq", m, "FP32 acc", c[1], acc[m] if again else 100 * (fp[0] == fp[1]).mean())
+            r.cell("tierC_fairq", m, "uniform INT8 acc", c[2], 100 * (rr["accuracy"] if again else (q[0] == q[1]).mean()))
 
     # stain table against the robustness summary
     with open(src / "stain" / "stain_robustness_dF1_wide.csv") as fh:

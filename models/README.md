@@ -20,7 +20,7 @@ Accuracy is on CRC-VAL-HE-7K (host ONNX Runtime), as reported in the paper.
 | mobilenetv4_s_int8.onnx / _int8_best.onnx | MobileNetV4-Conv-S | MinMax / percentile 99.9 | 78.96 / 95.49 |
 | mobileone_s0_int8.onnx / _int8_best.onnx | MobileOne-S0 | MinMax / percentile 99.99 | 91.53 / 94.15 |
 | repvit_m0_9_int8.onnx / _int8_best.onnx | RepViT-M0.9 | MinMax / percentile 99.9 | 4.96 / 96.04 |
-| fastvit_t8_int8.onnx / _int8_best.onnx | FastViT-T8 | MinMax / percentile 99.99 | 93.36 / 91.46 |
+| fastvit_t8_int8.onnx / _int8_best.onnx | FastViT-T8 | MinMax / percentile 99.99 | 93.30 / 91.02 |
 
 Not included: PyTorch checkpoints (`best.pt`), the Mamba teachers and the large baselines.
 
