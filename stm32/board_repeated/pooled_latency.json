@@ -1,0 +1,68 @@
+[
+ {
+  "config": "MicroPathMamba, FP32 decay (no-KD weights)",
+  "onnx": "mpm_nokd_trained_int8_fp32decay.onnx",
+  "sessions": 4,
+  "n_total": 120,
+  "mean_ms": 29.068,
+  "pooled_sd_ms": 0.035,
+  "min_ms": 29.001,
+  "max_ms": 29.194,
+  "session_means": [
+   29.054,
+   29.074,
+   29.064,
+   29.08
+  ],
+  "npu_pct": 66.9,
+  "cpu_pct": 32.5,
+  "ctrl_pct": 0.6,
+  "cos": 0.994065,
+  "snr_db": 16.886814,
+  "l2r": 0.131648004
+ },
+ {
+  "config": "MicroPathMamba, all-INT8 decay (KD weights)",
+  "onnx": "mpm_trained_int8_int8decay.onnx",
+  "sessions": 4,
+  "n_total": 120,
+  "mean_ms": 30.62,
+  "pooled_sd_ms": 0.03,
+  "min_ms": 30.575,
+  "max_ms": 30.768,
+  "session_means": [
+   30.618,
+   30.624,
+   30.622,
+   30.617
+  ],
+  "npu_pct": 65.0,
+  "cpu_pct": 33.6,
+  "ctrl_pct": 1.4,
+  "cos": 0.99927,
+  "snr_db": 26.167683,
+  "l2r": 0.047719162
+ },
+ {
+  "config": "MicroPathMamba-CNN, no SSM",
+  "onnx": "mpm_cnn_trained_int8.onnx",
+  "sessions": 4,
+  "n_total": 120,
+  "mean_ms": 17.065,
+  "pooled_sd_ms": 0.004,
+  "min_ms": 17.06,
+  "max_ms": 17.084,
+  "session_means": [
+   17.061,
+   17.068,
+   17.068,
+   17.062
+  ],
+  "npu_pct": 100.0,
+  "cpu_pct": 0.0,
+  "ctrl_pct": 0.0,
+  "cos": 0.999939,
+  "snr_db": 39.138988,
+  "l2r": 0.011047547
+ }
+]

@@ -1,0 +1,14 @@
+{
+ "n": 7180,
+ "conditions": [
+  "clean",
+  "hed_0.01",
+  "hed_0.02",
+  "hed_0.04",
+  "hsv",
+  "jpeg_q50",
+  "jpeg_q30",
+  "blur_s1.0",
+  "zoom_1.75"
+ ]
+}

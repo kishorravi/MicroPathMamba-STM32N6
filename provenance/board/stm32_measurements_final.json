@@ -1,0 +1,41 @@
+{
+  "_how_to_use": "Copy to results/stm32_measurements.json and replace null with your measured values. Leave null for anything not measured yet; it stays XX in the paper.",
+  "_tierB_source": "stedgeai analyze --target stm32n6 --st-neural-art (profile default, stm32n6.mpool = STM32N6570-DK) with ST Edge AI Core v4.0.1-20581 on 18 Dec 2026. INT8 QDQ per-channel, architecture-only weights (ImageNet/random) and synthetic calibration: memory and NPU/CPU mapping are graph properties; accuracy is not. Weights are placed in external octo-flash by the default memory pool for every model, so weights_internal=false. Note: the default pool exposes only 2.75 MB of internal RAM to activations (cpuRAM2 1 MB + npuRAM3-6 4x448 kB); FastViT-T8 spills 1.15 MB of activations to PSRAM although its 3.88 MB total is below 4.2 MB.",
+  "st_edge_ai_version": "4.0.1",
+  "npu_mhz": 1000,
+  "_clocks_source": "Model Bench run 0d95599c (STM32N6570-DK board farm, ST Edge AI Core 4.1.0): mcu_freq=800MHz, npu_freq=1000MHz, nic_freq=900MHz, noc_freq=400MHz",
+  "deployability": {
+    "vmamba_t":               {"status": "fail", "weights_mb": null, "activations_mb": null, "weights_internal": false, "npu_epochs_pct": null, "fallback_ops": "INT8 quantization not possible",
+                               "_note": "FP32 ONNX exports (83,183 nodes: 28,772 Gather, 9,534 Einsum; 149 MB). onnxruntime INT8 PTQ with pre-processing returns a 666-node graph without the SS2D scan (invalid, discarded); without pre-processing it did not finish after >4 CPU-hours (4 runs, 19 Dec 2026). FP32 stedgeai analyze (v4.0.1): Neural-ART INTERNAL ERROR 'in_2 not found in _layers_3_blocks_blocks_1_mlp_fc2_Conv_output_0' after ~4 min (pass 19/103)."},
+    "mambavision_t":          {"status": "fail", "weights_mb": null, "activations_mb": null, "weights_internal": false, "npu_epochs_pct": null, "fallback_ops": "compiler internal error",
+                               "_note": "8,190-node graph (894 Einsum, 2,652 Gather from the unrolled scan); INT8 37.8 MB ONNX. INT8: Neural-ART INTERNAL ERROR 'in_4 not found in _norm_BatchNormalization_output_0' after 55 s. FP32: analyze did not finish within 3.5 h."},
+    "mobilenetv3_s":          {"status": "OK", "weights_mb": 1.56, "activations_mb": 1.58, "weights_internal": false, "npu_epochs_pct": 74, "fallback_ops": "HardSigmoid (float, SE)"},
+    "mobilenetv4_m":          {"status": "OK", "weights_mb": 8.83, "activations_mb": 1.38, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none"},
+    "mobilenetv4_s":          {"status": "OK", "weights_mb": 2.50, "activations_mb": 0.53, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none"},
+    "mobileone_s0":           {"status": "OK", "weights_mb": 1.08, "activations_mb": 1.00, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none"},
+    "efficientnet_lite0":     {"status": "OK", "weights_mb": 3.70, "activations_mb": 2.01, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none"},
+    "repvit_m0_9":            {"status": "OK", "weights_mb": 4.63, "activations_mb": 2.58, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none"},
+    "fastvit_t8":             {"status": "OK", "weights_mb": 3.33, "activations_mb": 3.88, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none (1.15 MB activations in PSRAM)"},
+    "micropathmamba":         {"status": "OK", "weights_mb": 2.60, "activations_mb": 2.01, "weights_internal": false, "npu_epochs_pct": 75, "fallback_ops": "SSM decay Sub/Abs/Mul/Exp (float), 12 small Conv"},
+    "micropathmamba_cnn":     {"status": "OK", "weights_mb": 2.17, "activations_mb": 2.01, "weights_internal": false, "npu_epochs_pct": 100, "fallback_ops": "none"}
+  },
+  "model_bench": {
+    "_note": "ST Edge AI Model Bench (real STM32N6570-DK in ST's board farm), run 0d95599c-0e8b-4ec8-bfb3-163a28bc35a4, 19 Dec 2026. Model micropathmamba_int8_npudecay_ARCHONLY.onnx: architecture-only weights, so no accuracy. Only 2 timed samples (validate --batch-size 2).",
+    "micropathmamba_int8_npudecay": {"st_edge_ai_version": "4.1.0-20732", "latency_ms": 30.643, "latency_min_ms": 30.581, "latency_max_ms": 30.704, "latency_sd_ms": 0.062, "n_samples": 2,
+                                     "inf_per_s": 32.63, "hw_pct_time": 65.0, "sw_pct_time": 33.7, "sw_ctrl_pct_time": 1.4,
+                                     "flash_kb": 2989.9, "weights_mb_ext_flash": 2.69, "ram_kb": 1472.0, "activations_mb_npu_ram": 1.44, "psram_mb": 0.0,
+                                     "macc_m": 318.95, "cos_board_vs_host": 0.998,
+                                     "largest_sw_epochs": "2 x Sigmoid(float) 2.34 ms each; 4 x Mul(float) ~0.45 ms each; backbone NPU block 17.1 ms"}
+  },
+  "on_device": {
+    "mobilenetv3_s":          {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/mobilenetv3_s_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "mobilenetv4_s":          {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/mobilenetv4_s_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "mobileone_s0":           {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/mobileone_s0_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "efficientnet_lite0":     {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/efficientnet_lite0_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "repvit_m0_9":            {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/repvit_m0_9_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "fastvit_t8":             {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/fastvit_t8_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "micropathmamba_cnn":     {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/micropathmamba_cnn_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "micropathmamba_int8":    {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/student_int8/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null},
+    "micropathmamba_decayfp": {"fp32_acc": null, "int8_acc": null, "int8_metrics": "results/student_int8_decayfp/metrics.json", "latency_ms": null, "latency_sd_ms": null, "energy_mj": null, "ram_mb": null, "agreement_pct": null}
+  }
+}

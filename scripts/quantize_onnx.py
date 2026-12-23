@@ -14,13 +14,12 @@ from pathlib import Path
 
 import numpy as np
 import onnx
-import pandas as pd
 from onnxruntime.quantization import (CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType,
                                       quantize_static)
 from onnxruntime.quantization.shape_inference import quant_pre_process
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common import PatchDataset, eval_tf  # noqa: E402
+from common import PatchDataset, environment_info, eval_tf, load_folds, save_json  # noqa: E402
 
 
 class Reader(CalibrationDataReader):
@@ -36,10 +35,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--fp32", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--folds", default="folds.csv")
+ap.add_argument("--data", help="NCT-CRC-HE-100K root, if the paths in --folds are from another machine")
 ap.add_argument("--fold", type=int, default=0, help="calibrate on the TRAINING part of this fold")
 ap.add_argument("--n-calib", type=int, default=512)
 ap.add_argument("--img", type=int, default=224)
 ap.add_argument("--keep-decay-float", action="store_true")
+ap.add_argument("--calib", choices=["minmax", "percentile", "entropy"], default="minmax",
+                help="activation calibration; MinMax is the paper's default for every model")
 ap.add_argument("--npu-decay", action="store_true",
                 help="also put QDQ around the decay ops (Sub/Abs/Neg/Exp/Clip), which onnxruntime leaves in float by "
                      "default, so ST Edge AI can map them to the NPU. Use with export_onnx.py --decay-mode linear.")
@@ -74,10 +76,12 @@ if a.npu_decay:
             print(f"pinning decay exponent range of {n.name} to [0, {hi:.2f}]")
     extra["TensorQuantOverrides"] = ov
 
-folds = pd.read_csv(a.folds)
+folds = load_folds(a.folds, a.data)
 quantize_static(pre, a.out, Reader(folds[folds.fold != a.fold], a.img, a.n_calib),
                 quant_format=QuantFormat.QDQ, per_channel=True,
                 activation_type=QuantType.QInt8, weight_type=QuantType.QInt8,
-                calibrate_method=CalibrationMethod.MinMax, nodes_to_exclude=exclude,
+                calibrate_method={"minmax": CalibrationMethod.MinMax, "percentile": CalibrationMethod.Percentile,
+                                  "entropy": CalibrationMethod.Entropy}[a.calib], nodes_to_exclude=exclude,
                 op_types_to_quantize=op_types, extra_options=extra)
 print("wrote", a.out, f"({Path(a.out).stat().st_size / 1e6:.2f} MB)")
+save_json({**environment_info(), "args": vars(a)}, Path(a.out).with_suffix(".env.json"))   # code and library versions

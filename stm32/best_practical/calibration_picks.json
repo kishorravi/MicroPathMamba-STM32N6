@@ -1,0 +1,102 @@
+{
+ "mobilenetv3_s": {
+  "pick": "pct999",
+  "val": 96.67,
+  "tied": [
+   "pct999"
+  ],
+  "agree": {}
+ },
+ "mobilenetv4_s": {
+  "pick": "pct999",
+  "val": 99.54,
+  "tied": [
+   "pct999"
+  ],
+  "agree": {}
+ },
+ "repvit_m0_9": {
+  "pick": "pct999",
+  "val": 99.35,
+  "tied": [
+   "pct999"
+  ],
+  "agree": {}
+ },
+ "efficientnet_lite0": {
+  "pick": "minmax",
+  "val": 99.81,
+  "tied": [
+   "minmax",
+   "pct9999",
+   "pct999",
+   "entropy"
+  ],
+  "agree": {
+   "minmax": 1.0,
+   "pct9999": 1.0,
+   "pct999": 1.0,
+   "entropy": 1.0
+  }
+ },
+ "mobileone_s0": {
+  "pick": "pct9999",
+  "val": 99.91,
+  "tied": [
+   "pct9999"
+  ],
+  "agree": {}
+ },
+ "fastvit_t8": {
+  "pick": "pct9999",
+  "val": 99.91,
+  "tied": [
+   "pct9999",
+   "pct999"
+  ],
+  "agree": {
+   "pct9999": 0.9981481481481481,
+   "pct999": 0.9981481481481481
+  }
+ },
+ "micropathmamba_cnn": {
+  "pick": "minmax",
+  "val": 99.72,
+  "tied": [
+   "minmax",
+   "pct9999",
+   "pct999",
+   "entropy"
+  ],
+  "agree": {
+   "minmax": 1.0,
+   "pct9999": 1.0,
+   "pct999": 1.0,
+   "entropy": 1.0
+  }
+ },
+ "micropathmamba": {
+  "pick": "minmax",
+  "val": 99.91,
+  "tied": [
+   "minmax"
+  ],
+  "agree": {}
+ },
+ "micropathmamba_kd-mambavision_t": {
+  "pick": "minmax",
+  "val": 99.91,
+  "tied": [
+   "minmax",
+   "pct9999",
+   "pct999",
+   "entropy"
+  ],
+  "agree": {
+   "minmax": 1.0,
+   "pct9999": 1.0,
+   "pct999": 1.0,
+   "entropy": 1.0
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "micropathmamba_attn_decayfp": 0.9121,
+ "micropathmamba_b1_decayfp": 0.9013,
+ "micropathmamba_b1_npudecay": 0.9011,
+ "micropathmamba_causal_decayfp": 0.7263,
+ "micropathmamba_causal_npudecay": 0.7195,
+ "micropathmamba_h2_decayfp": 0.9074,
+ "micropathmamba_h2_npudecay": 0.9075,
+ "micropathmamba_h8_decayfp": 0.9198,
+ "micropathmamba_h8_npudecay": 0.9185,
+ "micropathmamba_n32_decayfp": 0.9373,
+ "micropathmamba_n32_npudecay": 0.9384,
+ "micropathmamba_n4_decayfp": 0.8749,
+ "micropathmamba_n4_npudecay": 0.8745,
+ "micropathmamba_n8_decayfp": 0.9175,
+ "micropathmamba_n8_npudecay": 0.9175,
+ "micropathmamba_nodecay_decayfp": 0.9116,
+ "micropathmamba_decayfp": 0.8301,
+ "micropathmamba_npudecay": 0.8259,
+ "micropathmamba_cnn_decayfp": 0.9142
+}

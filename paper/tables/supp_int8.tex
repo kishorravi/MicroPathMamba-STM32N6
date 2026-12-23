@@ -1,0 +1,15 @@
+\begin{tabular}{lcccccc}
+\toprule
+Model & FP32 Acc & INT8 Acc & $\Delta$ (pp) & INT8 F1 & INT8 MCC & Agree (\%) \\
+\midrule
+MicroPathMamba & 94.85 & 95.63 & +0.78 & 0.940 & 0.950 & 98.64 \\
+MicroPathMamba (decay FP) & 94.85 & 95.63 & +0.78 & 0.940 & 0.950 & 98.64 \\
+MicroPathMamba-CNN (no SSM) & 93.97 & 94.44 & +0.47 & 0.926 & 0.937 & 98.61 \\
+MobileNetV3-S & 95.50 & 41.23 & -54.28 & 0.364 & 0.369 & 40.13 \\
+MobileNetV4-Conv-S & 96.10 & 78.96 & -17.14 & 0.755 & 0.769 & 79.16 \\
+MobileOne-S0 & 94.69 & 91.53 & -3.16 & 0.884 & 0.903 & 93.68 \\
+EfficientNet-Lite0 & 95.50 & 96.02 & +0.52 & 0.947 & 0.955 & 99.11 \\
+RepViT-M0.9 & 96.56 & 4.96 & -91.60 & 0.015 & 0.004 & 5.10 \\
+FastViT-T8 & 94.96 & 93.36 & -1.60 & 0.910 & 0.924 & 92.13 \\
+\bottomrule
+\end{tabular}

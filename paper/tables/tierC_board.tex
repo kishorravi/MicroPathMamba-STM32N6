@@ -1,0 +1,19 @@
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrcc}
+\toprule
+ & \multicolumn{2}{c}{Latency (ms)} & & & \multicolumn{2}{c}{Host INT8 Acc (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){6-7}
+Model & Trained (mean $\pm$ SD) & Arch-only & Flash (KB) & RAM (KB) & Best-practical & Uniform MinMax \\
+\midrule
+MobileNetV3-Small & 9.61 $\pm$ 0.003 & 10.0 & 1\,655 & 931 & 91.14 & 41.23 \\
+MobileOne-S0 & 10.39 $\pm$ 0.003 & 10.4 & 1\,128 & 735 & 94.15 & 91.53 \\
+MobileNetV4-Conv-S & 10.78 $\pm$ 0.003 & 10.8 & 2\,607 & 539 & 95.49 & 78.96 \\
+MicroPathMamba-CNN (no SSM) & 17.07 $\pm$ 0.004 & 17.1 & 2\,295 & 1\,470 & 94.44 & 94.44 \\
+EfficientNet-Lite0 & 22.85 $\pm$ 0.005 & 22.8 & 3\,936 & 1\,470 & 96.02 & 96.02 \\
+FastViT-T8 & 26.48 $\pm$ 0.003 & 38.2$^{c}$ & 3\,522 & 1\,764 & 91.46 & 93.36 \\
+\textbf{MicroPathMamba} (default graph) & 29.07 $\pm$ 0.04 & -- & 2\,814 & 1\,472 & 95.63 / 96.07$^{b}$ & 95.63 / 96.07$^{b}$ \\
+RepViT-M0.9 & 29.93 $\pm$ 0.003 & 36.8$^{c}$ & 4\,769 & 2\,058 & 96.04 & 4.96 \\
+\textbf{MicroPathMamba} (all-INT8 decay) & 30.62 $\pm$ 0.03 & 30.6 & 2\,990 & 1\,472 & 95.63 / 96.10$^{b}$ & 95.63 / 96.10$^{b}$ \\
+MobileNetV4-Conv-M$^{a}$ & -- & 38.5 & 9\,250 & 784 & -- & -- \\
+\bottomrule
+\end{tabular}}

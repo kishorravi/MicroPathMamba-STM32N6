@@ -23,7 +23,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from common import PatchDataset, all_metrics, eval_tf, get_device, list_folder, predict, save_json, train_tf
+from common import (PatchDataset, all_metrics, environment_info, eval_tf, get_device, git_info, list_folder,
+                    load_folds, predict, save_json, train_tf)
 from models import build_model
 
 
@@ -74,6 +75,8 @@ def main():
                     help="unix time by which to stop; saves last.pt and exits 75 so a later session resumes")
     a = ap.parse_args()
 
+    code = git_info()   # read before training, so edits made during the run do not hide the version that ran
+    print(f"code: commit {code['commit']} dirty={code['dirty']}", flush=True)
     seed_all(a.seed)
     dev = get_device()
     print("device:", dev, flush=True)
@@ -81,7 +84,7 @@ def main():
     out = Path(a.out) / tag / f"f{a.fold}_s{a.seed}"
     out.mkdir(parents=True, exist_ok=True)
 
-    folds = pd.read_csv(a.folds)
+    folds = load_folds(a.folds, a.data)
     tr, va = folds[folds.fold != a.fold], folds[folds.fold == a.fold]
     if a.limit_train:
         tr = per_class(tr, a.limit_train)
@@ -107,12 +110,14 @@ def main():
     scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
 
     best, wait, hist, start_ep = 1e9, 0, [], 0
+    sessions = [code]        # one entry per session: a resumed run can span several commits
     last = out / "last.pt"   # full training state after every epoch, so a run can span sessions
     if last.exists():
         st = torch.load(last, map_location="cpu", weights_only=False)
         model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"])
         sched.load_state_dict(st["sched"]); scaler.load_state_dict(st["scaler"])
         best, wait, hist, start_ep = st["best"], st["wait"], st["hist"], st["epoch"]
+        sessions = st.get("code", [{"commit": None, "dirty": None, "error": "not recorded"}]) + [code]
         torch.set_rng_state(st["rng_cpu"])
         if dev.type == "cuda" and st.get("rng_cuda") is not None:
             torch.cuda.set_rng_state_all(st["rng_cuda"])
@@ -151,7 +156,7 @@ def main():
             wait += 1
             stopped = a.patience > 0 and wait >= a.patience
         torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
-                        scaler=scaler.state_dict(), epoch=ep + 1, best=best, wait=wait, hist=hist,
+                        scaler=scaler.state_dict(), epoch=ep + 1, best=best, wait=wait, hist=hist, code=sessions,
                         rng_cpu=torch.get_rng_state(),
                         rng_cuda=torch.cuda.get_rng_state_all() if dev.type == "cuda" else None), last)
         # stop if another epoch plus the final evaluation would not fit before the deadline
@@ -176,6 +181,7 @@ def main():
         np.savez_compressed(out / "ext_preds.npz", probs=p2, labels=y2)
         res["external_7k"] = all_metrics(p2, y2)
     save_json({"args": vars(a), **res}, out / "metrics.json")
+    save_json({**environment_info(), "code_sessions": sessions}, out / "env.json")   # code and software versions
     last.unlink(missing_ok=True)   # finished: the optimiser state is no longer needed
     print({k: round(v["accuracy"], 4) for k, v in res.items()})
 

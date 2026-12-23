@@ -54,6 +54,27 @@ python scripts/complexity.py --models micropathmamba mambavision_t ... --out res
 python scripts/stats.py --runs runs --ref micropathmamba_kd-mambavision_t
 ```
 
+## Reproduce the numbers of the paper
+
+```bash
+python scripts/check_numbers.py    # tables, from predictions/ and the board and compiler records
+python scripts/check_prose.py      # every number in the abstract, highlights and conclusion, and the results text
+```
+
+Both need only numpy, scipy and scikit-learn and take a few seconds. They exit with an error when a number in the manuscript
+differs from its source.
+
+| What | Where |
+|---|---|
+| Predictions and labels (validation and test) | `predictions/` |
+| Exact fold assignment | `provenance/folds/folds.csv.gz` |
+| Calibration selection for the best-practical INT8 table | `provenance/calibration_selection/` |
+| Git commit and working-tree status of each run | `provenance/run_commits.csv` |
+| Parameters, GMACs, operator counts | `provenance/complexity/` |
+| ONNX models | `models/onnx/` |
+| PyTorch checkpoints | [release v36-artifacts](https://github.com/kishorravi/MicroPathMamba-STM32N6/releases/tag/v36-artifacts), licences and hashes in `provenance/checkpoints.csv` |
+| Source of every table and figure, and what is still missing | `provenance/PROVENANCE.md` |
+
 The on-board steps (ST Edge AI analyse/generate/validate, energy measurement) are in `stm32/README.md`.
 
 ## Compute budget

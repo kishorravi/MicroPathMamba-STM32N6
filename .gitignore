@@ -20,3 +20,7 @@ runs_smoke/
 runs_demo/
 results_demo/
 figures_demo/
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.spl
+!models/onnx/*.onnx

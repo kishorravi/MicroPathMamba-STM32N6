@@ -1,0 +1,198 @@
+{
+ "_about": "Host-side ONNX Runtime evaluation on all 7,180 CRC-VAL-HE-7K patches, fold 0 seed 1 checkpoints from Kaggle kernel kishorravi/micropathmamba-train-3. QDQ per-channel INT8, MinMax calibration on 512 NCT-CRC-HE-100K training patches of fold 0 (scripts/quantize_onnx.py). 2026-12-19.",
+ "models": {
+  "student_kd": {
+   "fp32": {
+    "accuracy": 0.949,
+    "f1_macro": 0.9327,
+    "mcc": 0.9419,
+    "auc_macro_ovr": 0.9939,
+    "ece": 0.0864
+   },
+   "int8": {
+    "accuracy": 0.9563,
+    "f1_macro": 0.9395,
+    "mcc": 0.95,
+    "auc_macro_ovr": 0.9943,
+    "ece": 0.097
+   },
+   "delta_acc_pp": 0.72
+  },
+  "student_nokd": {
+   "fp32": {
+    "accuracy": 0.9577,
+    "f1_macro": 0.9408,
+    "mcc": 0.9516,
+    "auc_macro_ovr": 0.9946,
+    "ece": 0.0748
+   },
+   "int8": {
+    "accuracy": 0.9607,
+    "f1_macro": 0.9432,
+    "mcc": 0.955,
+    "auc_macro_ovr": 0.9962,
+    "ece": 0.0772
+   },
+   "delta_acc_pp": 0.31
+  },
+  "student_kd_all_int8_decay": {
+   "fp32": {
+    "accuracy": 0.949,
+    "f1_macro": 0.9327,
+    "mcc": 0.9419,
+    "auc_macro_ovr": 0.9939,
+    "ece": 0.0868
+   },
+   "int8": {
+    "accuracy": 0.9563,
+    "f1_macro": 0.9393,
+    "mcc": 0.95,
+    "auc_macro_ovr": 0.9945,
+    "ece": 0.0973
+   },
+   "delta_acc_pp": 0.72
+  },
+  "student_nokd_all_int8_decay": {
+   "fp32": {
+    "accuracy": 0.9577,
+    "f1_macro": 0.9408,
+    "mcc": 0.9516,
+    "auc_macro_ovr": 0.9941,
+    "ece": 0.0757
+   },
+   "int8": {
+    "accuracy": 0.961,
+    "f1_macro": 0.9435,
+    "mcc": 0.9553,
+    "auc_macro_ovr": 0.9961,
+    "ece": 0.0776
+   },
+   "delta_acc_pp": 0.33
+  },
+  "micropathmamba_cnn": {
+   "fp32": {
+    "accuracy": 0.9394,
+    "f1_macro": 0.9231,
+    "mcc": 0.9316,
+    "auc_macro_ovr": 0.9937,
+    "ece": 0.064
+   },
+   "int8": {
+    "accuracy": 0.9444,
+    "f1_macro": 0.9263,
+    "mcc": 0.9371,
+    "auc_macro_ovr": 0.9935,
+    "ece": 0.0685
+   },
+   "delta_acc_pp": 0.5
+  },
+  "mobilenetv3_s": {
+   "fp32": {
+    "accuracy": 0.955,
+    "f1_macro": 0.94,
+    "mcc": 0.9487,
+    "auc_macro_ovr": 0.9907,
+    "ece": 0.0732
+   },
+   "int8": {
+    "accuracy": 0.4123,
+    "f1_macro": 0.3645,
+    "mcc": 0.3689,
+    "auc_macro_ovr": 0.7411,
+    "ece": 0.2062
+   },
+   "delta_acc_pp": -54.28
+  },
+  "mobilenetv4_s": {
+   "fp32": {
+    "accuracy": 0.9609,
+    "f1_macro": 0.9456,
+    "mcc": 0.955,
+    "auc_macro_ovr": 0.9939,
+    "ece": 0.0795
+   },
+   "int8": {
+    "accuracy": 0.7896,
+    "f1_macro": 0.7545,
+    "mcc": 0.7688,
+    "auc_macro_ovr": 0.9506,
+    "ece": 0.0525
+   },
+   "delta_acc_pp": -17.13
+  },
+  "mobileone_s0": {
+   "fp32": {
+    "accuracy": 0.9468,
+    "f1_macro": 0.9307,
+    "mcc": 0.9392,
+    "auc_macro_ovr": 0.9888,
+    "ece": 0.0744
+   },
+   "int8": {
+    "accuracy": 0.9153,
+    "f1_macro": 0.8842,
+    "mcc": 0.9032,
+    "auc_macro_ovr": 0.9853,
+    "ece": 0.1345
+   },
+   "delta_acc_pp": -3.15
+  },
+  "efficientnet_lite0": {
+   "fp32": {
+    "accuracy": 0.9553,
+    "f1_macro": 0.9425,
+    "mcc": 0.9493,
+    "auc_macro_ovr": 0.9966,
+    "ece": 0.0754
+   },
+   "int8": {
+    "accuracy": 0.9602,
+    "f1_macro": 0.9467,
+    "mcc": 0.9548,
+    "auc_macro_ovr": 0.9967,
+    "ece": 0.0776
+   },
+   "delta_acc_pp": 0.49
+  },
+  "repvit_m0_9": {
+   "fp32": {
+    "accuracy": 0.9674,
+    "f1_macro": 0.9533,
+    "mcc": 0.9629,
+    "auc_macro_ovr": 0.988,
+    "ece": 0.0782
+   },
+   "int8": {
+    "accuracy": 0.0496,
+    "f1_macro": 0.0149,
+    "mcc": 0.0038,
+    "auc_macro_ovr": 0.517,
+    "ece": 0.6583
+   },
+   "delta_acc_pp": -91.78
+  },
+  "fastvit_t8": {
+   "fp32": {
+    "accuracy": 0.9496,
+    "f1_macro": 0.9338,
+    "mcc": 0.9427,
+    "auc_macro_ovr": 0.9908,
+    "ece": 0.0749
+   },
+   "int8": {
+    "accuracy": 0.9336,
+    "f1_macro": 0.9096,
+    "mcc": 0.9238,
+    "auc_macro_ovr": 0.9925,
+    "ece": 0.0802
+   },
+   "delta_acc_pp": -1.6,
+   "checkpoint": "micropathmamba-train-4 (30/30 epochs)"
+  }
+ },
+ "percentile_calibration_128": {
+  "repvit_m0_9": 0.3362,
+  "mobilenetv3_s": 0.6074,
+  "mobilenetv4_s": 0.8986
+ }
+}

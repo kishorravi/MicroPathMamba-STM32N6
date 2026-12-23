@@ -1,0 +1,11 @@
+variant,description,sessions,n,mean_ms,sd_ms,min_ms,max_ms,delta_vs_anchor_ms,flash_kb,ram_kb,npu_pct,cpu_pct,ctrl_pct,cos,snr_db,outputs_identical_across_sessions
+micropathmamba,"Anchor (2 blocks, N=16, 4 heads, bidirectional, decay)",4,120,31.453,0.061,31.331,31.588,-0.0,2813.6,1472.0,61.7,37.8,0.6,0.998318,24.7,True
+micropathmamba_b1,1 SSM block,4,120,22.981,0.02,22.944,23.062,-8.47,2589.6,1472.0,79.5,20.1,0.4,0.991337,17.6,True
+micropathmamba_n4,State size N=4,4,120,28.933,0.035,28.869,29.082,-2.52,2807.0,1472.0,67.1,32.2,0.7,0.997043,22.3,True
+micropathmamba_n8,State size N=8,4,120,28.888,0.036,28.808,28.978,-2.57,2809.6,1472.0,67.2,32.1,0.7,0.999148,27.7,True
+micropathmamba_n32,State size N=32,4,120,29.293,0.098,29.128,29.644,-2.16,2825.8,1472.0,66.7,32.5,0.8,0.998479,25.2,True
+micropathmamba_h2,2 heads,4,120,24.346,0.021,24.312,24.453,-7.11,2808.6,1472.0,79.5,19.7,0.8,0.998601,25.3,True
+micropathmamba_h8,8 heads,4,120,37.233,0.038,37.146,37.378,5.78,2824.0,1472.0,52.8,46.6,0.6,0.99671,21.8,True
+micropathmamba_causal,Causal (forward-only) scan,4,120,29.321,0.031,29.259,29.463,-2.13,2818.2,1472.0,66.4,33.0,0.6,0.99826,24.6,True
+micropathmamba_nodecay,No decay term,4,120,20.524,0.018,20.508,20.625,-10.93,2755.8,1472.0,94.1,5.2,0.7,0.996425,20.8,True
+micropathmamba_attn,Softmax attention mixer,4,120,20.77,0.021,20.746,20.882,-10.68,2791.4,1472.0,92.7,6.3,1.0,0.998148,24.3,True
