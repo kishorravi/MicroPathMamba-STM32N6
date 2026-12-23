@@ -9,10 +9,12 @@ K random numbers in [0, 1]; the position of its maximum selects one of K stored 
 
 P holds exactly the INT8 values the released graph computes from the image, so nothing is re-quantized. The second
 output is chosen with --second:
-    pred  one-hot predicted class, by ArgMax and Gather. With N random inputs the board-against-host rmse on it gives the
-          number of patches classified differently: N * 9 * rmse^2 / 2.
-    hit   1 when the arg-max equals the stored label. Its 1e5 gain does not survive ST's compiler, so prefer pred.
-    none  logits only.
+    relu, equal  `pred`, the predicted class as a one-hot vector (from ReduceMax and Relu, or from ArgMax and Equal).
+                 With N random inputs the board-against-host rmse on it counts the patches classified differently:
+                 N * 9 * rmse^2 / 2, unless two logits tie. (ArgMax and Gather does not compile in Core 4.1.0.)
+    index        `pred`, the predicted class number.
+    hit          1 when the arg-max equals the stored label. Its 1e5 gain does not survive on the board: do not use.
+    none         logits only.
 
 python scripts/make_boardfarm_accuracy_model.py --onnx models/onnx/student_nokd_int8.onnx \
     --data CRC-VAL-HE-7K --k 64 --part 0 --out deploy/farm/student_nokd_p0.onnx
@@ -29,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 GAIN = 1e5
 
 
-def embed(model, patches, labels, second="pred"):
+def embed(model, patches, labels, second="relu"):
     """patches: float32 (K, 3, H, W), normalised as for the network. Returns the self-contained model."""
     g = model.graph
     k, shape = len(patches), list(patches.shape[1:])
@@ -73,12 +75,28 @@ def embed(model, patches, labels, second="pred"):
     qnode.input[0] = "farm_patch"
     post = []
     out = g.output[0].name
-    if second == "pred":
-        post = [
-            node("ArgMax", [out], ["farm_cls"], axis=1, keepdims=0),
-            node("Gather", [const("eye", np.eye(9, dtype=np.float32)), "farm_cls"], ["pred"], axis=0),
-        ]
-        g.output.append(oh.make_tensor_value_info("pred", TensorProto.FLOAT, [1, 9]))
+    if second != "none" and second != "hit":
+        cls = node("ArgMax", [out], ["farm_cls"], axis=1, keepdims=1)
+        width = 9
+        if second == "relu":        # one INT8 step of the logits is enough to drop a class to 0
+            last = next(x for x in g.node if out in x.output)
+            step = float(nh.to_array(init[last.input[1]]))
+            post = [
+                node("ReduceMax", [out], ["farm_lm"], axes=[1], keepdims=1),
+                node("Sub", [out, "farm_lm"], ["farm_ld"]),
+                node("Mul", ["farm_ld", const("pg", np.float32(1.05 / step))], ["farm_lg"]),
+                node("Add", ["farm_lg", "farm_one"], ["farm_la"]),
+                node("Relu", ["farm_la"], ["pred"]),
+            ]
+        elif second == "equal":
+            post = [
+                cls, node("Cast", ["farm_cls"], ["farm_clsi"], to=TensorProto.INT32),
+                node("Equal", ["farm_clsi", const("ids", np.arange(9, dtype=np.int32)[None])], ["farm_eq"]),
+                node("Cast", ["farm_eq"], ["pred"], to=TensorProto.FLOAT),
+            ]
+        else:
+            width, post = 1, [cls, node("Cast", ["farm_cls"], ["pred"], to=TensorProto.FLOAT)]
+        g.output.append(oh.make_tensor_value_info("pred", TensorProto.FLOAT, [1, width]))
     elif second == "hit":
         lab = np.eye(9, dtype=np.float32)[labels]
         post = [
@@ -112,6 +130,7 @@ def session(model):
 def verify(src, model, patches, labels, seed=0):
     """Every stored patch must give the logits of the released graph, and the second output must match. Returns host hits."""
     a, b = session(src), session(model)
+    names = [o.name for o in b.get_outputs()]
     rng, hits = np.random.default_rng(seed), 0
     for i in range(len(patches)):
         x = rng.random((1, len(patches)), np.float32) * 0.99
@@ -120,7 +139,9 @@ def verify(src, model, patches, labels, seed=0):
         got = b.run(None, {"select": x})
         ok = int(ref.argmax() == labels[i])
         hits += ok
-        same = len(got) < 2 or (got[1].argmax() == ref.argmax() if got[1].size == 9 else round(float(got[1][0, 0])) == ok)
+        want = {9: np.eye(9)[ref.argmax()], 1: ok if "hit" in names else ref.argmax()}
+        tie = (ref == ref.max()).sum() > 1
+        same = len(got) < 2 or tie or np.allclose(got[1].ravel(), want[got[1].size], atol=0.01)
         if not np.array_equal(ref, got[0]) or not same:
             raise AssertionError(f"patch {i}: embedded model differs from {src}: {np.abs(ref - got[0]).max()}")
     return hits
@@ -134,7 +155,7 @@ def main():
     ap.add_argument("--k", type=int, default=64, help="patches per model (about 0.15 MB of flash each)")
     ap.add_argument("--part", type=int, default=0, help="which block of k patches of the shuffled test set")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--second", choices=["pred", "hit", "none"], default="pred")
+    ap.add_argument("--second", choices=["relu", "equal", "index", "hit", "none"], default="relu")
     a = ap.parse_args()
     from common import PatchDataset, eval_tf, list_folder
     df = list_folder(a.data).sample(frac=1, random_state=a.seed).iloc[a.part * a.k:(a.part + 1) * a.k]
