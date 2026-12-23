@@ -9,7 +9,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 REC = ROOT / "provenance/interim/run_records"
 colab = json.loads((REC / "colab_metrics_compact.json").read_text()); colab.pop("_keys")
-R = {k: v[1][0] for k, v in colab.items()}                       # external_7k accuracy (Colab L4 runs)
+R = {k: v[1][0] for k, v in colab.items()}                       # external_7k accuracy (Colab L4 and A100 runs)
 for line in (REC / "kaggle_run_lines.jsonl").read_text().splitlines():  # seed-3 runs (Kaggle T4)
     j = json.loads(line); R[j["run"]] = j["external_7k"]["accuracy"]
 for p in (REC / "kaggle").glob("*/metrics.json"):                 # full metrics.json, must agree with the lines

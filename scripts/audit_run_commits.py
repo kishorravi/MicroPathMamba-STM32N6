@@ -27,7 +27,7 @@ INFERRED = [
      "metrics.json minus 11.5 h)"),
     ("packed runs, seed 3: the other 14 runs", "Kaggle T4 x2", "", "not recorded",
      "unknown: branch claude/project-thread-jjj7f8, between b710a8f (2026-12-21) and 37495a5 (2026-12-22)"),
-    ("packed runs, seeds 1 and 2 (48 runs)", "Colab L4", "", "not recorded",
+    ("packed runs, seeds 1 and 2 (48 runs)", "Colab L4 and A100", "", "not recorded",
      "unknown: branch claude/project-thread-jjj7f8; the 34 runs without env.json predate ee5d7e4"),
     ("INT8 quantization and calibration selection, 2026-12-19 17:02 to 17:38 UTC", "CPU container", "843c45e", "dirty",
      "known from the commit times: the scripts were run before they were committed, between 843c45e (16:39) and a447a79 "
