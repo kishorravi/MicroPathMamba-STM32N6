@@ -1,5 +1,5 @@
 \IfFileExists{figures/figM4_params_vs_gmacs_budget.pdf}{%
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{figures/figM4_params_vs_gmacs_budget.pdf}
-\caption{Model size and compute of every architecture at 224$\times$224; the shaded band is what fits the STM32N6's 4.2 MB internal RAM as INT8 weights. Faded stars: student ablations (no-SSM, from-scratch, 1.5$\times$ wide). $^\dagger$Mamba-teacher GMACs from the authors.}\label{fig:figM4_params_vs_gmacs_budget}
+\caption{Model size and compute of every architecture at 224$\times$224; the shaded band is what fits the STM32N6's 4.2 MB internal RAM as INT8 weights. Faded stars: student variants (no-SSM, from-scratch, and a 1.5$\times$ wide version that was not trained). The MambaVision teachers (31.8--50.1\,M parameters, 4.4--7.5 GMACs as published) are not drawn.}\label{fig:figM4_params_vs_gmacs_budget}
 \end{figure}}{}

@@ -1,0 +1,216 @@
+{
+ "what": "Accuracy of the released INT8 ONNX files on CRC-VAL-HE-7K (7180 patches), evaluated twice on the same Kaggle CPU. float_qdq: graph optimisations disabled (ORT_DISABLE_ALL), so the QDQ graph is computed in floating point with the INT8 scales. integer_kernels: ONNX Runtime default optimisations.",
+ "environment": "Kaggle CPU, Intel Xeon 2.20 GHz, AVX2 without VNNI; torch 2.11.0+cpu, timm 1.0.32, onnx 1.24.0, onnxruntime 1.29.0",
+ "notebook": "kaggle/int8_float_qdq_check.ipynb",
+ "released_models": {
+  "efficientnet_lite0_int8": {
+   "float_qdq": {
+    "accuracy": 0.960306,
+    "macro_f1": 0.946892,
+    "mcc": 0.954917,
+    "macro_auc": 0.996752,
+    "ece": 0.075913
+   },
+   "integer_kernels": {
+    "accuracy": 0.935655
+   }
+  },
+  "fastvit_t8_int8": {
+   "float_qdq": {
+    "accuracy": 0.933426,
+    "macro_f1": 0.909557,
+    "mcc": 0.923683,
+    "macro_auc": 0.99237,
+    "ece": 0.080074
+   },
+   "integer_kernels": {
+    "accuracy": 0.933008
+   }
+  },
+  "fastvit_t8_int8_best": {
+   "float_qdq": {
+    "accuracy": 0.914206,
+    "macro_f1": 0.89853,
+    "mcc": 0.903031,
+    "macro_auc": 0.986698,
+    "ece": 0.071433
+   },
+   "integer_kernels": {
+    "accuracy": 0.910167
+   }
+  },
+  "micropathmamba_cnn_int8": {
+   "float_qdq": {
+    "accuracy": 0.944568,
+    "macro_f1": 0.926496,
+    "mcc": 0.937267,
+    "macro_auc": 0.993495,
+    "ece": 0.068844
+   },
+   "integer_kernels": {
+    "accuracy": 0.945125
+   }
+  },
+  "mobilenetv3_s_int8": {
+   "float_qdq": {
+    "accuracy": 0.411699,
+    "macro_f1": 0.364001,
+    "mcc": 0.368208,
+    "macro_auc": 0.741112,
+    "ece": 0.206517
+   },
+   "integer_kernels": {
+    "accuracy": 0.430223
+   }
+  },
+  "mobilenetv3_s_int8_best": {
+   "float_qdq": {
+    "accuracy": 0.910585,
+    "macro_f1": 0.864429,
+    "mcc": 0.897935,
+    "macro_auc": 0.982349,
+    "ece": 0.064611
+   },
+   "integer_kernels": {
+    "accuracy": 0.912535
+   }
+  },
+  "mobilenetv4_s_int8": {
+   "float_qdq": {
+    "accuracy": 0.789972,
+    "macro_f1": 0.755813,
+    "mcc": 0.769139,
+    "macro_auc": 0.951011,
+    "ece": 0.053888
+   },
+   "integer_kernels": {
+    "accuracy": 0.698468
+   }
+  },
+  "mobilenetv4_s_int8_best": {
+   "float_qdq": {
+    "accuracy": 0.956128,
+    "macro_f1": 0.940814,
+    "mcc": 0.949721,
+    "macro_auc": 0.993739,
+    "ece": 0.086249
+   },
+   "integer_kernels": {
+    "accuracy": 0.941365
+   }
+  },
+  "mobileone_s0_int8": {
+   "float_qdq": {
+    "accuracy": 0.913649,
+    "macro_f1": 0.882127,
+    "mcc": 0.901334,
+    "macro_auc": 0.985555,
+    "ece": 0.13239
+   },
+   "integer_kernels": {
+    "accuracy": 0.773677
+   }
+  },
+  "mobileone_s0_int8_best": {
+   "float_qdq": {
+    "accuracy": 0.942061,
+    "macro_f1": 0.925048,
+    "mcc": 0.93367,
+    "macro_auc": 0.98899,
+    "ece": 0.075202
+   },
+   "integer_kernels": {
+    "accuracy": 0.912953
+   }
+  },
+  "repvit_m0_9_int8": {
+   "float_qdq": {
+    "accuracy": 0.049025,
+    "macro_f1": null,
+    "mcc": null,
+    "macro_auc": null,
+    "ece": null
+   },
+   "integer_kernels": {
+    "accuracy": 0.049721
+   }
+  },
+  "repvit_m0_9_int8_best": {
+   "float_qdq": {
+    "accuracy": 0.960167,
+    "macro_f1": 0.938891,
+    "mcc": 0.954807,
+    "macro_auc": 0.988114,
+    "ece": 0.079109
+   },
+   "integer_kernels": {
+    "accuracy": 0.957939
+   }
+  },
+  "student_int8": {
+   "float_qdq": {
+    "accuracy": 0.956128,
+    "macro_f1": 0.93941,
+    "mcc": 0.949892,
+    "macro_auc": 0.994225,
+    "ece": 0.096273
+   },
+   "integer_kernels": {
+    "accuracy": 0.792618
+   }
+  },
+  "student_int8_npudecay": {
+   "float_qdq": {
+    "accuracy": 0.956128,
+    "macro_f1": 0.939143,
+    "mcc": 0.949873,
+    "macro_auc": 0.994445,
+    "ece": 0.096835
+   },
+   "integer_kernels": {
+    "accuracy": 0.782869
+   }
+  },
+  "student_nokd_int8": {
+   "float_qdq": {
+    "accuracy": 0.960864,
+    "macro_f1": 0.943196,
+    "mcc": 0.955131,
+    "macro_auc": 0.99629,
+    "ece": 0.07667
+   },
+   "integer_kernels": {
+    "accuracy": 0.776602
+   }
+  },
+  "student_nokd_int8_npudecay": {
+   "float_qdq": {
+    "accuracy": 0.961003,
+    "macro_f1": 0.943504,
+    "mcc": 0.955293,
+    "macro_auc": 0.996159,
+    "ece": 0.077967
+   },
+   "integer_kernels": {
+    "accuracy": 0.769359
+   }
+  }
+ },
+ "retrained_student_fold0_seed3": {
+  "notebook": "kaggle/int8_diag_retrained_student.ipynb",
+  "fp32": 0.9577,
+  "minmax_512": {
+   "float_qdq": 0.9552,
+   "integer_kernels": 0.8302
+  },
+  "percentile_99.99": {
+   "integer_kernels": 0.9609
+  },
+  "percentile_99.9": {
+   "integer_kernels": 0.9597
+  },
+  "entropy": {
+   "integer_kernels": 0.8453
+  }
+ }
+}

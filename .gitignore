@@ -23,3 +23,4 @@ figures_demo/
 paper/*.fdb_latexmk
 paper/*.fls
 paper/*.spl
+!models/onnx/*.onnx

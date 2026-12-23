@@ -23,7 +23,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from common import PatchDataset, all_metrics, eval_tf, get_device, list_folder, predict, save_json, train_tf
+from common import (PatchDataset, all_metrics, environment_info, eval_tf, get_device, list_folder, predict,
+                    save_json, train_tf)
 from models import build_model
 
 
@@ -176,6 +177,7 @@ def main():
         np.savez_compressed(out / "ext_preds.npz", probs=p2, labels=y2)
         res["external_7k"] = all_metrics(p2, y2)
     save_json({"args": vars(a), **res}, out / "metrics.json")
+    save_json(environment_info(), out / "env.json")   # exact software versions behind this run
     last.unlink(missing_ok=True)   # finished: the optimiser state is no longer needed
     print({k: round(v["accuracy"], 4) for k, v in res.items()})
 
