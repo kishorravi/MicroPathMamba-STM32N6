@@ -32,7 +32,7 @@ percentile 99.9 scored higher on the test subset (94.72 against 89.07); the pape
 `<deploy dir>` holds the FP32 graphs from the release asset `fp32_onnx.zip`. Use a CPU with VNNI: without it the ONNX Runtime
 integer kernels saturate and the accuracies are wrong.
 
-**Re-run on 2026-12-23.** The script was run again for MobileNetV3-Small and MobileNetV4-Conv-S. All five accuracy pairs of both
-models are identical to `sel_<model>.json`. The regenerated percentile-99.9 graphs of both models and the regenerated
-percentile-99.99 graph of FastViT-T8 have the same SHA-256 as the released `models/onnx/<model>_int8_best.onnx`. For FastViT-T8,
-the entropy method was not repeated, because the machine ran out of memory (16 GB).
+**Re-run on 2026-12-23.** All five released `models/onnx/*_int8_best.onnx` graphs were regenerated with these scripts and have the
+same SHA-256 as the released files. The accuracy pairs of MobileNetV3-Small, MobileNetV4-Conv-S and MobileOne-S0 are identical to
+`sel_<model>.json` for every method. The scoring was not repeated for all methods on the other six models: the entropy and
+percentile calibration of FastViT-T8, EfficientNet-Lite0 and RepViT-M0.9 can need more than 8 GB, so run one model at a time.
