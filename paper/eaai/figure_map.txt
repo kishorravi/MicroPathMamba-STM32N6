@@ -25,5 +25,4 @@ Figure_S16.pdf fig17_int8_quantisation.pdf
 Figure_S17.png fig_tool_c.png
 Figure_S18.png fig_tool_d.png
 Figure_S19.png fig_tool_e.png
-Figure_S20.png fig_tool_f.png
-Figure_S21.png fig_colab_run.png
+Figure_S20.png fig_tool_f_eaai.png

@@ -275,7 +275,7 @@ def claims(eaai=False):
         A = ("abstract", [
             ("a {}-million-parameter network", [params(NOKD)]),
             ("[nine]-class colorectal", [len(np.unique(Y))]),
-            ("Training used {} public image patches; testing used {} patches", [100000, len(Y)]),
+            ("Training and validation used {} public image patches; testing used {} patches", [100000, len(Y)]),
             ("([one] fold and seed)", [1]),
             ("prevents {}-bit quantization", [8]),
             ("compiles with {}% of its epochs", [tb(NOKD, "npu_epochs_pct")]),

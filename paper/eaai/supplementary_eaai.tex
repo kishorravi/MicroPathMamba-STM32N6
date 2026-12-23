@@ -37,7 +37,7 @@ Optimizer and schedule & AdamW, learning rate $3\times10^{-4}$, weight decay 0.0
 Regularization and augmentation & Label smoothing 0.1; random resized crop (scale 0.8--1), horizontal/vertical flips, $90^\circ$ rotations, mild colour jitter \\
 Input & $224\times224$, ImageNet mean/std normalization; all backbones ImageNet-1k initialized (MicroPathMamba-tiny: from scratch) \\
 Distillation & $\tau=4$, $\alpha=0.7$, teacher MambaVision-T (same fold and seed) \\
-Export & ONNX opset 17, static $1\times3\times224\times224$, re-parameterisable branches folded (\texttt{timm} \texttt{reparameterize\_model}) \\
+Export & ONNX opset 17, static $1\times3\times224\times224$, re-parameterizable branches folded (\texttt{timm} \texttt{reparameterize\_model}) \\
 Quantization & ONNX Runtime static PTQ, QDQ format, INT8 per-channel weights, INT8 per-tensor activations; 512 calibration patches from the fold-0 training part. Uniform recipe: MinMax. Best-practical recipe: MinMax, percentile (99.9 / 99.99, 128 patches) or entropy (128 patches), chosen per model on 1\,080 fold-0 validation patches \\
 All-INT8 decay & \texttt{export\_onnx.py --decay-mode linear}, \texttt{quantize\_onnx.py --npu-decay} (exponent range pinned to $[0,\ln 510]$) \\
 Deployment toolchain & ST Edge AI Core 4.0.1-20581 (\texttt{stedgeai analyze}, STM32N6570-DK memory pool); ST Edge AI Core 4.1.0 (ST Model Bench, board farm) \\
@@ -90,7 +90,7 @@ Figs.~\ref{fig:fig01_class_distribution}--\ref{fig:fig07_roc_pr_curves} and Tabl
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth,height=0.355\textheight,keepaspectratio]{Figure_S8.pdf}
-\caption{Paired accuracy difference of every model relative to the distilled student on the same 7,180 held-out patches (fold-0/seed-1 models), with 95\% paired-bootstrap CI and Holm-corrected exact McNemar significance (* p<.05, ** p<.01, *** p<.001).}\label{fig:fig13_paired_differences_forest}
+\caption{Paired accuracy difference of every model relative to the distilled student on the same 7\,180 held-out patches (fold-0/seed-1 models), with 95\% paired-bootstrap CI and Holm-corrected exact McNemar significance (* $p<0.05$, ** $p<0.01$, *** $p<0.001$).}\label{fig:fig13_paired_differences_forest}
 \end{figure}
 
 \begin{figure}[!htbp]\centering
@@ -246,43 +246,37 @@ MicroPathMamba (KD) & 94.85 & 96.86 & 98.11 & 98.92 & 0.0097 \\
 \end{figure}
 
 \clearpage
-\section{Tools used for training and on-board measurements}
-Figs.~\ref{fig:tool_screens}--\ref{fig:tool_screens5} are screenshots of the tools.
+\section{Tools used for the on-board measurements}
+Figs.~\ref{fig:tool_screens}--\ref{fig:tool_screens4} are screenshots of the tools.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=6.50in]{Figure_S17.png}
-\caption{Tools used for the on-board measurements (1/5). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed). Account details were removed from all screenshots.}
+\caption{Tools used for the on-board measurements (1/4). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed). Account details were removed from all screenshots.}
 \label{fig:tool_screens}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=5.47in]{Figure_S18.png}
-\caption{Tools used (2/5). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
+\caption{Tools used (2/4). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
 \label{fig:tool_screens2}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=5.55in]{Figure_S19.png}
-\caption{Tools used (3/5). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
+\caption{Tools used (3/4). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
 \label{fig:tool_screens3}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=5.75in]{Figure_S20.png}
-\caption{Tools used (4/5). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
+\includegraphics[width=3.9in]{Figure_S20.png}
+\caption{Tools used (4/4). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
 \label{fig:tool_screens4}
 \end{figure}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=4.04in]{Figure_S21.png}
-\caption{Tools used (5/5). Google Colab notebook used to train Swin-T and ResNet-50 on an NVIDIA A100 GPU with the same script and recipe as the Kaggle runs.}
-\label{fig:tool_screens5}
-\end{figure}
 
 \section{Provenance of reported numbers}
 Table~\ref{tab:provenance} traces each table and figure to its data, seed, environment, model file and script. Table and figure numbers without an ``S'' refer to the main text.
@@ -312,12 +306,12 @@ Item & D & Seed & E & M & Script & Status \\
 \raggedright Table~\ref{tab:extperclass}: Sensitivity and specificity per class & D1 & 1 & E1 & C & {\raggedright \path{stain_tables.py}, \path{check_numbers.py}\par} & Recomputed \\
 \raggedright Table~8: Multi-fold and multi-seed runs, mixer ablations & D2 & 1, 2, 3 & E5 & C & {\raggedright \path{train_pack.py}, \path{ablation_int8.sh}, \path{build_interim_table.py}\par} & Recomputed \\
 \raggedright Table~\ref{tab:selective}: Selective prediction & D1 & 1 & E1 & C & {\raggedright \path{check_numbers.py}\par} & Recomputed \\
-\raggedright supp. tables: Full metrics, calibration, paired tests, student per class & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}, \path{check_numbers.py}\par} & Recomputed \\
-\raggedright supp. INT8: INT8 agreement table & D1 & 1 & E2 & O & {\raggedright \path{make_figures.py}, \path{check_numbers.py}\par} & Recomputed \\
-\raggedright supp. complexity: Parameters, GMACs, ONNX nodes & D3 & -- & E2 & N & {\raggedright \path{model_figures.py}, \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Repository tables: Full metrics, calibration, paired tests, student per class & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}, \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Repository table: INT8 agreement table & D1 & 1 & E2 & O & {\raggedright \path{make_figures.py}, \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Repository table: Parameters, GMACs, ONNX nodes & D3 & -- & E2 & N & {\raggedright \path{model_figures.py}, \path{check_numbers.py}\par} & Recomputed \\
 \raggedright Data figures: Figures drawn from predictions and histories & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}\par} & Source file \\
 \raggedright Model figures: Architecture, equivalence, operator figures & D3 & -- & E6 & N & {\raggedright \path{arch_diagram.py}, \path{model_figures.py}\par} & Source file \\
-\raggedright Screenshots: Model Bench and Colab screenshots & D3 & -- & E4 & N & {\raggedright manual captures\par} & Source file \\
+\raggedright Screenshots: Model Bench and compiler report & D3 & -- & E4 & N & {\raggedright manual captures\par} & Source file \\
 \raggedright Numbers in prose: Abstract, highlights, conclusion, text & D1, D2 & 1 to 3 & E1, E2, E4, E5 & C & {\raggedright \path{check_prose.py}\par} & Recomputed \\
 \bottomrule
 \end{longtable}
@@ -325,7 +319,7 @@ Item & D & Seed & E & M & Script & Status \\
 
 \noindent\textbf{Codes.}
 \begin{description}\setlength{\itemsep}{0pt}
-\item[D1] Fold 0 of make\_folds.py (stratified 3-fold, seed 123, patch level) on NCT-CRC-HE-100K for training and validation; all 7,180 CRC-VAL-HE-7K patches for testing.
+\item[D1] Fold 0 of make\_folds.py (stratified 3-fold, seed 123, patch level) on NCT-CRC-HE-100K for training and validation; all 7\,180 CRC-VAL-HE-7K patches for testing.
 \item[D2] As D1, but folds 0 to 2 of the same split are used as listed in interim/final\_grid\_results.md.
 \item[D3] No image data: the compiled graph only.
 \item[E1] Training: Kaggle T4 (Swin-T and ResNet-50: Colab A100), Python 3.13 image (digest sha256:fc720c15545e of kaggle-private-byod/python). Library versions: see Table~\ref{tab:repro}.

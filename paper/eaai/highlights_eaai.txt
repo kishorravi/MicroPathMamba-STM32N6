@@ -1,6 +1,6 @@
 Highlights
 - Off-the-shelf Vision Mamba backbones fail to deploy on the STM32N6 NPU.
 - A matrix-form selective scan compiles for the NPU and fits on-chip RAM.
-- MicroPathMamba reaches 96.07% INT8 accuracy on held-out CRC-VAL-HE-7K patients.
+- MicroPathMamba reaches 96.07% INT8 accuracy on held-out CRC-VAL-HE-7K patches.
 - Trained INT8 model runs in 29.07 ms on a real STM32N6570-DK board.
 - Well-calibrated lightweight CNNs match it; distillation did not help.
