@@ -50,6 +50,8 @@ def main():
     ap.add_argument("--onnx", action="append", default=[], help="name=graph.onnx")
     ap.add_argument("--no-ort-opt", action="store_true", help="disable ONNX Runtime graph optimisations")
     ap.add_argument("--stride", type=int, default=1, help="use every n-th tile (smoke test)")
+    ap.add_argument("--strict", action="store_true", help="only the six classes of the primary endpoint")
+    ap.add_argument("--bf16", action="store_true", help="bfloat16 autocast on the CPU (large models)")
     ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--threads", type=int, default=0)
     a = ap.parse_args()
@@ -57,6 +59,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     data, labels, names = tiles(a.root, a.view, out / f"tiles_{a.view}.npy")
     idx = np.arange(0, len(labels), a.stride)
+    if a.strict:
+        idx = idx[np.isin(labels[idx], ["ADI", "LYM", "MUC", "MUS", "NOR", "TUM"])]
     if a.threads:
         torch.set_num_threads(a.threads)
     mean, std = torch.tensor(MEAN).view(3, 1, 1), torch.tensor(STD).view(3, 1, 1)
@@ -80,6 +84,11 @@ def main():
         m.load_state_dict(torch.load(path, map_location="cpu"))
         dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         m.to(dev).eval()
+        if a.bf16:
+            def fn(x):
+                with torch.autocast("cpu", dtype=torch.bfloat16):
+                    return m(x).float()
+            return a.bs, fn
         return a.bs, lambda x: m(x.to(dev)).float().cpu()
 
     for kind, spec in [("pt", s) for s in a.model] + [("onnx", s) for s in a.onnx]:

@@ -149,3 +149,18 @@ models, before and after, and with the stain and sharpness steps. This is an est
 - Sharpness: at most 0.7 points at the training scale; sharpening enlarged tiles costs 7 to 16 points.
 - Scale, stain and sharpness together give less than scale alone for all three networks on both sets.
 - By the rule above only scale counts as a contributor that a correction removes in every case; Macenko on TCGA counts only at the wrong scale.
+
+## Second addendum: all trained models (written on 2026-12-23 before scoring them)
+
+Models with a fold-0, seed-1 checkpoint that were not tested yet: MambaVision-T, -T2 and -S, ConvNeXt V2-T, EfficientViT-B1, MobileNetV4-Conv-M,
+and Swin-T and ResNet-50 if their checkpoints can be obtained. VMamba-T was never trained and has no accuracy to test. No retraining; no
+setting is chosen on external tiles; the same decoding, resizing and normalisation for every model.
+
+- **Primary:** strict six-class macro-F1 at the original scale (whole tile resized to 224 px), Stanford and TCGA.
+- **Sensitivity:** the same at the training scale. TCGA is reported separately because 0.25 um/px is an estimate.
+- **Also reported:** change through scale matching, precision and recall per class, confusion matrices, INT8 where a graph exists.
+- **Questions, all descriptive with one run per model:** do all models lose accuracy; do all gain from scale matching; does the student recover more
+  or less than the CNNs; does MambaVision hold up better than the smaller networks; does INT8 make the loss worse. Paired bootstrap intervals
+  over tiles are given; they do not include the variation between training runs.
+- **Several seeds:** only where checkpoints exist (student, CNN ablation, EfficientNet-Lite0, MobileNetV4-Conv-S, RepViT-M0.9). The larger models have one run.
+- **Numerics:** the larger models run in bfloat16 on the CPU. Before use, predictions on CRC-VAL-HE-7K are compared with the saved FP32 predictions.
