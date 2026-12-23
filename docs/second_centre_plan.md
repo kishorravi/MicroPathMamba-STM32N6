@@ -92,6 +92,9 @@ Made while the tests ran (2026-12-23), after the first Stanford scores had been 
    repeated runs of the three lightweight baselines on the Stanford tiles.
 7. H3 (few labels) was not run: it needs GPU training that has not been agreed. The Holm correction therefore covers the
    two H2 tests only. With four comparisons the conclusion would be the same.
+8. Added after the results, descriptive only: per-class errors at both scales, and the colour and sharpness of a sample
+   of tiles (`scripts/domain_shift_tables.py`). Deviation 1 gives the resolution for all tiles; the authors state it
+   for Stanford only, so for the TCGA tiles 0.25 um/px is an assumption.
 
 ## Results
 

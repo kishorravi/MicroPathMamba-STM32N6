@@ -180,6 +180,7 @@ def main():
     macro["gainMin"], macro["gainMax"] = num(min(gain)), num(max(gain))
     macro["gainStu"] = num(diff(A, "stanford_scale", "stanford"))
     macro["scaleDropStu"] = num(diff(A, "crc7k_six", "stanford_scale"))
+    macro["stanDropStuAbs"] = num(diff(A, "crc7k_six", "stanford"))
     for k, tag in (("stanford", "Stan"), ("stanford_scale", "Scale"), ("tcga", "Tcga"), ("H2 occ25", "OccA"), ("H2 occ50", "OccB")):
         x = next((y for y in h if y["test"] == k), None)
         for w, c in (("Stu", "student"), ("Cnn", "cnn")):
