@@ -1,0 +1,292 @@
+{
+  "args": {
+    "models": [
+      "micropathmamba_b1",
+      "micropathmamba_n4",
+      "micropathmamba_n8",
+      "micropathmamba_n32",
+      "micropathmamba_h2"
+    ],
+    "data": "/kaggle/input/datasets/imrankhan77/nct-crc-he-100k/NCT-CRC-HE-100K",
+    "ext": "/kaggle/input/datasets/imrankhan77/crc-val-he-7k/CRC-VAL-HE-7K",
+    "folds": "folds.csv",
+    "fold": 0,
+    "seed": 3,
+    "epochs": 30,
+    "bs": 64,
+    "lr": 0.0003,
+    "wd": 0.05,
+    "img": 224,
+    "patience": 8,
+    "select": "loss",
+    "ls": 0.1,
+    "workers": 2,
+    "no_pretrained": false,
+    "out": "/kaggle/working/runs_v2",
+    "suffix": "",
+    "limit_train": 0,
+    "limit_val": 0,
+    "deadline": 1797898659.0,
+    "channels_last": 1,
+    "log_every": 200,
+    "model": "micropathmamba_n32",
+    "pack": [
+      "micropathmamba_b1",
+      "micropathmamba_n4",
+      "micropathmamba_n8",
+      "micropathmamba_n32",
+      "micropathmamba_h2"
+    ],
+    "teacher": null
+  },
+  "internal_cv": {
+    "accuracy": 0.9980500389992201,
+    "balanced_accuracy": 0.9980685258161694,
+    "precision_macro": 0.9980263769442013,
+    "recall_macro": 0.9980685258161694,
+    "f1_macro": 0.9980471306778473,
+    "f1_weighted": 0.998050697633004,
+    "specificity_macro": 0.999755869910898,
+    "mcc": 0.9977994037601833,
+    "kappa": 0.9977993307666453,
+    "auc_macro_ovr": 0.9999937968995342,
+    "ece": 0.08611016927819286,
+    "per_class_f1": {
+      "ADI": 0.9999,
+      "BACK": 1.0,
+      "DEB": 0.9974,
+      "LYM": 0.9999,
+      "MUC": 0.9978,
+      "MUS": 0.9982,
+      "NORM": 0.9985,
+      "STR": 0.9931,
+      "TUM": 0.9977
+    },
+    "confusion_matrix": [
+      [
+        3469,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3522,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        3829,
+        0,
+        0,
+        0,
+        0,
+        8,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        3851,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2960,
+        0,
+        0,
+        2,
+        3
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        4501,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2914,
+        3,
+        2
+      ],
+      [
+        1,
+        0,
+        6,
+        0,
+        5,
+        4,
+        0,
+        3462,
+        4
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        5,
+        4761
+      ]
+    ]
+  },
+  "external_7k": {
+    "accuracy": 0.9633704735376044,
+    "balanced_accuracy": 0.950511410661617,
+    "precision_macro": 0.9507421033106161,
+    "recall_macro": 0.950511410661617,
+    "f1_macro": 0.949293196408672,
+    "f1_weighted": 0.9628925964967237,
+    "specificity_macro": 0.9954998394196861,
+    "mcc": 0.9580523850854545,
+    "kappa": 0.957919977494807,
+    "auc_macro_ovr": 0.9963253948605926,
+    "ece": 0.07432836674382098,
+    "per_class_f1": {
+      "ADI": 0.981,
+      "BACK": 0.9988,
+      "DEB": 0.963,
+      "LYM": 0.9821,
+      "MUC": 0.9817,
+      "MUS": 0.8703,
+      "NORM": 0.9799,
+      "STR": 0.8063,
+      "TUM": 0.9806
+    },
+    "confusion_matrix": [
+      [
+        1291,
+        0,
+        1,
+        17,
+        4,
+        25,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        845,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        338,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        632,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1020,
+        3,
+        6,
+        0,
+        5
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        15,
+        540,
+        0,
+        34,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        730,
+        0,
+        11
+      ],
+      [
+        0,
+        0,
+        14,
+        0,
+        2,
+        79,
+        6,
+        308,
+        12
+      ],
+      [
+        0,
+        0,
+        7,
+        4,
+        2,
+        1,
+        6,
+        0,
+        1213
+      ]
+    ]
+  }
+}

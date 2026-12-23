@@ -1,15 +1,17 @@
 """Recompute the manuscript's table values from the saved predictions and report every mismatch.
 
-python scripts/check_numbers.py --runs <runs dir> --int8 <int8 metrics dir> [--out provenance/check_report.md]
+python scripts/check_numbers.py [--stain <stain dir>] [--out provenance/check_report.md]
 
-<runs dir>/<model>/f0_s1/{ext_preds,val_preds}.npz are written by train.py; <int8 dir>/<name>/preds.npz by
-evaluate.py. Neither is stored in the repository (see provenance/PROVENANCE.md for their SHA-256).
+Reads predictions/ (see predictions/README.md): fold0_seed1/<model>/f0_s1/{ext_preds,val_preds}.npz written by
+train.py, and onnx/<name>/preds.npz written by evaluate.py. --stain is the unpacked release asset
+stain_predictions_all.zip; without it the stain table is compared with the summary CSV. Exits with status 1 on a mismatch.
 A cell matches when the recomputed value rounds to the printed one.
 """
 import argparse
 import csv
 import json
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -133,8 +135,9 @@ def check_interim(r, src):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", required=True)
-    ap.add_argument("--int8", required=True)
+    ap.add_argument("--runs", default=ROOT / "predictions/fold0_seed1")
+    ap.add_argument("--int8", default=ROOT / "predictions/onnx")
+    ap.add_argument("--stain", help="folder with <model>/<condition>.npz and labels.npy")
     ap.add_argument("--out")
     a = ap.parse_args()
     ext, val, r = {}, {}, Report()
@@ -234,6 +237,10 @@ def main():
         z = np.load(f)
         return z["probs"].argmax(1), z["labels"]
 
+    def onnx_probs(name):
+        p = np.load(Path(a.int8) / name / "preds.npz")["probs"].astype(np.float64)
+        return p / p.sum(1, keepdims=True)
+
     def names(m):
         if m == "micropathmamba":
             return "micropathmamba_fp32", "student_nokd_int8"
@@ -241,35 +248,63 @@ def main():
             return f"{STUDENT}_fp32", "student_int8"
         return f"{m}_fp32", f"{m}_int8"
 
-    # FastViT-T8: its saved prediction files do not belong to the released model, so INT8 comes from the host metrics
-    # JSON (confirmed by float_qdq_check_2026-12-23.json) and FP32 from the training run
-    tc = json.loads((ROOT / "stm32/tierC_int8_host_2026-12-19.json").read_text())
-    fv_int8 = 100 * tc["models"]["fastvit_t8"]["int8"]["accuracy"]
     for table in ("tierC", "supp_int8"):
         for m, c in rows(table):
             fp, q = (onnx(n) for n in names(m))
             if fp is None or q is None:
                 r.skipped.append(f"{table}: {m} (no prediction file)")
                 continue
-            a_fp = acc[m] if table == "supp_int8" or m == "fastvit_t8" else 100 * (fp[0] == fp[1]).mean()
-            a_q = fv_int8 if m == "fastvit_t8" else 100 * (q[0] == q[1]).mean()
+            a_fp = acc[m] if table == "supp_int8" else 100 * (fp[0] == fp[1]).mean()
+            a_q = 100 * (q[0] == q[1]).mean()
             r.cell(table, m, "FP32 acc", c[1], a_fp)
             r.cell(table, m, "INT8 acc", c[2], a_q)
             r.cell(table, m, "delta", c[3], a_q - a_fp)
-
-    # best-practical calibration (no prediction files saved, so checked against the metrics JSON)
-    src = ROOT / "provenance"
+            if table == "supp_int8":
+                r.cell(table, m, "INT8 F1", c[4], skm.f1_score(y, q[0], average="macro"))
+                r.cell(table, m, "INT8 MCC", c[5], skm.matthews_corrcoef(y, q[0]))
+                r.cell(table, m, "agreement", c[6], 100 * (ext[m][0].argmax(1) == q[0]).mean())
+            else:
+                r.cell(table, m, "INT8 MCC", c[4], skm.matthews_corrcoef(y, q[0]))
+                r.cell(table, m, "INT8 AUC", c[5], skm.roc_auc_score(y, onnx_probs(names(m)[1]), multi_class="ovr"))
+    for line in (ROOT / "paper/tables/tierC.tex").read_text().splitlines():
+        if "all-INT8 decay" in line:                 # not in MODELS: these graphs have their own files
+            c = [clean(x) for x in line.replace("\\\\", "").split("&")]
+            m, qn = ("micropathmamba", "student_nokd_int8_npudecay") if "no KD" in c[0] else (STUDENT, "student_int8_npudecay")
+            fp, q = onnx(f"{m}_lin_fp32"), onnx(qn)
+            a_fp, a_q = 100 * (fp[0] == fp[1]).mean(), 100 * (q[0] == q[1]).mean()
+            for col, x in ((1, a_fp), (2, a_q), (3, a_q - a_fp), (4, skm.matthews_corrcoef(y, q[0])),
+                           (5, skm.roc_auc_score(y, onnx_probs(qn), multi_class="ovr"))):
+                r.cell("tierC", qn, f"col {col}", c[col], x)
     for m, c in rows("tierC_fairq"):
-        f = src / "int8" / f"best_{m}_metrics.json"
-        if f.exists():
-            d = json.loads(f.read_text())
-            r.cell("tierC_fairq", m, "best-practical acc", c[5], 100 * d["accuracy"])
-            r.cell("tierC_fairq", m, "best-practical MCC", c[7], d["mcc"])
         fp, q = (onnx(n) for n in names(m))
-        if fp is not None and q is not None:
-            again = m == "fastvit_t8"
-            r.cell("tierC_fairq", m, "FP32 acc", c[1], acc[m] if again else 100 * (fp[0] == fp[1]).mean())
-            r.cell("tierC_fairq", m, "uniform INT8 acc", c[2], fv_int8 if again else 100 * (q[0] == q[1]).mean())
+        best = q if "MinMax" in c[4] else onnx(f"{m}_int8_best")     # MinMax picks have no separate file
+        if best is None:
+            r.bad.append(("tierC_fairq", m, "prediction file", c[5], "missing"))
+            continue
+        a_fp, a_q, a_b = (100 * (p == t).mean() for p, t in (fp, q, best))
+        for col, x in ((1, a_fp), (2, a_q), (3, a_q - a_fp), (5, a_b), (6, a_b - a_fp), (7, skm.matthews_corrcoef(y, best[0]))):
+            r.cell("tierC_fairq", m, f"col {col}", c[col], x)
+
+    # parameters, GMACs, graph size
+    src = ROOT / "provenance"
+    with open(src / "complexity/model_complexity.csv") as fh:
+        cx = {x["model"]: x for x in csv.DictReader(fh)}
+    for m, c in rows("tierA"):
+        if m in cx:                                  # MambaVision: values of the original authors, not recomputed
+            r.cell("tierA_complexity", m, "params", c[1], float(cx[m]["params_M"]))
+            r.cell("tierA_complexity", m, "GMACs", c[2], float(cx[m]["gmacs"]))
+    for m, c in rows("supp_model_complexity"):
+        for col, k in ((1, "params_M"), (2, "gmacs"), (3, "onnx_nodes")):
+            if cx[m][k]:
+                r.cell("supp_model_complexity", m, k, c[col], float(cx[m][k]))
+
+    # compiler analysis
+    with open(ROOT / "stm32/tierB_analyze/tierB_int8_small.csv") as fh:
+        tb = {x["model"][:-len("_int8")]: x for x in csv.DictReader(fh)}
+    for m, c in rows("tierB"):
+        if m in tb:
+            for col, k in ((2, "weights_MB"), (3, "activations_MB"), (5, "npu_epochs_pct")):
+                r.cell("tierB", m, k, c[col], float(tb[m][k]))
 
     # stain table against the robustness summary
     with open(src / "stain" / "stain_robustness_dF1_wide.csv") as fh:
@@ -279,16 +314,32 @@ def main():
     for m, c in rows("stain_robustness"):
         for i, k in enumerate(keys, 1):
             r.cell("stain_robustness", m, k, c[i], float(stain[m][k]))
+    if a.stain:                                      # and that summary against the per-image predictions
+        ys = np.load(Path(a.stain) / "labels.npy")
+        mf = lambda m, k: 100 * skm.f1_score(ys, np.load(Path(a.stain) / m / f"{k}.npz")["probs"].argmax(1), average="macro")  # noqa: E731, E501
+        for m, x in stain.items():
+            base_f1 = mf(m, "clean")
+            r.cell("stain_summary", m, "clean", x["clean_macro_f1"], base_f1)
+            for k in keys[1:-1]:
+                r.cell("stain_summary", m, k, x[k], mf(m, k) - base_f1)
 
     # board latency against the pooled Model Bench sessions
     with open(src / "board" / "baselines_trained_pooled_2026-12-20.csv") as fh:
         base = {x["model"]: x for x in csv.DictReader(fh)}
+    with open(src / "board/archonly_modelbench_2026-12-19.csv") as fh:
+        arch = {x["model"].replace("-S", "-Conv-S").replace("-M", "-Conv-M") if "V4" in x["model"] else x["model"]: x
+                for x in csv.DictReader(fh)}
+    alias = {"MobileNetV3-Small": "MobileNetV3-S", "MicroPathMamba-CNN (no SSM)": "MicroPathMamba-CNN (ablation)",
+             "MicroPathMamba (all-INT8 decay)": "MicroPathMamba"}
     pooled = json.loads((ROOT / "stm32/board_repeated/pooled_latency.json").read_text())
     for line in (ROOT / "paper/tables/tierC_board.tex").read_text().splitlines():
         if "&" not in line:
             continue
         c = [clean(x).replace("\\,", "").replace("\\", "") for x in line.split("&")]
         name = re.sub(r"\^\{.*?\}", "", c[0]).strip()
+        x = arch.get(alias.get(name, name))
+        if x and "&" in line and re.match(r"[\d.]+", c[2]):
+            r.cell("tierC_board", name, "arch-only latency", re.match(r"[\d.]+", c[2])[0], float(x["latency_ms"]))
         b = base.get(name) or base.get(name.replace("MicroPathMamba-CNN (no SSM)", "MicroPathMamba-CNN"))
         if b is None and name.startswith("MicroPathMamba ("):
             tag = "all-INT8" if "all-INT8" in name else "FP32 decay"
@@ -317,6 +368,7 @@ def main():
     print(out)
     if a.out:
         Path(a.out).write_text(out)
+    sys.exit(1 if r.bad else 0)
 
 
 if __name__ == "__main__":

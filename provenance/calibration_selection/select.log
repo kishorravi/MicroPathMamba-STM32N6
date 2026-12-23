@@ -1,0 +1,203 @@
+mobilenetv3_s minmax (np.float64(41.2), np.float64(42.13))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 142
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+mobilenetv3_s pct999 (np.float64(96.67), np.float64(86.39))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 142
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+mobilenetv3_s pct9999 (np.float64(90.74), np.float64(84.63))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 142
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+mobilenetv3_s entropy (np.float64(46.94), np.float64(46.57))
+mobilenetv4_s minmax (np.float64(85.0), np.float64(76.3))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+mobilenetv4_s pct999 (np.float64(99.54), np.float64(93.15))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+mobilenetv4_s pct9999 (np.float64(98.61), np.float64(89.26))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+mobilenetv4_s entropy (np.float64(96.2), np.float64(89.44))
+repvit_m0_9 minmax (np.float64(11.57), np.float64(11.39))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 280
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+repvit_m0_9 pct999 (np.float64(99.35), np.float64(93.33))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 280
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+repvit_m0_9 pct9999 (np.float64(85.65), np.float64(76.85))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 280
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+repvit_m0_9 entropy (np.float64(13.98), np.float64(13.15))
+efficientnet_lite0 minmax (np.float64(99.81), np.float64(95.0))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 95
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+efficientnet_lite0 pct999 (np.float64(99.81), np.float64(95.19))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 95
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+efficientnet_lite0 pct9999 (np.float64(99.81), np.float64(95.0))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 95
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+efficientnet_lite0 entropy (np.float64(99.81), np.float64(95.19))
+mobileone_s0 minmax (np.float64(99.44), np.float64(89.81))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+mobileone_s0 pct999 (np.float64(99.72), np.float64(91.57))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+mobileone_s0 pct9999 (np.float64(99.91), np.float64(92.41))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+mobileone_s0 entropy (np.float64(99.54), np.float64(89.26))
+fastvit_t8 minmax (np.float64(96.67), np.float64(91.76))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 138
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+fastvit_t8 pct999 (np.float64(99.91), np.float64(94.72))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 138
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+fastvit_t8 pct9999 (np.float64(99.91), np.float64(89.07))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 138
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+fastvit_t8 entropy (np.float64(99.17), np.float64(92.78))
+micropathmamba_cnn minmax (np.float64(99.72), np.float64(93.15))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 103
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+micropathmamba_cnn pct999 (np.float64(99.72), np.float64(93.06))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 103
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+micropathmamba_cnn pct9999 (np.float64(99.72), np.float64(93.15))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 103
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+micropathmamba_cnn entropy (np.float64(99.72), np.float64(93.43))
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba minmax (np.float64(99.91), np.float64(95.19))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 191
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba pct999 (np.float64(99.81), np.float64(94.91))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 191
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba pct9999 (np.float64(99.81), np.float64(94.81))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 191
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba entropy (np.float64(99.81), np.float64(94.91))
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba_kd-mambavision_t minmax (np.float64(99.91), np.float64(94.63))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 191
+Number of histogram bins : 2048
+Percentile : (0.09999999999999432,99.9)
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba_kd-mambavision_t pct999 (np.float64(99.91), np.float64(94.81))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 191
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba_kd-mambavision_t pct9999 (np.float64(99.91), np.float64(94.54))
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 191
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'ssm.1.norm2.weight' with rank 1
+micropathmamba_kd-mambavision_t entropy (np.float64(99.91), np.float64(94.72))

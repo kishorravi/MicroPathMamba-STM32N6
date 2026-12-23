@@ -114,12 +114,46 @@ def save_json(obj, path):
     Path(path).write_text(json.dumps(obj, indent=2))
 
 
+def load_folds(path: str | Path, data: str | Path | None = None) -> pd.DataFrame:
+    """Read a fold file (.csv or .csv.gz). Paths that do not exist here are re-rooted to <data>/<CLASS>/<file>.
+
+    provenance/folds/folds.csv.gz holds the paths of the training machine, so pass --data to use it elsewhere.
+    """
+    df = pd.read_csv(path)
+    if data is not None and not Path(df.path[0]).exists():
+        df["path"] = [str(Path(data, *p.replace("\\", "/").split("/")[-2:])) for p in df.path]
+        missing = [p for p in df.path if not Path(p).exists()]
+        if missing:
+            raise FileNotFoundError(f"{len(missing)} files of {path} are not in {data}, e.g. {missing[0]}")
+    return df
+
+
+def git_info() -> dict:
+    """Commit and working-tree status of the code behind a run (untracked files are listed, not counted as dirty)."""
+    import subprocess
+
+    def git(*cmd):
+        return subprocess.run(["git", "-C", str(Path(__file__).resolve().parent), *cmd], capture_output=True,
+                              text=True, timeout=30, check=True).stdout
+    try:
+        status = git("status", "--porcelain").splitlines()
+        changed = [x for x in status if not x.startswith("??")]
+        info = {"commit": git("rev-parse", "HEAD").strip(), "dirty": bool(changed), "changed_files": changed,
+                "untracked_files": [x[3:] for x in status if x.startswith("??")]}
+        if changed:                              # enough to rebuild the exact code from the commit
+            info["diff"] = git("diff", "HEAD")
+        return info
+    except Exception as e:                       # no git, or not a clone: say so instead of guessing
+        return {"commit": None, "dirty": None, "error": repr(e)}
+
+
 def environment_info() -> dict:
-    """Software and hardware versions behind a run; train.py saves this as env.json next to metrics.json."""
+    """Code version, software and hardware behind a run; saved as env.json next to metrics.json."""
     import platform
     import subprocess
     import sys
-    info = {"python": platform.python_version(), "platform": platform.platform(),
+    info = {"git": git_info(), "argv": sys.argv,
+            "python": platform.python_version(), "platform": platform.platform(),
             "torch": torch.__version__, "cuda": torch.version.cuda,
             "cudnn": torch.backends.cudnn.version() if torch.backends.cudnn.is_available() else None,
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}
