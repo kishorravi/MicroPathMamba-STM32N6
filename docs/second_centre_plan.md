@@ -73,4 +73,13 @@ it is significant the other way, and the contribution stays what it is: a deploy
 
 ## Deviations
 
-None so far.
+Made on 2026-12-23 after downloading the tiles and checking file counts and sizes, before any prediction:
+
+1. The tiles are published at 0.25 um/px, 256 px (64 um), so none can fill 224 px at 0.5 um/px. As planned, the primary
+   analysis resizes the tile to 224 px, a 1.75x magnification mismatch with training (compare the zoom condition of
+   the simulated stain test). Added as a sensitivity analysis: the tile at the training scale (128 px, mirrored to 224 px).
+2. The authors distribute only stain-normalised tiles. "As published" is therefore already normalised, and the
+   separate Macenko analysis is dropped.
+3. Added as a second test set, secondary: the same authors' CURATED-TCGA-CRC-HE-VAL-20K (20 000 tiles from TCGA, several
+   US centres), with the same mapping and endpoints.
+4. No slide identifiers are published, so confidence intervals are over tiles and too narrow, as foreseen.
