@@ -1,0 +1,7 @@
+model,macro_f1,lo,hi,minus_micropathmamba,d_lo,d_hi
+micropathmamba,76.751,76.095,77.444,0.0,0.0,0.0
+micropathmamba_cnn,81.682,81.089,82.245,4.932,4.342,5.556
+micropathmamba_cnn_f2_s3,80.582,79.941,81.212,3.831,3.23,4.446
+micropathmamba_f2_s3,81.412,80.747,81.992,4.661,4.027,5.218
+micropathmamba_kd-mambavision_t,72.084,71.372,72.807,-4.667,-5.271,-4.074
+micropathmamba_tiny,70.188,69.557,70.872,-6.563,-7.328,-5.768

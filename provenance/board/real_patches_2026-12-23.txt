@@ -1,0 +1,79 @@
+Model Bench, STM32N6570-DK, ST Edge AI Core 4.1.0-20732, default Neural-ART profile, random inputs seed=42 range (0,1)
+(np.random.seed(42); np.random.rand(N, 32))
+
+run 1  12:10:19  student_nokd_real64_p0_a  n=30  run id d952e8ff-db32-4ef6-871b-ed6e4ac60e63
+  44.260 ms (44.155/44.405/0.053)  flash 7823.4 KB  RAM 1472.0 KB  MACC 322.97M
+  logits rmse 0.063046493 mae 0.043444909 l2r 0.043719903 mean -0.011016 std 0.062192 snr 27.344315 cos 0.999227
+  hit    rmse 19064.628906250 mae 9845.283203125 l2r 0.999972939 mean -9844.097656 std 16605.580078 cos 0.534513
+
+run 2  12:22:55  student_nokd_real64_p0_b  n=30
+  44.245 ms (44.162/44.327/0.046)  flash 7823.4 KB  RAM 1472.0 KB
+  logits rmse 0.065075867 mae 0.047323924 l2r 0.044442568 mean -0.012258 std 0.064030 snr 27.195282 cos 0.999181
+  hit    rmse 20240.765625000 mae 11086.566406250 l2r 0.999972939 mean -11085.321289 std 17224.808594 cos 0.547708
+
+run 3  12:23:06  student_nokd_real64_p1_a  n=30
+  44.257 ms (44.167/44.343/0.044)  flash 7823.4 KB  RAM 1472.0 KB
+  logits rmse 0.047748707 mae 0.036540274 l2r 0.032684542 mean -0.004112 std 0.047660 snr 29.821732 cos 0.999551
+  hit    rmse 9705.267578125 mae 2506.611083984 l2r 0.999973416 mean -2504.950928 std 9536.721680 cos 0.258198
+
+run 4  12:23:17  cnn_real64_p0_a  n=30
+  32.129 ms (32.121/32.216/0.016)  flash 7357.5 KB  RAM 1470.1 KB  MACC 300.62M
+  logits rmse 0.021907976 mae 0.010075544 l2r 0.014002921 mean 0.000160 std 0.021948 snr 37.080421 cos 0.999902
+  hit    rmse 19858.398437500 mae 10243.823242188 l2r 0.999974072 mean -10242.639648 std 17303.906250 cos 0.533922
+
+run 5  12:23:29  student_nokd_real64_p0_a  n=100  (batch 100 accepted)
+  44.253 ms (44.146/44.340/0.050)  flash 7823.4 KB  RAM 1472.0 KB
+  inputs (100, 32) min/max=[0.000012, 0.999718] mean/std=[0.499094, 0.291107]
+  logits rmse 0.068880200 mae 0.048363496 l2r 0.047778297 mean -0.009775 std 0.068221 snr 26.551846 cos 0.999000
+  hit    rmse 19279.443359375 mae 10226.959960938 l2r 0.999972463 mean -10225.768555 std 16426.468750 cos 0.541371
+
+run 6  12:37:58  student_pred32_p0  n=100  FAILED at "Generating sources" (stedgeai analyze)
+  INTERNAL ERROR: Exported ONNX could be malformed since ONNX shape inference fails
+  (warnings: farm_max/farm_d/farm_g/farm_a, ssm Abs/Neg outputs, pred, pred_reshape_out_0493 "is not quantized")
+  local onnx strict shape inference passes; pred = Gather(farm_eye[9,9], ArgMax(logits, axis=1, keepdims=0))
+
+run 7  13:04:32  student_relu_p0  n=100
+  44.123 ms (43.989/44.250/0.050)  flash 7816.0 KB  RAM 1472.0 KB  MACC 322.97M
+  inputs (100, 32) min/max=[0.000012, 0.999718] mean/std=[0.499094, 0.291107]
+  logits acc n.a.    rmse 0.068880200  mae 0.048363496 l2r 0.047778297 mean -0.009775 std 0.068221  snr 26.551846  nse 0.997436  cos 0.999000
+  pred   acc 100.00% rmse 28.993560791 mae 5.128555775 l2r 0.993892014 mean -5.128556 std 28.552240 snr -38.788456 nse -8500.876953 cos 0.538615
+  N*9*rmse^2/2 = 378,282 (not a whole count: pred values are not 0/1 on the board), but pred acc = 100.00% (argmax board == argmax host, all 100)
+
+==== Relu "pred" builds, batch 100 (ST Edge AI Core 4.1.0-20732, default Neural-ART profile, STM32N6570-DK) ====
+All inputs: I[1]: (100, 32)/float32, min/max=[0.000012, 0.999718], mean/std=[0.499094, 0.291107]  (np.random.seed(42); rand(100,32))
+ST legend: "acc  : Accuracy (class, axis=-1)"  -> argmax(board pred) == argmax(host pred)
+Columns: Output acc rmse mae l2r mean std snr nse cos tensor
+
+student_relu_p0  run id 582af636-1ee9-417a-894b-7d756da77629  13:04:32  n=100
+  44.123 ms by sample (43.989/44.250/0.050)  flash 7816.0 KB  RAM 1472.0 KB  MACC 322.97M
+  X-cross #1   n.a.      0.068880200    0.048363496   0.047778297   -0.009775   0.068221    26.551846    0.997436       0.999000   logits
+  X-cross #2   100.00%   28.993560791   5.128555775   0.993892014   -5.128556   28.552240   -38.788456   -8500.876953   0.538615   pred
+
+student_relu_p1  run id b06385d1-4918-41b0-b685-6b0241b6be35  13:18:41  n=100
+  44.127 ms by sample (44.006/44.297/0.058)  flash 7816.0 KB  RAM 1472.0 KB  MACC 322.97M
+  X-cross #1   n.a.      0.059656091    0.043057010   0.040884286   -0.012289   0.058409    27.922125    0.998146       0.999334   logits
+  X-cross #2   100.00%   26.095615387   4.079833508   0.993982017   -4.079834   25.789049   -37.873775   -6886.264648   0.478899   pred
+
+student_relu_p2  run id cd227d4c-bc3e-44eb-8911-b3e96a2981cc  13:18:51  n=100
+  44.122 ms by sample (44.016/44.256/0.047)  flash 7816.0 KB  RAM 1472.0 KB  MACC 322.97M
+  X-cross #1   n.a.      0.048600450    0.035958420   0.033313401   -0.006493   0.048191    29.682653    0.998766       0.999575   logits
+  X-cross #2   100.00%   24.853425980   3.704166651   0.993968308   -3.704167   24.589506   -37.450150   -6246.182617   0.457756   pred
+
+student_relu_p3  run id f59403e1-f4ef-4300-aa7c-4295c2d8876a  13:19:02  n=100
+  44.152 ms by sample (44.035/44.305/0.051)  flash 7816.0 KB  RAM 1472.0 KB  MACC 322.97M
+  X-cross #1   n.a.      0.086322919    0.052622650   0.059039850   -0.008821   0.085919    24.669592    0.996033       0.998332   logits
+  X-cross #2   100.00%   28.992496490   5.272944927   0.993729472   -5.272945   28.524815   -38.788139   -8500.251953   0.552822   pred
+
+cnn_relu_p0  run id 41d319d3-9ad3-441d-ae29-1cb9634c320e  13:19:13  n=100
+  32.076 ms by sample (32.070/32.155/0.008)  flash 7350.1 KB  RAM 1470.0 KB  MACC 300.62M
+  X-cross #1   n.a.      0.024920115    0.011586876   0.015888913   -0.000216   0.024933    35.979572    0.999691       0.999874   logits
+  X-cross #2   100.00%   29.222829819   5.063000202   0.994067192   -5.063000   28.796898   -38.856873   -8635.867188   0.527340   pred
+
+cnn_relu_p1  run id c727dec4-bb0e-496b-bc63-877374316543  13:19:24  n=100
+  32.081 ms by sample (32.075/32.159/0.008)  flash 7350.1 KB  RAM 1470.0 KB  MACC 300.62M
+  X-cross #1   n.a.      0.031657811    0.015665069   0.020310774   0.000264    0.031674    33.830387    0.999491       0.999795   logits
+  X-cross #2   100.00%   24.259366989   3.771222353   0.993580699   -3.771222   23.977772   -37.240013   -5951.104980   0.475520   pred
+
+student_equal_p0  run id 9dee2603-1a5e-41ac-b1a4-6645d35b3b95  13:16:08  FAILED (launched before the skip note arrived; not investigated)
+Earlier run ids: student_pred32_p0 failed 12:37:58; student_nokd_real64_p0_a n=30 d952e8ff-db32-4ef6-871b-ed6e4ac60e63
+Note: pred rmse is not consistent with 0/1 values (N*9*rmse^2/2 is ~2.6e5-3.8e5), so board pred magnitudes are off-scale; class agreement comes from ST's acc field.

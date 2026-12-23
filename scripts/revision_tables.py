@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
+from sklearn.metrics import f1_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -82,8 +84,7 @@ def main():
         b = boots.get("stanford")
         iv = f" ({b.lo[m]:.1f}--{b.hi[m]:.1f})" if b is not None and m in b.index else ""
         int8 = "--" if q is None else num(r["stanford_int8"])
-        tint8 = "--" if q is None or (r["tcga_int8"] is None and m not in (A, B, "micropathmamba_kd-mambavision_t",
-                                                                            "mobilenetv3_s")) else num(r["tcga_int8"])
+        tint8 = "--" if q is None or m not in (A, B, "micropathmamba_kd-mambavision_t") else num(r["tcga_int8"])
         body.append(f"{name} & {r['crc7k_six']:.1f} & {num(r['stanford'])}{iv} & "
                     f"{sgn(None if r['stanford'] is None else r['stanford'] - r['crc7k_six'])} & {int8} & "
                     f"{num(r['stanford_ext'])} & {num(r['stanford_scale'])} & {num(r['tcga'])} & {tint8} \\\\")
@@ -111,27 +112,81 @@ def main():
         macro[f"dStan{tag}"] = PEND if x is None else (f"{x[f'minus_{A}']:+.1f} points (95\\% CI {x.d_lo:+.1f} to {x.d_hi:+.1f})"
                                                        .replace("+", "$+$").replace("-", "$-$"))
 
-    # H1 and H2
-    h = []
-    for k in ("stanford", "tcga"):
-        d, run = a.res / k / "resize", []
+    # H1 and H2: per-run macro-F1 printed by colab/report.py (packed_runs.csv: set, run, model, macro_f1), and local files
+    runs = pd.read_csv(prov / "packed_runs.csv") if (prov / "packed_runs.csv").exists() else pd.DataFrame(
+        columns=["set", "run", "model", "macro_f1"])
+    got = {(r.set, r.run, r.model): r.macro_f1 for r in runs.itertuples()}
+    for k, d in (("stanford", "stanford/resize"), ("stanford_scale", "stanford/scale"), ("tcga", "tcga/resize")):
         for r in RUNS:
-            s = [metrics(d / f"{m}_{r}.npz") for m in (A, B)]
-            if all(s):
-                run.append((r, s[0]["macro_f1"], s[1]["macro_f1"]))
-        if run:
-            pd.DataFrame(run, columns=["run", A, B]).round(3).to_csv(prov / f"{k}_paired_runs.csv", index=False)
-        if len(run) >= 5:
-            h.append({**paired([x[1] - x[2] for x in run], k), "student": np.mean([x[1] for x in run]), "cnn": np.mean([x[2] for x in run])})
-    if a.occ:
-        from second_centre_stats import h2, pairs  # noqa: F401
-        h += h2(a.occ).to_dict("records")
+            for m in (A, B, "efficientnet_lite0", "mobilenetv4_s", "repvit_m0_9"):
+                e = metrics(a.res / d / f"{m}_{r}.npz")
+                if e:
+                    got[k, r, m] = e["macro_f1"]
+    for lv in ("occ00", "occ25", "occ50"):
+        for r in RUNS:
+            for m in (A, B):
+                f = a.occ and a.occ / lv / f"{m}_{r}.npz"
+                if f and f.exists():
+                    z = np.load(f)
+                    got[lv, r, m] = 100 * f1_score(z["labels"], z["probs"].argmax(1), average="macro")
+    pd.DataFrame([(*k, round(x, 3)) for k, x in sorted(got.items())], columns=["set", "run", "model", "macro_f1"]).to_csv(
+        prov / "packed_runs.csv", index=False)
+
+    def both(k):
+        return [r for r in RUNS if (k, r, A) in got and (k, r, B) in got]
+
+    h = []
+    for k in ("stanford", "stanford_scale", "tcga"):
+        if len(both(k)) >= 5:
+            s, c = (np.array([got[k, r, m] for r in both(k)]) for m in (A, B))
+            h.append({**paired(s - c, k), "student": s.mean(), "student_sd": s.std(ddof=1), "cnn": c.mean(),
+                      "cnn_sd": c.std(ddof=1), "wins": int((s > c).sum())})
+    full = [r for r in both("occ00") if r in both("occ25") and r in both("occ50")]
+    for lv in ("occ25", "occ50"):
+        if len(full) >= 5:
+            s, c = (np.array([got["occ00", r, m] - got[lv, r, m] for r in full]) for m in (A, B))
+            h.append({**paired(c - s, f"H2 {lv}"), "student": s.mean(), "student_sd": s.std(ddof=1), "cnn": c.mean(),
+                      "cnn_sd": c.std(ddof=1), "wins": int((s < c).sum())})
     if h:
         pd.DataFrame(h).round(4).to_csv(prov / "tests.csv", index=False)
-    for k, tag in (("stanford", "hOneStan"), ("tcga", "hOneTcga"), ("H2 occ25", "hTwoA"), ("H2 occ50", "hTwoB")):
+    for k, tag in (("stanford", "hOneStan"), ("stanford_scale", "hOneScale"), ("tcga", "hOneTcga"), ("H2 occ25", "hTwoA"), ("H2 occ50", "hTwoB")):
         x = next((y for y in h if y["test"] == k), None)
         macro[tag] = PEND if x is None else (f"{x['mean_diff']:+.2f} points (95\\% CI {x['ci95_lo']:+.2f} to {x['ci95_hi']:+.2f}, "
                                              f"$p={x['p']:.2g}$, {x['pairs']} pairs)").replace("+", "$+$").replace(" -", " $-$").replace("(-", "($-$")
+        macro[tag] = "$-$" + macro[tag][1:] if macro[tag][0] == "-" else macro[tag]
+    # mean and sample SD of the paired multi-seed runs, on the runs that every model of the row's set has
+    five = [("efficientnet_lite0", "EfficientNet-Lite0"), ("mobilenetv4_s", "MobileNetV4-Conv-S"), ("repvit_m0_9", "RepViT-M0.9"),
+            (B, "MicroPathMamba-CNN (no SSM)"), (A, r"\textbf{MicroPathMamba}")]
+    sets, lines, multi = ("stanford", "stanford_scale", "tcga"), [], []
+    for m, name in five:
+        cells = []
+        for k in sets:
+            rs = [r for r in both(k) if all((k, r, q) in got for q, _ in five)]
+            rs = rs if len(rs) >= 5 else both(k)
+            x = np.array([got[k, r, m] for r in rs if (k, r, m) in got])
+            y = np.array([got[k, r, A] for r in rs if (k, r, m) in got])
+            ok = len(x) >= 5
+            multi.append({"set": k, "model": m, "runs": len(x), "mean": x.mean() if ok else None, "sd": x.std(ddof=1) if ok else None,
+                          "minus_student": (x - y).mean() if ok else None, "p": stats.ttest_rel(x, y).pvalue if ok and m != A else None})
+            cells.append(f"{x.mean():.1f} $\\pm$ {x.std(ddof=1):.1f} & " + ("--" if m == A else f"${(x - y).mean():+.1f}$") if ok
+                         else ("-- & --" if k == "stanford_scale" and m not in (A, B) else PEND + " & " + PEND))
+        lines.append(f"{name} & " + " & ".join(cells) + r" \\")
+    pd.DataFrame(multi).round(4).to_csv(prov / "multi_seed_summary.csv", index=False)
+    n5 = {k: next(x["runs"] for x in multi if x["set"] == k and x["model"] == A) for k in sets}
+    macro["msRunsNote"] = f"{n5['stanford']}, {n5['stanford_scale']} and {n5['tcga']} runs per model in the three sets. "
+    macro["msTable"] = "%\n" + "\n".join(lines) + "\n"
+    gain = [v(m, "stanford_scale") - v(m, "stanford") for m, _, _ in MODELS if v(m, "stanford_scale") is not None]
+    macro["gainMin"], macro["gainMax"] = num(min(gain)), num(max(gain))
+    macro["gainStu"] = num(diff(A, "stanford_scale", "stanford"))
+    macro["scaleDropStu"] = num(diff(A, "crc7k_six", "stanford_scale"))
+    for k, tag in (("stanford", "Stan"), ("stanford_scale", "Scale"), ("tcga", "Tcga"), ("H2 occ25", "OccA"), ("H2 occ50", "OccB")):
+        x = next((y for y in h if y["test"] == k), None)
+        for w, c in (("Stu", "student"), ("Cnn", "cnn")):
+            macro[f"ms{tag}{w}"] = PEND if x is None else f"{x[c]:.1f}"
+        macro[f"ms{tag}N"] = PEND if x is None else str(x["pairs"])
+        macro[f"ms{tag}Wins"] = PEND if x is None else str(x["wins"])
+    ps = sorted(y["p"] for y in h if y["test"].startswith("H2"))
+    macro["holmTwo"] = num(max(min(1, 2 * ps[0]), ps[1]), "{:.2f}") if len(ps) == 2 else PEND
     out = ROOT / "paper/revision/generated.tex"
     out.write_text("% Written by scripts/revision_tables.py; do not edit.\n"
                    "\\newcommand{\\pend}{\\textcolor{red}{[pending]}}\n"

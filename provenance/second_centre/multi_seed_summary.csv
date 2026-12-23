@@ -1,0 +1,16 @@
+set,model,runs,mean,sd,minus_student,p
+stanford,efficientnet_lite0,1,,,,
+stanford_scale,efficientnet_lite0,0,,,,
+tcga,efficientnet_lite0,0,,,,
+stanford,mobilenetv4_s,1,,,,
+stanford_scale,mobilenetv4_s,0,,,,
+tcga,mobilenetv4_s,0,,,,
+stanford,repvit_m0_9,1,,,,
+stanford_scale,repvit_m0_9,0,,,,
+tcga,repvit_m0_9,0,,,,
+stanford,micropathmamba_cnn,8,78.7433,2.0739,1.187,0.21
+stanford_scale,micropathmamba_cnn,7,88.2389,1.3994,0.2214,0.7807
+tcga,micropathmamba_cnn,8,81.6688,1.1341,2.6472,0.0564
+stanford,micropathmamba,8,77.5563,2.6234,0.0,
+stanford_scale,micropathmamba,7,88.0174,1.9308,0.0,
+tcga,micropathmamba,8,79.0216,2.9008,0.0,
