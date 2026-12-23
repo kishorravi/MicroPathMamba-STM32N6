@@ -1,23 +1,29 @@
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lccccc}
+\begin{tabular}{lrrrcrrrr}
 \toprule
-Model & Seed 1 & Seed 2 & Mean & $\Delta$ vs.\ student & Board (ms) \\
+\multicolumn{9}{l}{\emph{(a) Three folds $\times$ three seeds (9 runs per model)}} \\
+Model & & & Fold 0 & Fold 1 & Fold 2 & Mean $\pm$ SD & $\Delta$ vs.\ student & Board (ms) \\
 \midrule
-\textbf{MicroPathMamba (student)} & 95.10 & 95.68 & 95.39 & -- & 29.07$^{a}$ \\
+\textbf{MicroPathMamba (student)} & & & 95.52 & 94.66 & 95.06 & 95.08 $\pm$ 0.65 & -- & 29.07$^{a}$ \\
+MicroPathMamba-CNN (no SSM blocks) & & & 95.27 & 94.91 & 94.69 & 94.96 $\pm$ 0.48 & $-$0.12 & 17.07$^{a}$ \\
+EfficientNet-Lite0 & & & 95.94 & 95.95 & 95.07 & 95.66 $\pm$ 0.77 & +0.58 & 22.85$^{a}$ \\
+MobileNetV4-Conv-S & & & 95.57 & 95.04 & 95.56 & 95.39 $\pm$ 0.46 & +0.31 & 10.78$^{a}$ \\
+RepViT-M0.9 & & & 95.15 & 94.81 & 95.66 & 95.20 $\pm$ 0.51 & +0.12 & 29.93$^{a}$ \\
 \midrule
-MicroPathMamba-CNN (no SSM blocks) & 95.38 & 94.69 & 95.04 & $-$0.35 & 17.07$^{a}$ \\
-EfficientNet-Lite0 & 96.04 & 95.82 & 95.93 & +0.54 & 22.85$^{a}$ \\
-MobileNetV4-Conv-S & 95.60 & 96.02 & 95.81 & +0.42 & 10.78$^{a}$ \\
-RepViT-M0.9 & 95.07 & 95.52 & 95.30 & $-$0.09 & 29.93$^{a}$ \\
+\multicolumn{9}{l}{\emph{(b) SSD-mixer ablations, fold~0, seeds 1--3 (3 runs per variant)}} \\
+Variant & Params (M) & MMACs & INT8 dec.\ FP & INT8 all & Seeds 1/2/3 & Mean $\pm$ SD & $\Delta$ vs.\ student & Board (ms) \\
 \midrule
-One SSM block & 95.64 & 96.35 & 96.00 & +0.61 & 22.98 \\
-State size $N=4$ & 95.10 & 95.45 & 95.28 & $-$0.11 & 28.93 \\
-State size $N=8$ & 95.39 & 96.77 & 96.08 & +0.69 & 28.89 \\
-State size $N=32$ & 95.14 & 96.17 & 95.66 & +0.27 & 29.29 \\
-2 heads & 95.60 & 96.75 & 96.18 & +0.79 & 24.35 \\
-8 heads & 94.67 & 95.67 & 95.17 & $-$0.22 & 37.23 \\
-Causal (forward-only) scan & 96.04 & 94.89 & 95.47 & +0.08 & 29.32 \\
-No decay mask (decay $=1$) & 95.54 & 95.81 & 95.68 & +0.29 & 20.52 \\
-Softmax attention in the mixer slot & 95.28 & 95.61 & 95.45 & +0.06 & 20.77 \\
+\textbf{Student (2 blocks, $N=16$, 4 heads, bidir.)} & 2.349 & 306.2 & 83.01 & 82.59 & 95.10/95.68/95.77 & 95.52 $\pm$ 0.36 & -- & 29.07$^{a}$ \\
+\midrule
+No SSM blocks (CNN) & 1.918 & 284.4 & 91.42 & n/a & 95.38/94.69/95.75 & 95.27 $\pm$ 0.54 & $-$0.24 & 17.07$^{a}$ \\
+One SSM block & 2.134 & 295.3 & 90.13 & 90.11 & 95.64/96.35/94.14 & 95.38 $\pm$ 1.13 & $-$0.14 & 22.98 \\
+State size $N=4$ & 2.341 & 305.8 & 87.49 & 87.45 & 95.10/95.45/95.18 & 95.24 $\pm$ 0.18 & $-$0.27 & 28.93 \\
+State size $N=8$ & 2.344 & 305.9 & 91.75 & 91.75 & 95.39/96.77/95.61 & 95.92 $\pm$ 0.74 & +0.41 & 28.89 \\
+State size $N=32$ & 2.359 & 306.8 & 93.73 & 93.84 & 95.14/96.17/96.34 & 95.88 $\pm$ 0.65 & +0.37 & 29.29 \\
+2 heads & 2.348 & 306.2 & 90.74 & 90.75 & 95.60/96.75/94.58 & 95.65 $\pm$ 1.09 & +0.13 & 24.35 \\
+8 heads & 2.350 & 306.3 & 91.98 & 91.85 & 94.67/95.67/95.82 & 95.39 $\pm$ 0.63 & $-$0.13 & 37.23 \\
+Causal (forward-only) scan & 2.349 & 306.2 & 72.63 & 71.95 & 96.05/94.89/95.27 & 95.40 $\pm$ 0.59 & $-$0.12 & 29.32 \\
+No decay mask (decay $=1$) & 2.349 & 306.2 & 91.16 & n/a & 95.54/95.81/95.82 & 95.72 $\pm$ 0.16 & +0.21 & 20.52 \\
+Softmax attention in the mixer slot & 2.379 & 307.9 & 91.21 & n/a & 95.28/95.61/95.11 & 95.33 $\pm$ 0.26 & $-$0.18 & 20.77 \\
 \bottomrule
 \end{tabular}}

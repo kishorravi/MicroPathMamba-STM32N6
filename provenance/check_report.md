@@ -18,4 +18,5 @@ Written by `scripts/check_numbers.py`. A cell matches when the recomputed value 
 | tierC_fairq | 28 | 0 |
 | stain_robustness | 110 | 0 |
 | tierC_board | 20 | 0 |
-| interim_seeds | 42 | 0 |
+| interim_grid | 29 | 0 |
+| interim_ablation | 84 | 0 |

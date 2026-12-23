@@ -18,7 +18,7 @@ OUT = ROOT / "provenance"
 SPLITS = {
     "D1": "Fold 0 of make_folds.py (stratified 3-fold, seed 123, patch level) on NCT-CRC-HE-100K for training and "
           "validation; all 7,180 CRC-VAL-HE-7K patches for testing",
-    "D2": "As D1, but folds 0 to 2 are used as listed in the interim files",
+    "D2": "As D1, but folds 0 to 2 of the same split are used as listed in interim/final_grid_results.md",
     "D3": "No image data: the compiled graph only",
 }
 ENVS = {
@@ -27,7 +27,10 @@ ENVS = {
     "E2": "Host evaluation and quantization: PyTorch 2.16.0, timm 1.0.32, ONNX 1.24.0, ONNX Runtime 1.29.0",
     "E3": "ST Edge AI Core 4.0.1, stedgeai analyze",
     "E4": "ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK",
-    "E5": "Interim training: Colab L4 and Kaggle, train_pack.py. Per-run env.json files are not in the repository",
+    "E5": "Multi-seed training with train_pack.py: Colab L4 (PyTorch 2.14.1+cu130, timm 1.0.32; env.json in "
+          "interim/run_records/env_colab_l4.json; runs before commit ee5d7e4 wrote no env.json, see interim/run_records/README.md) "
+          "and Kaggle T4 x2 (PyTorch 2.11.0+cu130, timm 1.0.30; interim/run_records/kaggle/*/env.json). INT8 of the "
+          "ablations: Kaggle CPU, ablation_int8.sh",
     "E6": "Environment NOT RECORDED",
     "E7": "FastViT-T8 re-run: Kaggle CPU, ONNX Runtime 1.29.0, torch 2.11.0, torchvision 0.26.0, Pillow 13.0.0",
 }
@@ -69,9 +72,9 @@ ROWS = [
      "stain/*.csv", SRC, "Per-image predictions are not in the repository; library versions not recorded"),
     ("tab:extperclass", "Sensitivity and specificity per class", "D1", "1", "E1", "C",
      "stain_tables.py; check_numbers.py", "test predictions", OK, ""),
-    ("tab:interim", "Interim seeds and ablations", "D2", "1, 2", "E5", "C", "train_pack.py",
-     "interim/*.md", GAP, "Source is a transcription of the run metrics; the metrics.json and env.json files are "
-     "not in the repository; train_pack.py is on another branch. Latency column: board sessions (E4)"),
+    ("tab:interim", "Multi-fold and multi-seed runs, mixer ablations", "D2", "1, 2, 3", "E5", "C", "train_pack.py; ablation_int8.sh; build_interim_table.py",
+     "interim/final_grid_results.md; interim/run_records/", OK, "Recomputed by check_numbers.py from the per-run accuracies in "
+     "final_grid_results.md, which interim/run_records/ ties to the run metrics. train_pack.py and ablation_int8.sh are in PR 13 of the code repository. Latency column: board sessions (E4)"),
     ("tab:selective", "Selective prediction", "D1", "1", "E1", "C", "check_numbers.py", "test predictions", OK, ""),
     ("supp. tables", "Full metrics, calibration, paired tests, student per class", "D1", "1", "E1", "C",
      "make_figures.py; check_numbers.py", "test predictions", OK, "Bootstrap intervals are not recomputed"),

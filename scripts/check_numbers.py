@@ -88,6 +88,49 @@ class Report:
             self.bad.append((table, model, column, printed, f"{value:.6g}"))
 
 
+def check_interim(r, src):
+    """tab:interim: panel (a) 3 folds x 3 seeds, panel (b) fold 0 x 3 seeds, against provenance/interim/final_grid_results.md."""
+    text = (src / "interim" / "final_grid_results.md").read_text()
+    def table(head):
+        out = {}
+        for line in text.split(head)[1].split("\n## ")[0].splitlines():
+            c = [x.strip() for x in line.split("|")[1:-1]]
+            if len(c) > 2 and re.match(r"[\d.]+$", c[1]):
+                out[c[0]] = np.array([float(x) for x in c[1:]])
+        return out
+    grid, f0 = table("## Three folds x three seeds"), table("## Fold 0, seeds 1-3")
+    int8 = {}
+    if "## INT8" in text:
+        for line in text.split("## INT8")[1].splitlines():
+            c = [x.strip() for x in line.split("|")[1:-1]]
+            if len(c) == 3 and c[0] not in ("Variant", "---"):
+                int8[c[0]] = [float(x) if re.match(r"[\d.]+$", x) else None for x in c[1:]]
+    printed = [[clean(x) for x in line.rstrip("\\ ").split("&")]
+               for line in (ROOT / "paper/tables/interim_seeds.tex").read_text().splitlines()
+               if line.count("&") == 8 and re.search(r"\d\.\d\d \$\\pm", line)]
+    assert len(printed) == len(grid) + len(f0), "interim table and source have different row counts"
+    ref_g, ref_f = next(iter(grid.values())), next(iter(f0.values()))
+    for c, (name, v) in zip(printed[:len(grid)], grid.items()):
+        for i in range(3):
+            r.cell("interim_grid", name, f"fold {i}", c[3 + i], v[3 * i:3 * i + 3].mean() + 1e-9)
+        mu, sd = c[6].split("\\pm")
+        r.cell("interim_grid", name, "mean", mu, v.mean() + 1e-9)
+        r.cell("interim_grid", name, "SD", sd, v.std(ddof=1) + 1e-9)
+        if name != next(iter(grid)):
+            r.cell("interim_grid", name, "delta", c[7].replace("+", ""), (v - ref_g).mean() + 1e-9)
+    for c, (name, v) in zip(printed[len(grid):], f0.items()):
+        for i, x in enumerate(c[5].split("/")):
+            r.cell("interim_ablation", name, f"seed {i + 1}", x, v[i] + 1e-9)
+        mu, sd = c[6].split("\\pm")
+        r.cell("interim_ablation", name, "mean", mu, v.mean() + 1e-9)
+        r.cell("interim_ablation", name, "SD", sd, v.std(ddof=1) + 1e-9)
+        if name != next(iter(f0)):
+            r.cell("interim_ablation", name, "delta", c[7].replace("+", ""), (v - ref_f).mean() + 1e-9)
+        for col, val, what in ((3, int8.get(name, [None, None])[0], "INT8 decay FP"), (4, int8.get(name, [None, None])[1], "INT8 all")):
+            if val is not None:
+                r.cell("interim_ablation", name, what, c[col], val + 1e-9)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True)
@@ -257,23 +300,8 @@ def main():
             if k in b:
                 r.cell("tierC_board", name, k, c[col], float(b[k]))
 
-    # interim table against the transcribed seed 1 / seed 2 results
-    seeds = {}
-    for line in (src / "interim" / "seed2_fold0_results.md").read_text().split("## Pack A")[0].splitlines():
-        c = [x.strip() for x in line.split("|")[1:-1]]
-        if len(c) == 4 and re.match(r"[\d.]+$", c[1]):
-            seeds[c[0]] = (float(c[1]), float(c[2]))
-    printed = []
-    for line in (ROOT / "paper/tables/interim_seeds.tex").read_text().splitlines():
-        c = [clean(x) for x in line.split("&")]
-        if len(c) == 6 and re.match(r"[\d.]+$", c[1]):
-            printed.append(c)
-    assert len(printed) == len(seeds), "interim table and source have different row counts"
-    base_mean = np.mean(next(iter(seeds.values())))
-    for c, (name, (s1, s2)) in zip(printed, seeds.items()):
-        r.cell("interim_seeds", name, "seed 1", c[1], s1)
-        r.cell("interim_seeds", name, "seed 2", c[2], s2)
-        r.cell("interim_seeds", name, "mean", c[3], (s1 + s2) / 2 + 1e-9)
+    # multi-fold / multi-seed table (tab:interim) against the per-run source file
+    check_interim(r, src)
 
     text = ["# Recomputation check", "",
             "Written by `scripts/check_numbers.py`. A cell matches when the recomputed value rounds to the printed one.",
