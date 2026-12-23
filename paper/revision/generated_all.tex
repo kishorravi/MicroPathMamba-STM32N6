@@ -1,14 +1,14 @@
 % Written by scripts/all_models_tables.py; do not edit.
 \newcommand{\amPrimary}{%
-MambaVision-T & 97.6 & 67.2 (66.4--68.0) & $-$30.4 & -- & -- \\
-MambaVision-T2 & 98.3 & -- & -- & -- & -- \\
-MambaVision-S & 97.7 & -- & -- & -- & -- \\
-Swin-T & 96.2 & -- & -- & -- & -- \\
-EfficientViT-B1 & 97.3 & -- & -- & -- & -- \\
+MambaVision-T & 97.6 & 67.2 (66.4--68.0) & $-$30.4 & 64.3 (63.8--65.1) & $-$33.2 \\
+MambaVision-T2 & 98.3 & 77.6 (76.8--78.2) & $-$20.7 & 77.3 (76.7--78.0) & $-$21.0 \\
+MambaVision-S & 97.7 & 75.3 (74.6--76.0) & $-$22.5 & 82.9 (82.4--83.5) & $-$14.9 \\
+Swin-T & 96.2 & 77.7 (77.1--78.2) & $-$18.5 & 81.9 (81.3--82.5) & $-$14.3 \\
+EfficientViT-B1 & 97.3 & 83.2 (82.6--83.7) & $-$14.0 & 85.1 (84.7--85.6) & $-$12.1 \\
 \midrule
-ConvNeXt V2-T & 97.6 & -- & -- & -- & -- \\
-ResNet-50 & 96.8 & -- & -- & -- & -- \\
-MobileNetV4-Conv-M & 93.2 & -- & -- & -- & -- \\
+ConvNeXt V2-T & 97.6 & 84.8 (84.3--85.3) & $-$12.8 & 84.2 (83.7--84.6) & $-$13.4 \\
+ResNet-50 & 96.8 & 79.4 (78.6--80.0) & $-$17.4 & 78.4 (77.8--79.2) & $-$18.4 \\
+MobileNetV4-Conv-M & 93.2 & 72.6 (71.9--73.4) & $-$20.6 & 75.4 (74.8--76.0) & $-$17.8 \\
 \midrule
 EfficientNet-Lite0 & 96.7 & 82.5 (81.9--83.1) & $-$14.2 & 79.9 (79.4--80.4) & $-$16.8 \\
 MobileNetV4-Conv-S & 96.9 & 81.9 (81.3--82.5) & $-$15.0 & 81.1 (80.6--81.7) & $-$15.8 \\
@@ -23,15 +23,15 @@ MicroPathMamba (KD) & 95.5 & 78.6 (77.9--79.2) & $-$17.0 & 72.1 (71.4--72.8) & $
 MicroPathMamba-tiny & 96.0 & 63.9 (63.0--64.5) & $-$32.2 & 70.2 (69.6--70.8) & $-$25.8 \\
 }
 \newcommand{\amScale}{%
-MambaVision-T & -- & -- & -- \\
-MambaVision-T2 & -- & -- & -- \\
-MambaVision-S & -- & -- & -- \\
-Swin-T & -- & -- & -- \\
-EfficientViT-B1 & -- & -- & -- \\
+MambaVision-T & 88.4 & $+$21.2 ($+$20.4 to $+$22.0) & $-$9.1 \\
+MambaVision-T2 & 91.1 & $+$13.5 ($+$12.6 to $+$14.3) & $-$7.2 \\
+MambaVision-S & 91.8 & $+$16.5 ($+$15.9 to $+$17.1) & $-$6.0 \\
+Swin-T & 90.9 & $+$13.2 ($+$12.6 to $+$13.9) & $-$5.3 \\
+EfficientViT-B1 & 91.8 & $+$8.6 ($+$8.1 to $+$9.2) & $-$5.5 \\
 \midrule
-ConvNeXt V2-T & -- & -- & -- \\
-ResNet-50 & -- & -- & -- \\
-MobileNetV4-Conv-M & -- & -- & -- \\
+ConvNeXt V2-T & 91.5 & $+$6.8 ($+$6.2 to $+$7.4) & $-$6.0 \\
+ResNet-50 & 91.9 & $+$12.4 ($+$11.8 to $+$13.2) & $-$5.0 \\
+MobileNetV4-Conv-M & 85.1 & $+$12.6 ($+$11.9 to $+$13.3) & $-$8.1 \\
 \midrule
 EfficientNet-Lite0 & 88.6 & $+$6.2 ($+$5.6 to $+$6.8) & $-$8.1 \\
 MobileNetV4-Conv-S & 90.0 & $+$8.1 ($+$7.6 to $+$8.8) & $-$6.9 \\
@@ -46,27 +46,27 @@ MicroPathMamba (KD) & 89.6 & $+$11.0 ($+$10.4 to $+$11.8) & $-$5.9 \\
 MicroPathMamba-tiny & 80.5 & $+$16.6 ($+$15.8 to $+$17.5) & $-$15.6 \\
 }
 \newcommand{\amScaleTcga}{%
-MambaVision-T & -- & -- & -- \\
-MambaVision-T2 & -- & -- & -- \\
-MambaVision-S & -- & -- & -- \\
-Swin-T & -- & -- & -- \\
-EfficientViT-B1 & -- & -- & -- \\
+MambaVision-T & 87.3 & $+$22.9 ($+$22.1 to $+$23.5) & $-$10.3 \\
+MambaVision-T2 & 92.6 & $+$15.3 ($+$14.7 to $+$15.9) & $-$5.7 \\
+MambaVision-S & 95.5 & $+$12.6 ($+$12.0 to $+$13.1) & $-$2.3 \\
+Swin-T & 90.9 & $+$9.0 ($+$8.4 to $+$9.4) & $-$5.3 \\
+EfficientViT-B1 & 92.3 & $+$7.1 ($+$6.6 to $+$7.7) & $-$5.0 \\
 \midrule
-ConvNeXt V2-T & -- & -- & -- \\
-ResNet-50 & -- & -- & -- \\
-MobileNetV4-Conv-M & -- & -- & -- \\
+ConvNeXt V2-T & 91.4 & $+$7.2 ($+$6.7 to $+$7.7) & $-$6.2 \\
+ResNet-50 & 92.6 & $+$14.2 ($+$13.4 to $+$14.7) & $-$4.3 \\
+MobileNetV4-Conv-M & 84.1 & $+$8.7 ($+$8.0 to $+$9.3) & $-$9.1 \\
 \midrule
 EfficientNet-Lite0 & 88.5 & $+$8.6 ($+$8.0 to $+$9.1) & $-$8.2 \\
-MobileNetV4-Conv-S & -- & -- & -- \\
-RepViT-M0.9 & -- & -- & -- \\
-FastViT-T8 & -- & -- & -- \\
-MobileNetV3-Small & -- & -- & -- \\
-MobileOne-S0 & -- & -- & -- \\
+MobileNetV4-Conv-S & 86.9 & $+$5.8 ($+$5.2 to $+$6.3) & $-$10.0 \\
+RepViT-M0.9 & 91.4 & $+$11.8 ($+$11.2 to $+$12.4) & $-$6.9 \\
+FastViT-T8 & 86.8 & $+$8.0 ($+$7.4 to $+$8.5) & $-$9.4 \\
+MobileNetV3-Small & 85.9 & $+$11.8 ($+$11.2 to $+$12.3) & $-$10.8 \\
+MobileOne-S0 & 86.5 & $+$16.9 ($+$16.2 to $+$17.5) & $-$8.9 \\
 \midrule
 MicroPathMamba-CNN (no SSM) & 88.9 & $+$7.2 ($+$6.7 to $+$7.8) & $-$6.4 \\
 \textbf{MicroPathMamba} (no KD) & 86.9 & $+$10.1 ($+$9.4 to $+$10.7) & $-$10.1 \\
-MicroPathMamba (KD) & -- & -- & -- \\
-MicroPathMamba-tiny & -- & -- & -- \\
+MicroPathMamba (KD) & 85.5 & $+$13.4 ($+$12.6 to $+$14.1) & $-$10.1 \\
+MicroPathMamba-tiny & 81.7 & $+$11.5 ($+$10.9 to $+$12.1) & $-$14.3 \\
 }
 \newcommand{\amInt}{%
 EfficientNet-Lite0 & 83.2 & $+$0.7 & -- & -- & -- & -- & -- & -- \\
@@ -81,14 +81,14 @@ MicroPathMamba (KD) & 80.5 & $+$1.9 & -- & -- & 73.8 & $+$1.8 & -- & -- \\
 }
 \newcommand{\amStanfordOrig}{%
 MambaVision-T & 85 & 99 & 79 & 99 & 73 & 63 & 98 & 54 & 78 & 17 & 52 & 95 \\
-MambaVision-T2 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-S & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Swin-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-EfficientViT-B1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MambaVision-T2 & 95 & 98 & 84 & 100 & 100 & 57 & 97 & 77 & 93 & 45 & 44 & 99 \\
+MambaVision-S & 84 & 100 & 79 & 100 & 96 & 56 & 96 & 83 & 81 & 63 & 27 & 98 \\
+Swin-T & 90 & 99 & 81 & 98 & 94 & 64 & 99 & 79 & 82 & 41 & 53 & 95 \\
+EfficientViT-B1 & 98 & 98 & 86 & 97 & 84 & 73 & 91 & 75 & 97 & 52 & 73 & 97 \\
 \midrule
-ConvNeXt V2-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-ResNet-50 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MobileNetV4-Conv-M & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ConvNeXt V2-T & 97 & 99 & 89 & 98 & 94 & 74 & 98 & 86 & 97 & 45 & 71 & 96 \\
+ResNet-50 & 97 & 99 & 88 & 92 & 93 & 61 & 91 & 70 & 96 & 42 & 64 & 98 \\
+MobileNetV4-Conv-M & 91 & 100 & 84 & 81 & 92 & 56 & 92 & 79 & 86 & 34 & 36 & 97 \\
 \midrule
 EfficientNet-Lite0 & 99 & 99 & 86 & 94 & 89 & 67 & 85 & 78 & 98 & 53 & 68 & 98 \\
 MobileNetV4-Conv-S & 96 & 99 & 80 & 99 & 88 & 73 & 97 & 82 & 95 & 52 & 54 & 97 \\
@@ -113,15 +113,15 @@ MicroPathMamba-CNN (no SSM), INT8 & 99 & 99 & 70 & 98 & 92 & 67 & 70 & 73 & 97 &
 MicroPathMamba (KD), INT8 & 99 & 99 & 84 & 99 & 81 & 68 & 91 & 59 & 97 & 52 & 73 & 92 \\
 }
 \newcommand{\amStanfordTrain}{%
-MambaVision-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-T2 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-S & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Swin-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-EfficientViT-B1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MambaVision-T & 97 & 96 & 89 & 98 & 90 & 97 & 98 & 98 & 95 & 46 & 93 & 84 \\
+MambaVision-T2 & 98 & 88 & 92 & 98 & 99 & 93 & 97 & 100 & 96 & 64 & 90 & 85 \\
+MambaVision-S & 97 & 97 & 88 & 99 & 99 & 85 & 97 & 100 & 95 & 78 & 80 & 94 \\
+Swin-T & 98 & 94 & 84 & 97 & 97 & 89 & 96 & 99 & 96 & 76 & 80 & 88 \\
+EfficientViT-B1 & 99 & 95 & 88 & 94 & 96 & 89 & 88 & 99 & 93 & 78 & 92 & 91 \\
 \midrule
-ConvNeXt V2-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-ResNet-50 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MobileNetV4-Conv-M & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ConvNeXt V2-T & 99 & 93 & 93 & 98 & 98 & 94 & 97 & 100 & 97 & 61 & 89 & 90 \\
+ResNet-50 & 100 & 98 & 92 & 90 & 95 & 90 & 85 & 97 & 99 & 72 & 92 & 98 \\
+MobileNetV4-Conv-M & 97 & 92 & 83 & 83 & 97 & 86 & 91 & 100 & 93 & 50 & 73 & 89 \\
 \midrule
 EfficientNet-Lite0 & 100 & 95 & 84 & 92 & 92 & 89 & 76 & 96 & 97 & 68 & 90 & 92 \\
 MobileNetV4-Conv-S & 98 & 98 & 86 & 97 & 97 & 90 & 97 & 99 & 94 & 61 & 81 & 92 \\
@@ -146,15 +146,15 @@ MicroPathMamba-CNN (no SSM), INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- &
 MicroPathMamba (KD), INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 }
 \newcommand{\amTcgaOrig}{%
-MambaVision-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-T2 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-S & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Swin-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-EfficientViT-B1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MambaVision-T & 94 & 100 & 85 & 100 & 76 & 60 & 85 & 31 & 92 & 5 & 82 & 90 \\
+MambaVision-T2 & 98 & 99 & 79 & 100 & 99 & 61 & 84 & 61 & 97 & 37 & 70 & 97 \\
+MambaVision-S & 95 & 99 & 86 & 100 & 98 & 62 & 83 & 71 & 94 & 71 & 64 & 96 \\
+Swin-T & 91 & 100 & 94 & 99 & 93 & 66 & 77 & 63 & 83 & 63 & 86 & 87 \\
+EfficientViT-B1 & 99 & 100 & 93 & 99 & 91 & 75 & 75 & 74 & 91 & 60 & 92 & 90 \\
 \midrule
-ConvNeXt V2-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-ResNet-50 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MobileNetV4-Conv-M & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ConvNeXt V2-T & 99 & 100 & 83 & 99 & 96 & 78 & 81 & 81 & 98 & 44 & 91 & 87 \\
+ResNet-50 & 97 & 100 & 93 & 99 & 96 & 63 & 71 & 53 & 96 & 41 & 90 & 90 \\
+MobileNetV4-Conv-M & 97 & 100 & 87 & 94 & 91 & 67 & 66 & 66 & 90 & 26 & 88 & 87 \\
 \midrule
 EfficientNet-Lite0 & 100 & 100 & 88 & 99 & 91 & 66 & 66 & 61 & 94 & 53 & 90 & 84 \\
 MobileNetV4-Conv-S & 99 & 100 & 90 & 100 & 88 & 72 & 81 & 69 & 91 & 41 & 90 & 83 \\
@@ -179,27 +179,27 @@ MicroPathMamba-CNN (no SSM), INT8 & 99 & 100 & 89 & 99 & 90 & 61 & 80 & 57 & 90 
 MicroPathMamba (KD), INT8 & 100 & 99 & 81 & 100 & 88 & 57 & 66 & 38 & 96 & 47 & 97 & 75 \\
 }
 \newcommand{\amTcgaTrain}{%
-MambaVision-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-T2 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MambaVision-S & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Swin-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-EfficientViT-B1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MambaVision-T & 99 & 98 & 93 & 100 & 92 & 99 & 93 & 98 & 97 & 30 & 98 & 89 \\
+MambaVision-T2 & 100 & 98 & 94 & 100 & 96 & 97 & 94 & 100 & 96 & 57 & 96 & 96 \\
+MambaVision-S & 100 & 99 & 96 & 100 & 98 & 91 & 95 & 99 & 99 & 85 & 90 & 97 \\
+Swin-T & 95 & 98 & 96 & 98 & 95 & 94 & 84 & 100 & 76 & 78 & 92 & 90 \\
+EfficientViT-B1 & 99 & 98 & 90 & 100 & 91 & 98 & 85 & 99 & 92 & 74 & 97 & 90 \\
 \midrule
-ConvNeXt V2-T & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-ResNet-50 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MobileNetV4-Conv-M & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ConvNeXt V2-T & 99 & 98 & 89 & 100 & 95 & 98 & 87 & 100 & 96 & 58 & 96 & 94 \\
+ResNet-50 & 100 & 100 & 98 & 100 & 95 & 97 & 88 & 98 & 96 & 59 & 98 & 94 \\
+MobileNetV4-Conv-M & 99 & 98 & 89 & 96 & 84 & 96 & 75 & 100 & 86 & 35 & 94 & 91 \\
 \midrule
 EfficientNet-Lite0 & 100 & 99 & 92 & 98 & 85 & 97 & 83 & 99 & 86 & 55 & 98 & 84 \\
-MobileNetV4-Conv-S & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-RepViT-M0.9 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-FastViT-T8 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MobileNetV3-Small & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MobileOne-S0 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MobileNetV4-Conv-S & 99 & 98 & 95 & 100 & 89 & 96 & 91 & 99 & 89 & 36 & 96 & 87 \\
+RepViT-M0.9 & 95 & 99 & 99 & 99 & 93 & 94 & 83 & 98 & 82 & 69 & 97 & 97 \\
+FastViT-T8 & 100 & 98 & 83 & 100 & 76 & 96 & 72 & 99 & 79 & 66 & 97 & 90 \\
+MobileNetV3-Small & 98 & 98 & 90 & 100 & 92 & 96 & 89 & 98 & 92 & 30 & 95 & 91 \\
+MobileOne-S0 & 98 & 99 & 85 & 98 & 89 & 97 & 85 & 97 & 87 & 42 & 99 & 86 \\
 \midrule
 MicroPathMamba-CNN (no SSM) & 100 & 98 & 88 & 99 & 83 & 97 & 87 & 100 & 82 & 59 & 98 & 89 \\
 \textbf{MicroPathMamba} (no KD) & 100 & 99 & 98 & 99 & 80 & 94 & 85 & 96 & 82 & 49 & 99 & 83 \\
-MicroPathMamba (KD) & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-MicroPathMamba-tiny & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+MicroPathMamba (KD) & 100 & 99 & 81 & 100 & 80 & 97 & 78 & 98 & 83 & 54 & 99 & 77 \\
+MicroPathMamba-tiny & 100 & 98 & 88 & 100 & 93 & 93 & 77 & 98 & 93 & 18 & 92 & 92 \\
 \midrule
 EfficientNet-Lite0, INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 MobileNetV4-Conv-S, INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
@@ -211,3 +211,173 @@ MicroPathMamba-CNN (no SSM), INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- &
 \textbf{MicroPathMamba} (no KD), INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 MicroPathMamba (KD), INT8 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 }
+\newcommand{\amStanTested}{18}
+\newcommand{\amStanMatched}{18}
+\newcommand{\amStanLossMin}{12.8}
+\newcommand{\amStanLossMax}{32.2}
+\newcommand{\amStanGainMin}{6.2}
+\newcommand{\amStanGainMax}{21.2}
+\newcommand{\amStanLeftMin}{5.0}
+\newcommand{\amStanLeftMax}{15.6}
+\newcommand{\amStanShareMin}{43}
+\newcommand{\amStanShareMax}{73}
+\newcommand{\amStanOrigMvt}{67.2}
+\newcommand{\amStanNewMvt}{88.4}
+\newcommand{\amStanGainMvt}{21.2}
+\newcommand{\amStanShareMvt}{70}
+\newcommand{\amStanOrigMvtt}{77.6}
+\newcommand{\amStanNewMvtt}{91.1}
+\newcommand{\amStanGainMvtt}{13.5}
+\newcommand{\amStanShareMvtt}{65}
+\newcommand{\amStanOrigMvs}{75.3}
+\newcommand{\amStanNewMvs}{91.8}
+\newcommand{\amStanGainMvs}{16.5}
+\newcommand{\amStanShareMvs}{73}
+\newcommand{\amStanOrigSwin}{77.7}
+\newcommand{\amStanNewSwin}{90.9}
+\newcommand{\amStanGainSwin}{13.2}
+\newcommand{\amStanShareSwin}{71}
+\newcommand{\amStanOrigEvit}{83.2}
+\newcommand{\amStanNewEvit}{91.8}
+\newcommand{\amStanGainEvit}{8.6}
+\newcommand{\amStanShareEvit}{61}
+\newcommand{\amStanOrigCnx}{84.8}
+\newcommand{\amStanNewCnx}{91.5}
+\newcommand{\amStanGainCnx}{6.8}
+\newcommand{\amStanShareCnx}{53}
+\newcommand{\amStanOrigRes}{79.4}
+\newcommand{\amStanNewRes}{91.9}
+\newcommand{\amStanGainRes}{12.4}
+\newcommand{\amStanShareRes}{71}
+\newcommand{\amStanOrigMnm}{72.6}
+\newcommand{\amStanNewMnm}{85.1}
+\newcommand{\amStanGainMnm}{12.6}
+\newcommand{\amStanShareMnm}{61}
+\newcommand{\amStanOrigEfl}{82.5}
+\newcommand{\amStanNewEfl}{88.6}
+\newcommand{\amStanGainEfl}{6.2}
+\newcommand{\amStanShareEfl}{43}
+\newcommand{\amStanOrigMns}{81.9}
+\newcommand{\amStanNewMns}{90.0}
+\newcommand{\amStanGainMns}{8.1}
+\newcommand{\amStanShareMns}{54}
+\newcommand{\amStanOrigRep}{79.0}
+\newcommand{\amStanNewRep}{89.6}
+\newcommand{\amStanGainRep}{10.6}
+\newcommand{\amStanShareRep}{55}
+\newcommand{\amStanOrigFast}{77.7}
+\newcommand{\amStanNewFast}{89.1}
+\newcommand{\amStanGainFast}{11.3}
+\newcommand{\amStanShareFast}{62}
+\newcommand{\amStanOrigMnthree}{72.3}
+\newcommand{\amStanNewMnthree}{87.7}
+\newcommand{\amStanGainMnthree}{15.4}
+\newcommand{\amStanShareMnthree}{63}
+\newcommand{\amStanOrigOne}{70.7}
+\newcommand{\amStanNewOne}{86.3}
+\newcommand{\amStanGainOne}{15.6}
+\newcommand{\amStanShareOne}{63}
+\newcommand{\amStanOrigCnn}{78.5}
+\newcommand{\amStanNewCnn}{87.7}
+\newcommand{\amStanGainCnn}{9.2}
+\newcommand{\amStanShareCnn}{55}
+\newcommand{\amStanOrigStu}{78.9}
+\newcommand{\amStanNewStu}{89.5}
+\newcommand{\amStanGainStu}{10.7}
+\newcommand{\amStanShareStu}{59}
+\newcommand{\amStanOrigKd}{78.6}
+\newcommand{\amStanNewKd}{89.6}
+\newcommand{\amStanGainKd}{11.0}
+\newcommand{\amStanShareKd}{65}
+\newcommand{\amStanOrigTiny}{63.9}
+\newcommand{\amStanNewTiny}{80.5}
+\newcommand{\amStanGainTiny}{16.6}
+\newcommand{\amStanShareTiny}{52}
+\newcommand{\amStanMeanMv}{17.1}
+\newcommand{\amStanMeanLight}{11.2}
+\newcommand{\amStanMeanLarge}{10.7}
+\newcommand{\amTcgaTested}{18}
+\newcommand{\amTcgaMatched}{18}
+\newcommand{\amTcgaLossMin}{12.1}
+\newcommand{\amTcgaLossMax}{33.2}
+\newcommand{\amTcgaGainMin}{5.8}
+\newcommand{\amTcgaGainMax}{22.9}
+\newcommand{\amTcgaLeftMin}{2.3}
+\newcommand{\amTcgaLeftMax}{14.3}
+\newcommand{\amTcgaShareMin}{37}
+\newcommand{\amTcgaShareMax}{85}
+\newcommand{\amTcgaOrigMvt}{64.3}
+\newcommand{\amTcgaNewMvt}{87.3}
+\newcommand{\amTcgaGainMvt}{22.9}
+\newcommand{\amTcgaShareMvt}{69}
+\newcommand{\amTcgaOrigMvtt}{77.3}
+\newcommand{\amTcgaNewMvtt}{92.6}
+\newcommand{\amTcgaGainMvtt}{15.3}
+\newcommand{\amTcgaShareMvtt}{73}
+\newcommand{\amTcgaOrigMvs}{82.9}
+\newcommand{\amTcgaNewMvs}{95.5}
+\newcommand{\amTcgaGainMvs}{12.6}
+\newcommand{\amTcgaShareMvs}{85}
+\newcommand{\amTcgaOrigSwin}{81.9}
+\newcommand{\amTcgaNewSwin}{90.9}
+\newcommand{\amTcgaGainSwin}{9.0}
+\newcommand{\amTcgaShareSwin}{63}
+\newcommand{\amTcgaOrigEvit}{85.1}
+\newcommand{\amTcgaNewEvit}{92.3}
+\newcommand{\amTcgaGainEvit}{7.1}
+\newcommand{\amTcgaShareEvit}{59}
+\newcommand{\amTcgaOrigCnx}{84.2}
+\newcommand{\amTcgaNewCnx}{91.4}
+\newcommand{\amTcgaGainCnx}{7.2}
+\newcommand{\amTcgaShareCnx}{54}
+\newcommand{\amTcgaOrigRes}{78.4}
+\newcommand{\amTcgaNewRes}{92.6}
+\newcommand{\amTcgaGainRes}{14.2}
+\newcommand{\amTcgaShareRes}{77}
+\newcommand{\amTcgaOrigMnm}{75.4}
+\newcommand{\amTcgaNewMnm}{84.1}
+\newcommand{\amTcgaGainMnm}{8.7}
+\newcommand{\amTcgaShareMnm}{49}
+\newcommand{\amTcgaOrigEfl}{79.9}
+\newcommand{\amTcgaNewEfl}{88.5}
+\newcommand{\amTcgaGainEfl}{8.6}
+\newcommand{\amTcgaShareEfl}{51}
+\newcommand{\amTcgaOrigMns}{81.1}
+\newcommand{\amTcgaNewMns}{86.9}
+\newcommand{\amTcgaGainMns}{5.8}
+\newcommand{\amTcgaShareMns}{37}
+\newcommand{\amTcgaOrigRep}{79.6}
+\newcommand{\amTcgaNewRep}{91.4}
+\newcommand{\amTcgaGainRep}{11.8}
+\newcommand{\amTcgaShareRep}{63}
+\newcommand{\amTcgaOrigFast}{78.8}
+\newcommand{\amTcgaNewFast}{86.8}
+\newcommand{\amTcgaGainFast}{8.0}
+\newcommand{\amTcgaShareFast}{46}
+\newcommand{\amTcgaOrigMnthree}{74.1}
+\newcommand{\amTcgaNewMnthree}{85.9}
+\newcommand{\amTcgaGainMnthree}{11.8}
+\newcommand{\amTcgaShareMnthree}{52}
+\newcommand{\amTcgaOrigOne}{69.6}
+\newcommand{\amTcgaNewOne}{86.5}
+\newcommand{\amTcgaGainOne}{16.9}
+\newcommand{\amTcgaShareOne}{65}
+\newcommand{\amTcgaOrigCnn}{81.7}
+\newcommand{\amTcgaNewCnn}{88.9}
+\newcommand{\amTcgaGainCnn}{7.2}
+\newcommand{\amTcgaShareCnn}{53}
+\newcommand{\amTcgaOrigStu}{76.8}
+\newcommand{\amTcgaNewStu}{86.9}
+\newcommand{\amTcgaGainStu}{10.1}
+\newcommand{\amTcgaShareStu}{50}
+\newcommand{\amTcgaOrigKd}{72.1}
+\newcommand{\amTcgaNewKd}{85.5}
+\newcommand{\amTcgaGainKd}{13.4}
+\newcommand{\amTcgaShareKd}{57}
+\newcommand{\amTcgaOrigTiny}{70.2}
+\newcommand{\amTcgaNewTiny}{81.7}
+\newcommand{\amTcgaGainTiny}{11.5}
+\newcommand{\amTcgaShareTiny}{45}
+\newcommand{\amTcgaMeanMv}{17.0}
+\newcommand{\amTcgaMeanLight}{10.5}
+\newcommand{\amTcgaMeanLarge}{9.2}

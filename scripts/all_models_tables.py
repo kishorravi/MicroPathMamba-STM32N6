@@ -75,6 +75,36 @@ def macro(name, body):
     return f"\\newcommand{{\\{name}}}{{%\n{body}}}\n"
 
 
+KEYS = {"mambavision_t": "Mvt", "mambavision_t2": "Mvtt", "mambavision_s": "Mvs", "swin_t": "Swin", "efficientvit_b1": "Evit", "convnextv2_t": "Cnx",
+        "resnet50": "Res", "mobilenetv4_m": "Mnm", "efficientnet_lite0": "Efl", "mobilenetv4_s": "Mns", "repvit_m0_9": "Rep", "fastvit_t8": "Fast",
+        "mobilenetv3_s": "Mnthree", "mobileone_s0": "One", "micropathmamba_cnn": "Cnn", "micropathmamba": "Stu", "micropathmamba_kd-mambavision_t": "Kd",
+        "micropathmamba_tiny": "Tiny"}
+
+
+def facts(r, src):
+    """Macros for the text: values per model (amStanOrigMvt, ...), ranges over the models and mean gains per family."""
+    out = {}
+    families = {"Mv": [m for m, _ in GROUPS[0][:3]], "Light": [m for m, _ in GROUPS[2]], "Large": [m for m, _ in GROUPS[0][3:] + GROUPS[1]]}
+    for s, short in [("stanford", "Stan"), ("tcga", "Tcga")]:
+        o = {m: get(r, s, m, "resize")["macro_f1"] for m, _ in MODELS if get(r, s, m, "resize")}
+        n = {m: get(r, s, m, "scale")["macro_f1"] for m, _ in MODELS if get(r, s, m, "scale")}
+        both = [m for m in o if m in n]
+        share = {m: 100 * (n[m] - o[m]) / (src[m] - o[m]) for m in both}
+        out |= {f"{short}Tested": str(len(o)), f"{short}Matched": str(len(both))}
+        for k, v, f in [("Loss", [src[m] - o[m] for m in o], ".1f"), ("Gain", [n[m] - o[m] for m in both], ".1f"),
+                        ("Left", [src[m] - n[m] for m in both], ".1f"), ("Share", list(share.values()), ".0f")]:
+            out |= {f"{short}{k}Min": format(min(v), f), f"{short}{k}Max": format(max(v), f)}
+        for m in o:
+            out[f"{short}Orig{KEYS[m]}"] = f"{o[m]:.1f}"
+            if m in n:
+                out |= {f"{short}New{KEYS[m]}": f"{n[m]:.1f}", f"{short}Gain{KEYS[m]}": f"{n[m] - o[m]:.1f}", f"{short}Share{KEYS[m]}": f"{share[m]:.0f}"}
+        for k, ms in families.items():
+            ms = [m for m in ms if m in both]
+            if ms:
+                out[f"{short}Mean{k}"] = f"{np.mean([n[m] - o[m] for m in ms]):.1f}"
+    return "".join(f"\\newcommand{{\\am{k}}}{{{v}}}\n" for k, v in out.items())
+
+
 def confusion_figures(r, out):
     import matplotlib
     matplotlib.use("Agg")
@@ -145,6 +175,7 @@ def main():
             return " & ".join([n] + ([f"{x:.0f}" for x in d["precision"] + d["recall"]] if d else ["--"] * 12))
         body = rows(pc) + "\\midrule\n" + "".join(pc(INT8[m], n + ", INT8") + " \\\\\n" for m, n in MODELS if m in INT8)
         t += macro("am" + s.capitalize() + ("Orig" if v == "resize" else "Train"), body)
+    t += facts(r, src)
     (a.tex / "generated_all.tex").write_text(t)
 
     summary = []

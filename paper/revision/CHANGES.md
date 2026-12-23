@@ -14,6 +14,7 @@ The submitted version (`paper/eaai/`) is unchanged. `manuscript_revision.tex` st
 | Methods, datasets | CRC-VAL-HE-7K: the data record says 50 patients, the article 25; the submitted text gives only 50 |
 | Methods and results, equalisation | New: scale, colour and sharpness corrected before inference, alone and combined, with a reverse test. Only rescaling helps every network |
 | TCGA pixel size | New: stated as not published, estimated at about 0.25 um per pixel from lymphocyte nuclei, and tiles scored before and after rescaling |
+| All trained models at the second centre | New: all 18 trained models (three MambaVision models, ConvNeXt V2-T, Swin-T, ResNet-50, EfficientViT-B1, MobileNetV4-Conv-M and the ten lightweight ones) at the original scale (primary) and the training scale (sensitivity; TCGA in its own table because the pixel size is estimated), INT8 for nine, and an appendix with precision, recall and confusion matrices per class. Text says plainly that larger networks do best and that MambaVision-T is among the worst at the original scale |
 | Discussion | New section on what the second centre shows; magnification is the largest single cause found |
 | Limitations, conclusion | Rewritten where they said that no second centre and no on-board class check exist |
 | Ethics, data availability | STARC-9 validation tiles added |
@@ -22,6 +23,8 @@ Still open: energy (needs a physical board and a power meter), the ninth pair of
 and the few-label test H3.
 
 The equalisation tables come from `generated_equalise.tex` (`scripts/equalise_tables.py`); the ranges quoted in that section are typed by hand from them.
+
+The tables and most numbers of the test of all models come from `generated_all.tex` (`scripts/second_centre_all.py`, then `scripts/all_models_tables.py`).
 
 Numbers come from `generated.tex`, written by `scripts/revision_tables.py` from `provenance/second_centre/` and the prediction
 files. A few numbers in the text are typed by hand: the confusion counts, the further INT8 losses of the baselines, the SD range,
