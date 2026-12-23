@@ -1,0 +1,76 @@
+# Analysis plan: second-centre test and the value of the SSM mixer
+
+Written and committed **before** any image or prediction from the second centre was seen. Later changes go in the
+"Deviations" list at the end, with the reason. Every result is reported, null and negative ones included.
+
+## What is already known
+
+- On CRC-VAL-HE-7K, over 3 folds x 3 seeds, the student (with SSM) minus its CNN ablation is +0.12 points
+  (SD of the paired differences 0.55, 95% CI -0.30 to +0.55). There is no accuracy benefit to defend.
+- In the simulated stain test (one checkpoint each) the student lost *more* than the CNN ablation under blur
+  (-15.5 against -7.5 points). The expectation is therefore not that the SSM is more robust.
+- The matrix form costs O(L^2), so linear cost is not an argument for it, and at L = 49 it could not matter.
+
+## Part 1. Second-centre test of the released models
+
+**Data.** STARC-9 authors' held-out set STANFORD-CRC-HE-VAL-SMALL (Stanford, USA; 18 000 tiles, 2 000 per class,
+20 slides, as published). NCT-CRC-HE-100K and CRC-VAL-HE-7K come from Heidelberg/Mannheim. If it cannot be obtained
+or its licence does not allow this use, HunCRC (Semmelweis, Hungary) is the fallback, with its own mapping
+committed before use. No tuning, calibration, threshold or model choice uses this data.
+
+**Label mapping.**
+
+| STARC-9 | Our class | Set |
+|---|---|---|
+| ADI adipose | ADI | strict |
+| LYM lymphoid | LYM | strict |
+| MUC mucin | MUC | strict |
+| MUS muscle | MUS | strict |
+| NOR normal mucosa | NORM | strict |
+| TUM tumour | TUM | strict |
+| NCS necrosis | DEB (debris; includes necrosis) | extended |
+| FCT fibroconnective tissue | STR (cancer-associated stroma) | extended |
+| BLD blood | none | excluded, its predictions are tabulated |
+
+BACK has no counterpart. Predictions are the arg-max over all nine of our classes: predicting BACK, or any class
+outside the mapped set, counts as an error. The class set is not restricted at test time.
+
+**Primary endpoint:** macro-F1 on the strict six classes, tiles as published (no stain normalisation).
+**Secondary:** the extended eight classes; balanced accuracy; tiles Macenko-normalised, as the training data were;
+ECE; per-class F1; the INT8 minus FP32 difference on the same tiles.
+
+**Scale.** Training patches are 224 px at 0.5 um/px. Tiles are brought to 0.5 um/px using the published resolution. If
+a tile then covers less than 224 px, it is resized to 224 px and the magnification mismatch is stated as a limitation.
+
+**Models.** All fold-0, seed-1 checkpoints that can be run, FP32; the released INT8 graphs (graph optimisations
+disabled, see the paper). Confidence intervals: bootstrap over slides if slide identifiers are published,
+otherwise over tiles, stated as too narrow.
+
+## Part 2. Does the SSM mixer have a real advantage?
+
+Compared models: the student, its CNN ablation (no SSM) and, where runs exist, softmax attention in the same slot.
+
+**H1 (primary, no training).** Under the change of centre, the student's strict macro-F1 differs from the CNN
+ablation's. Unit of analysis: the 9 paired runs (3 folds x 3 seeds, same split and seed). Two-sided paired t-test,
+alpha 0.05, with the 95% CI. If fewer than 9 pairs of checkpoints can be recovered, the number is given and the
+result is labelled exploratory; fewer than 5 pairs gives no test. Smallest difference of interest: 1.0 point. If the 90% CI lies inside +/-1.0 point,
+we conclude that the two are equivalent. With the SD seen on CRC-VAL-HE-7K, 9 pairs detect 0.6 points at 80% power;
+the SD under a centre shift may be larger.
+
+**H2 (secondary, no training).** Occlusion: 25% and 50% of the 32 px cells of each CRC-VAL-HE-7K patch are replaced by
+the training mean, with the same cells for every model. A global mixer could fill gaps from other tokens. Same
+paired test on the macro-F1 drop.
+
+**H3 (secondary, needs GPU training).** Few labels: both models trained on 1% and 5% of the training folds
+(stratified, same subset for both, 3 folds x 3 seeds, unchanged recipe with the number of steps fixed), tested on
+CRC-VAL-HE-7K. 36 short runs. Not started without agreement on the compute.
+
+H2 and H3 are four comparisons, Holm-corrected together. H1 is tested alone.
+
+**Decision rule, fixed now.** The paper claims an SSM benefit only where the corrected test is significant, the
+difference favours the student and it is at least 1.0 point. Any other outcome is reported as "no benefit found", or as harm if
+it is significant the other way, and the contribution stays what it is: a deployable mixer, not a better one.
+
+## Deviations
+
+None so far.
