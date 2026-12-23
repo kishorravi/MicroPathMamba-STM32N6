@@ -647,9 +647,9 @@ Softmax attention in the mixer slot & 2.379 & 307.9 & 95.10 & n/a & 95.28/95.61/
 
 \textbf{Training scale, TCGA (estimated pixel size).} The same step raises every model by \amTcgaGainMin{} to \amTcgaGainMax{} points (Table~\ref{tab:amscaletcga}). MambaVision-S reaches \amTcgaNewMvs\%, the highest external value of the study, and MambaVision-T2, ResNet-50 and EfficientViT-B1 exceed 92\%. These values depend on a pixel size that we estimated.
 
-\textbf{Does the student recover more than the CNNs?} No clear difference. The undistilled student wins back \amStanShareStu\% of its loss at Stanford and \amTcgaShareStu\% on TCGA; its CNN ablation \amStanShareCnn\% and \amTcgaShareCnn\%, ConvNeXt~V2-T \amStanShareCnx\% and \amTcgaShareCnx\%, and ResNet-50 \amStanShareRes\% and \amTcgaShareRes\%. At the training scale the large models are ahead of the student on both sets, except MobileNetV4-Conv-M on both and MambaVision-T at Stanford.
+\textbf{Does the student recover more than the CNNs?} No clear difference. The undistilled student wins back \amStanShareStu\% of its loss at Stanford and \amTcgaShareStu\% on TCGA; its CNN ablation \amStanShareCnn\% and \amTcgaShareCnn\%, ConvNeXt~V2-T \amStanShareCnx\% and \amTcgaShareCnx\%, and ResNet-50 \amStanShareRes\% and \amTcgaShareRes\%. Over the eight repeated runs at Stanford the mean of the student rises from \msStanStu\% to \msScaleStu\% and that of its CNN ablation from \msStanCnn\% to \msScaleCnn\%, so the two gain about the same. At the training scale the large models are ahead of the student on both sets, except MobileNetV4-Conv-M on both and MambaVision-T at Stanford.
 
-\textbf{INT8TEXT}
+\textbf{INT8.} Whether quantization adds to the loss depends on the model (Table~\ref{tab:amint}). For the two students, the CNN ablation and EfficientNet-Lite0, all quantized with MinMax calibration, INT8 stays within 2 points of FP32 in all four conditions; the distilled student gains 1.3 to 1.9 points. MobileNetV4-Conv-S changes by at most 0.3 points except on the Stanford tiles at the training scale ($-2.5$). FastViT-T8 loses a further 7.9 to 14.8 points and MobileNetV3-Small 6.3 to 11.0, at both scales. RepViT-M0.9 and MobileOne-S0 lose 7.4 to 11.7 and 4.5 to 5.5 points at the original scale, but 1.0 to 4.3 points at the training scale. The calibration of these four had been chosen on validation data of the source domain, so an INT8 check there does not guarantee INT8 accuracy at another centre. Every INT8 model also gains from the matching scale.
 
 \textbf{Errors by class.} \ref{sec:app-second} gives precision, recall and confusion matrices for every model and class. Two patterns are shared by the whole field. At the original scale, lymphoid tissue and normal mucosa are called tumour, which lowers the precision of tumour; at the training scale this nearly disappears. Muscle is called stroma at both scales. At the training scale it has the lowest recall of the six classes for every model, except the CNN ablation at Stanford and Swin-T on TCGA. On the extended set of eight classes the student reaches 64.9\%, mainly because 1\,451 of 2\,000 fibroconnective tiles are called muscle. That class consists largely of dense collagen, and cancer-associated stroma is only an approximate counterpart, so this figure measures the label mapping as much as the model.
 
@@ -712,7 +712,7 @@ Model & INT8 & diff. & INT8 & diff. & INT8 & diff. & INT8 & diff. \\
 \amInt
 \bottomrule
 \end{tabular}}
-\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright Best-practical calibration for MobileNetV4-Conv-S, RepViT-M0.9, FastViT-T8, MobileNetV3-Small and MobileOne-S0; MinMax for the others. Calibration used training images only. Graph optimizations disabled. The larger models have no INT8 graph.\end{minipage}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright Best-practical calibration for MobileNetV4-Conv-S, RepViT-M0.9, FastViT-T8, MobileNetV3-Small and MobileOne-S0; MinMax for the others. Calibration used training images only. Graph optimizations disabled. The paired 95\% intervals of the differences over tiles are narrower than $\pm1$ point. The larger models have no INT8 graph.\end{minipage}
 \end{table}
 
 \subsubsection{Why the accuracy is lower}\label{sec:why}
@@ -785,7 +785,7 @@ The loss is not particular to our network. All 18 models lose accuracy, and the 
 \subsubsection{Does the SSM stage help under a shift?}\label{sec:h1h2}
 Eight of the nine pairs of runs could be tested; the checkpoints of the ninth (fold~1, seed~3) were not available. By our plan, H1 is therefore exploratory.
 
-\textbf{H1.} We find no benefit of the SSM stage at the second centre. At Stanford the student reaches \msStanStu\% strict macro-F1 on average and the CNN ablation \msStanCnn\%, a paired difference of \hOneStan, with the student ahead in \msStanWins{} of \msStanN{} pairs. On TCGA the difference is \hOneTcga. With the Stanford tiles at the training scale, which we added after the plan as an exploratory check, it is \hOneScale, and with the TCGA tiles at the estimated training scale \hOneTcgaScale. None of the differences is significant, and both sets at the higher magnification lean towards the network without the SSM stage. The confidence intervals are wider than one point, so the data do not show that the two networks are equivalent either.
+\textbf{H1.} We find no benefit of the SSM stage at the second centre. At Stanford the student reaches \msStanStu\% strict macro-F1 on average and the CNN ablation \msStanCnn\%, a paired difference of \hOneStan, with the student ahead in \msStanWins{} of \msStanN{} pairs. On TCGA the difference is \hOneTcga. With the Stanford tiles at the training scale, which we added after the plan as an exploratory check, it is \hOneScale. The repeated runs were not evaluated on TCGA at the estimated training scale. None of the differences is significant, and both sets at the higher magnification lean towards the network without the SSM stage. The confidence intervals are wider than one point, so the data do not show that the two networks are equivalent either.
 
 The repeated runs also show how little one run says about the ranking of models at another centre (Table~\ref{tab:secondms}). Between runs, the strict macro-F1 at Stanford has an SD of 1.5 to 4.9 points. EfficientNet-Lite0 is 1.7 points above the student on average ($p=0.07$), and no baseline differs significantly from it, so the order of the models in Table~\ref{tab:second} should not be read as a ranking.
 
@@ -795,11 +795,11 @@ The repeated runs also show how little one run says about the ranking of models 
 \caption{Second-centre test of the multi-fold, multi-seed runs: strict macro-F1 (\%), mean $\pm$ sample SD over the runs.}
 \label{tab:secondms}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
- & \multicolumn{2}{c}{Stanford} & \multicolumn{2}{c}{Stanford, training scale} & \multicolumn{2}{c}{TCGA} & \multicolumn{2}{c}{TCGA, estimated scale} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-Model & Mean $\pm$ SD & $\Delta$ & Mean $\pm$ SD & $\Delta$ & Mean $\pm$ SD & $\Delta$ & Mean $\pm$ SD & $\Delta$ \\
+ & \multicolumn{2}{c}{Stanford} & \multicolumn{2}{c}{Stanford, training scale} & \multicolumn{2}{c}{TCGA} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & Mean $\pm$ SD & $\Delta$ & Mean $\pm$ SD & $\Delta$ & Mean $\pm$ SD & $\Delta$ \\
 \midrule
 \msTable
 \bottomrule

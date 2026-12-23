@@ -164,3 +164,18 @@ setting is chosen on external tiles; the same decoding, resizing and normalisati
   over tiles are given; they do not include the variation between training runs.
 - **Several seeds:** only where checkpoints exist (student, CNN ablation, EfficientNet-Lite0, MobileNetV4-Conv-S, RepViT-M0.9). The larger models have one run.
 - **Numerics:** the larger models run in bfloat16 on the CPU. Before use, predictions on CRC-VAL-HE-7K are compared with the saved FP32 predictions.
+
+## Results of the second addendum
+
+`provenance/second_centre/all_models.json` (confusion matrices, precision, recall), `all_models_summary.csv`, `all_models_per_class.csv`. Strict macro-F1, one run per model.
+
+1. **Do all models lose accuracy?** Yes. All 18 lose 12.8 to 32.2 points at Stanford and 12.1 to 33.2 on TCGA at the original scale.
+2. **Does scale matching help every architecture?** Yes, by 6.2 to 21.2 points at Stanford and, with the estimated pixel size, 5.8 to 22.9 on TCGA. None returns to its CRC-VAL-HE-7K value.
+3. **Does the student recover more than the CNNs?** No clear difference: it wins back 59% (Stanford) and 50% (TCGA) of its loss, its CNN ablation 55% and 53%, ResNet-50 71% and 77%.
+4. **Does MambaVision hold up better than the smaller networks?** Not at the original scale: MambaVision-T has 67.2% and 64.3%, below the student (78.9%, 76.8%) and all six lightweight baselines.
+   At the training scale MambaVision-T2 and -S are among the best (91.1 and 91.8% at Stanford), together with EfficientViT-B1, ConvNeXt V2-T and ResNet-50.
+5. **Does INT8 make the loss worse?** Not for the students, the CNN ablation and EfficientNet-Lite0 (within 2 points). Yes for FastViT-T8 and MobileNetV3-Small (6 to 15 points); RepViT-M0.9 and MobileOne-S0 mainly at the original scale.
+
+Deviations: the larger models were scored on the strict tiles only and in bfloat16 on a CPU. On every fourth CRC-VAL-HE-7K patch 99.5 to 100% of their classes equal the saved FP32 predictions.
+MobileNetV4-Conv-M had one patch with a clearly different probability and was therefore scored again in FP32, which changed its macro-F1 by at most 0.13 points.
+The repeated runs were not extended to TCGA at the training scale: the Colab session ended before the last two runs of the student and CNN pairs were scored. The other repeated runs were not scored at the missing scales either.

@@ -116,7 +116,7 @@ def main():
     runs = pd.read_csv(prov / "packed_runs.csv") if (prov / "packed_runs.csv").exists() else pd.DataFrame(
         columns=["set", "run", "model", "macro_f1"])
     got = {(r.set, r.run, r.model): r.macro_f1 for r in runs.itertuples()}
-    for k, d in (("stanford", "stanford/resize"), ("stanford_scale", "stanford/scale"), ("tcga", "tcga/resize"), ("tcga_scale", "tcga/scale")):
+    for k, d in (("stanford", "stanford/resize"), ("stanford_scale", "stanford/scale"), ("tcga", "tcga/resize")):
         for r in RUNS:
             for m in (A, B, "efficientnet_lite0", "mobilenetv4_s", "repvit_m0_9"):
                 e = metrics(a.res / d / f"{m}_{r}.npz")
@@ -136,7 +136,7 @@ def main():
         return [r for r in RUNS if (k, r, A) in got and (k, r, B) in got]
 
     h = []
-    for k in ("stanford", "stanford_scale", "tcga", "tcga_scale"):
+    for k in ("stanford", "stanford_scale", "tcga"):
         if len(both(k)) >= 5:
             s, c = (np.array([got[k, r, m] for r in both(k)]) for m in (A, B))
             h.append({**paired(s - c, k), "student": s.mean(), "student_sd": s.std(ddof=1), "cnn": c.mean(),
@@ -149,8 +149,7 @@ def main():
                       "cnn_sd": c.std(ddof=1), "wins": int((s < c).sum())})
     if h:
         pd.DataFrame(h).round(4).to_csv(prov / "tests.csv", index=False)
-    for k, tag in (("stanford", "hOneStan"), ("stanford_scale", "hOneScale"), ("tcga", "hOneTcga"),
-                   ("tcga_scale", "hOneTcgaScale"), ("H2 occ25", "hTwoA"), ("H2 occ50", "hTwoB")):
+    for k, tag in (("stanford", "hOneStan"), ("stanford_scale", "hOneScale"), ("tcga", "hOneTcga"), ("H2 occ25", "hTwoA"), ("H2 occ50", "hTwoB")):
         x = next((y for y in h if y["test"] == k), None)
         macro[tag] = PEND if x is None else (f"{x['mean_diff']:+.2f} points (95\\% CI {x['ci95_lo']:+.2f} to {x['ci95_hi']:+.2f}, "
                                              f"$p={x['p']:.{2 if x['p'] >= 0.095 else 3}f}$, {x['pairs']} pairs)").replace("+", "$+$").replace(" -", " $-$").replace("(-", "($-$")
@@ -158,7 +157,7 @@ def main():
     # mean and sample SD of the paired multi-seed runs, each model on the runs it has
     five = [("efficientnet_lite0", "EfficientNet-Lite0"), ("mobilenetv4_s", "MobileNetV4-Conv-S"), ("repvit_m0_9", "RepViT-M0.9"),
             (B, "MicroPathMamba-CNN (no SSM)"), (A, r"\textbf{MicroPathMamba}")]
-    sets, lines, multi = ("stanford", "stanford_scale", "tcga", "tcga_scale"), [], []
+    sets, lines, multi = ("stanford", "stanford_scale", "tcga"), [], []
     for m, name in five:
         cells = []
         for k in sets:
@@ -174,7 +173,7 @@ def main():
     pd.DataFrame(multi).round(4).to_csv(prov / "multi_seed_summary.csv", index=False)
     n5 = {k: next(x["runs"] for x in multi if x["set"] == k and x["model"] == A) for k in sets}
     c = [n5[k] for k in sets]
-    macro["msRunsNote"] = (f"{c[0]} runs per model" if len(set(c)) == 1 else f"{c[0]}, {c[1]}, {c[2]} and {c[3]} runs per model in the four columns"
+    macro["msRunsNote"] = (f"{c[0]} runs per model" if len(set(c)) == 1 else f"{c[0]}, {c[1]} and {c[2]} runs per model in the three sets"
                            ) + " (RepViT-M0.9: 7). "
     macro["msTable"] = "%\n" + "\n".join(lines) + "\n"
     gain = [v(m, "stanford_scale") - v(m, "stanford") for m, _, _ in MODELS if v(m, "stanford_scale") is not None]
@@ -182,7 +181,7 @@ def main():
     macro["gainStu"] = num(diff(A, "stanford_scale", "stanford"))
     macro["scaleDropStu"] = num(diff(A, "crc7k_six", "stanford_scale"))
     macro["stanDropStuAbs"] = num(diff(A, "crc7k_six", "stanford"))
-    for k, tag in (("stanford", "Stan"), ("stanford_scale", "Scale"), ("tcga", "Tcga"), ("tcga_scale", "TcgaScale"), ("H2 occ25", "OccA"), ("H2 occ50", "OccB")):
+    for k, tag in (("stanford", "Stan"), ("stanford_scale", "Scale"), ("tcga", "Tcga"), ("H2 occ25", "OccA"), ("H2 occ50", "OccB")):
         x = next((y for y in h if y["test"] == k), None)
         for w, c in (("Stu", "student"), ("Cnn", "cnn")):
             macro[f"ms{tag}{w}"] = PEND if x is None else f"{x[c]:.1f}"
