@@ -5,7 +5,7 @@ Written by `scripts/check_prose.py`. Each number in the text is compared with a 
 | Section | Numbers checked | Mismatches | Numbers without a claim |
 |---|---|---|---|
 | highlights | 2 | 0 | 0 |
-| abstract | 22 | 0 | 0 |
+| abstract | 23 | 0 | 0 |
 | conclusion | 18 | 0 | 0 |
 | results | 365 | 0 | 62 |
 | discussion | 42 | 0 | 6 |
