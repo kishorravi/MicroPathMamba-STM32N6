@@ -27,7 +27,7 @@ ENVS = {
     "E2": "Host evaluation and quantization: PyTorch 2.16.0, timm 1.0.32, ONNX 1.24.0, ONNX Runtime 1.29.0",
     "E3": "ST Edge AI Core 4.0.1, stedgeai analyze",
     "E4": "ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK",
-    "E5": "Multi-seed training with train_pack.py: Colab L4 (PyTorch 2.14.1+cu130, timm 1.0.32; env.json in "
+    "E5": "Multi-seed training with train_pack.py: Colab L4 and A100 (L4 environment: PyTorch 2.14.1+cu130, timm 1.0.32; env.json in "
           "interim/run_records/env_colab_l4.json; runs before commit ee5d7e4 wrote no env.json, see interim/run_records/README.md) "
           "and Kaggle T4 x2 (PyTorch 2.11.0+cu130, timm 1.0.30; interim/run_records/kaggle/*/env.json). INT8 of the "
           "ablations: Kaggle CPU, quantized with ablation_int8.sh, evaluated as in E7",
