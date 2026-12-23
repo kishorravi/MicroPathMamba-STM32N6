@@ -241,8 +241,10 @@ def main():
             return f"{STUDENT}_fp32", "student_int8"
         return f"{m}_fp32", f"{m}_int8"
 
-    # FastViT-T8 INT8 is taken from the re-run of the released files; its FP32 value from the training run
-    rerun = json.loads((ROOT / "provenance/int8/rerun_fastvit_t8_2026-12-22.json").read_text())
+    # FastViT-T8: its saved prediction files do not belong to the released model, so INT8 comes from the host metrics
+    # JSON (confirmed by float_qdq_check_2026-12-23.json) and FP32 from the training run
+    tc = json.loads((ROOT / "stm32/tierC_int8_host_2026-12-19.json").read_text())
+    fv_int8 = 100 * tc["models"]["fastvit_t8"]["int8"]["accuracy"]
     for table in ("tierC", "supp_int8"):
         for m, c in rows(table):
             fp, q = (onnx(n) for n in names(m))
@@ -250,7 +252,7 @@ def main():
                 r.skipped.append(f"{table}: {m} (no prediction file)")
                 continue
             a_fp = acc[m] if table == "supp_int8" or m == "fastvit_t8" else 100 * (fp[0] == fp[1]).mean()
-            a_q = 100 * rerun["fastvit_t8_int8"]["accuracy"] if m == "fastvit_t8" else 100 * (q[0] == q[1]).mean()
+            a_q = fv_int8 if m == "fastvit_t8" else 100 * (q[0] == q[1]).mean()
             r.cell(table, m, "FP32 acc", c[1], a_fp)
             r.cell(table, m, "INT8 acc", c[2], a_q)
             r.cell(table, m, "delta", c[3], a_q - a_fp)
@@ -266,9 +268,8 @@ def main():
         fp, q = (onnx(n) for n in names(m))
         if fp is not None and q is not None:
             again = m == "fastvit_t8"
-            rr = json.loads((src / "int8" / "rerun_fastvit_t8_2026-12-22.json").read_text())["fastvit_t8_int8"]
             r.cell("tierC_fairq", m, "FP32 acc", c[1], acc[m] if again else 100 * (fp[0] == fp[1]).mean())
-            r.cell("tierC_fairq", m, "uniform INT8 acc", c[2], 100 * (rr["accuracy"] if again else (q[0] == q[1]).mean()))
+            r.cell("tierC_fairq", m, "uniform INT8 acc", c[2], fv_int8 if again else 100 * (q[0] == q[1]).mean())
 
     # stain table against the robustness summary
     with open(src / "stain" / "stain_robustness_dF1_wide.csv") as fh:

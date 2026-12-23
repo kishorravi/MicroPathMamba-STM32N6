@@ -1,4 +1,5 @@
 {
+ "superseded": "Evaluated with ONNX Runtime integer kernels on a CPU without VNNI; not used in the paper. See float_qdq_check_2026-12-23.json.",
  "_about": "Re-run of the released FastViT-T8 INT8 ONNX files on all 7,180 CRC-VAL-HE-7K patches, 2026-12-22. Kaggle CPU notebook kaggle/fastvit_recheck.ipynb; values copied from the run log.",
  "environment": {
   "onnxruntime": "1.29.0",

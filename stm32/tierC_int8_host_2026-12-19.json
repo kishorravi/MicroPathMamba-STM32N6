@@ -1,5 +1,5 @@
 {
- "_about": "Host-side ONNX Runtime evaluation on all 7,180 CRC-VAL-HE-7K patches, fold 0 seed 1 checkpoints from Kaggle kernel kishorravi/micropathmamba-train-3. QDQ per-channel INT8, MinMax calibration on 512 NCT-CRC-HE-100K training patches of fold 0 (scripts/quantize_onnx.py). 2026-12-19. FastViT-T8 int8 replaced on 2026-12-22 by a re-run of the released ONNX file (provenance/int8/rerun_fastvit_t8_2026-12-22.json).",
+ "_about": "Host-side ONNX Runtime evaluation on all 7,180 CRC-VAL-HE-7K patches, fold 0 seed 1 checkpoints from Kaggle kernel kishorravi/micropathmamba-train-3. QDQ per-channel INT8, MinMax calibration on 512 NCT-CRC-HE-100K training patches of fold 0 (scripts/quantize_onnx.py). 2026-12-19.",
  "models": {
   "student_kd": {
    "fp32": {
@@ -180,13 +180,13 @@
     "ece": 0.0749
    },
    "int8": {
-    "accuracy": 0.933,
-    "f1_macro": 0.9082,
-    "mcc": 0.9232,
-    "auc_macro_ovr": 0.9927,
-    "ece": 0.073
+    "accuracy": 0.9336,
+    "f1_macro": 0.9096,
+    "mcc": 0.9238,
+    "auc_macro_ovr": 0.9925,
+    "ece": 0.0802
    },
-   "delta_acc_pp": -1.66,
+   "delta_acc_pp": -1.6,
    "checkpoint": "micropathmamba-train-4 (30/30 epochs)"
   }
  },

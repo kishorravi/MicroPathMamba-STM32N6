@@ -35,15 +35,15 @@ Values are external_7k.accuracy x 100 rounded to 3 decimals; the paper's means, 
 
 | Variant | Decay in float | All INT8 (NPU decay) |
 |---|---|---|
-| Student | 83.010 | 82.590 |
-| No SSM blocks | 91.420 | -- |
-| One SSM block | 90.130 | 90.110 |
-| N=4 | 87.490 | 87.450 |
-| N=8 | 91.750 | 91.750 |
-| N=32 | 93.730 | 93.840 |
-| 2 heads | 90.740 | 90.750 |
-| 8 heads | 91.980 | 91.850 |
-| Causal scan | 72.630 | 71.950 |
-| No decay mask | 91.160 | -- |
-| Softmax attention | 91.210 | -- |
+| Student | 95.515 | 95.515 |
+| No SSM blocks | 96.490 | -- |
+| One SSM block | 94.721 | 94.694 |
+| N=4 | 94.875 | 94.875 |
+| N=8 | 96.434 | 96.449 |
+| N=32 | 96.351 | 96.351 |
+| 2 heads | 94.554 | 94.513 |
+| 8 heads | 96.240 | 96.198 |
+| Causal scan | 95.738 | 95.724 |
+| No decay mask | 96.198 | -- |
+| Softmax attention | 95.097 | -- |
 
