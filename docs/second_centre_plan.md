@@ -139,3 +139,13 @@ of lymphocyte nuclei gives an indirect estimate (`scripts/estimate_tile_scale.py
 pixel size is known: median 4.13 um on CRC-VAL-HE-7K and 4.37 um on Stanford. With the Stanford value the TCGA tiles are at 0.245 um/px, with the
 CRC-VAL-HE-7K value at 0.23. They are therefore also scored as if at 0.25 um/px: same tiles, resized to 128 px and mirrored to 224 px, for the three
 models, before and after, and with the stain and sharpness steps. This is an estimate for the set, not a scale per tile, and is reported as such.
+
+## Results of the addendum
+
+`provenance/second_centre/equalisation.csv` (all conditions), `equalisation_recall.csv` (recall per class), `equalisation_settings_*.json`.
+
+- Scale: +10.7 points for the student at Stanford, +10.1 on TCGA with the estimated pixel size. All three networks gain on both sets.
+- Colour: no correction raises macro-F1 at the training scale. At the wrong scale Macenko adds 6.0 points on TCGA (student) and 0.5 at Stanford.
+- Sharpness: at most 0.7 points at the training scale; sharpening enlarged tiles costs 7 to 16 points.
+- Scale, stain and sharpness together give less than scale alone for all three networks on both sets.
+- By the rule above only scale counts as a contributor that a correction removes in every case; Macenko on TCGA counts only at the wrong scale.

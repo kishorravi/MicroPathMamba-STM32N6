@@ -57,7 +57,17 @@ def latex(t):
             out += [f"{v.macro_f1:.1f}", "--" if c == "none" else f"{sign(v.change)} ({sign(v.lo)} to {sign(v.hi)})"]
         return " & ".join(out) + " \\\\"
 
-    steps = [("none", "No equalisation"), ("colour", "Colour, whole set"), ("macenko", "Colour, Macenko per tile"),
+    def scaled(label, st, c):
+        out = [label]
+        for m in models:
+            if (st, c, m) not in t.index:
+                out += ["\\pend", "\\pend"]
+                continue
+            v = t.loc[(st, c, m)]
+            out += [f"{v.macro_f1:.1f}", f"{sign(v.change_from_unmatched)} ({sign(v.lo_u)} to {sign(v.hi_u)})"]
+        return " & ".join(out) + " \\\\"
+
+    steps = [("none", "No equalization"), ("colour", "Colour, whole set"), ("macenko", "Colour, Macenko per tile"),
              ("sharpness", "Sharpness"), ("colour_sharpness", "Colour (set) and sharpness"),
              ("macenko_sharpness", "Colour (Macenko) and sharpness")]
     heads = [("stanford_resize", "Stanford, scale not matched"), ("stanford_scale", "Stanford, scale matched to training"),
@@ -66,7 +76,12 @@ def latex(t):
     fwd = []
     for st, h in heads:
         fwd.append(("\\midrule\n" if fwd else "") + f"\\multicolumn{{7}}{{l}}{{\\emph{{{h}}}}} \\\\")
-        fwd += [line(lab, st, c) for c, lab in steps]
+        if st.endswith("_scale"):
+            steps[0] = ("none", "Scale only")
+            fwd += [scaled(lab, st, c) for c, lab in steps]
+        else:
+            fwd += [line(lab, st, c) for c, lab in steps]
+        steps[0] = ("none", "No equalization")
     rev = [line("Unchanged", "crc7k", "none")]
     for st, h in [("stanford_resize", "Stanford"), ("tcga_resize", "TCGA")]:
         rev += [line(f"{h} {n}", "crc7k", f"{c}_{st}") for c, n in [("colour", "colour"), ("sharpness", "sharpness"),
@@ -97,7 +112,12 @@ def main():
                 fq, yq, q = load(f)
                 assert (fq == fb).all() and (yq == y).all(), f
                 v = compare(y, base, q, a.reps)
-                rows.append(dict(zip(["set", "model", "condition", "macro_f1", "change", "lo", "hi"], (d.name, m, c, *v))))
+                row = dict(zip(["set", "model", "condition", "macro_f1", "change", "lo", "hi"], (d.name, m, c, *v)))
+                if d.name.endswith("_scale"):  # also against the same tiles before their scale was matched
+                    f0, _, q0 = load(a.res / BASE[d.name.replace("_scale", "_resize")] / f"{m}.npz")
+                    assert (f0 == fb).all()
+                    row.update(zip(["change_from_unmatched", "lo_u", "hi_u"], compare(y, q0, q, a.reps)[1:]))
+                rows.append(row)
                 rec.append({"set": d.name, "model": m, "condition": c,
                             **{CLASSES[k]: 100 * (q[y == k] == k).mean() for k in np.unique(y)}})
     t = pd.DataFrame(rows)

@@ -12,12 +12,16 @@ The submitted version (`paper/eaai/`) is unchanged. `manuscript_revision.tex` st
 | Methods, settings table | New: how the training, Stanford and TCGA images were made; what the sources do not state is marked |
 | Results, reasons | New: why the accuracy is lower, with the tested cause (magnification) kept apart from the untested ones |
 | Methods, datasets | CRC-VAL-HE-7K: the data record says 50 patients, the article 25; the submitted text gives only 50 |
+| Methods and results, equalisation | New: scale, colour and sharpness corrected before inference, alone and combined, with a reverse test. Only rescaling helps every network |
+| TCGA pixel size | New: stated as not published, estimated at about 0.25 um per pixel from lymphocyte nuclei, and tiles scored before and after rescaling |
 | Discussion | New section on what the second centre shows; magnification is the largest single cause found |
 | Limitations, conclusion | Rewritten where they said that no second centre and no on-board class check exist |
 | Ethics, data availability | STARC-9 validation tiles added |
 
 Still open: energy (needs a physical board and a power meter), the ninth pair of runs, repeated runs of the larger models,
 and the few-label test H3.
+
+The equalisation tables come from `generated_equalise.tex` (`scripts/equalise_tables.py`); the ranges quoted in that section are typed by hand from them.
 
 Numbers come from `generated.tex`, written by `scripts/revision_tables.py` from `provenance/second_centre/` and the prediction
 files. A few numbers in the text are typed by hand: the confusion counts, the further INT8 losses of the baselines, the SD range,
