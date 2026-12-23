@@ -1,0 +1,24 @@
+%% Cover letter for Engineering Applications of Artificial Intelligence.
+\documentclass[11pt]{letter}
+\usepackage[margin=2.5cm]{geometry}
+\signature{Kishor Ravikumar\\(on behalf of all authors)\\Noorul Islam Centre for Higher Education (NICHE), Kumaracoil, Tamil Nadu 629180, India\\ece.kishor@gmail.com}
+\address{}
+\begin{document}
+\begin{letter}{The Editor-in-Chief\\Engineering Applications of Artificial Intelligence}
+\opening{Dear Editor,}
+
+We submit the original research article ``From Vision Mamba to Microcontroller Neural Processing Unit: A Hardware-Oriented State-Space Architecture and Deployment Study for Colorectal Histopathology Classification'' for consideration in \emph{Engineering Applications of Artificial Intelligence}.
+
+\textbf{Contribution in artificial intelligence.} The paper proposes MicroPathMamba, a 2.35\,M-parameter hybrid network whose bidirectional selective state-space scan is rewritten as a static matrix product. We prove that this form equals the recurrence, analyse its cost and its behaviour under 8-bit quantization, and test it against 17 other models under one protocol.
+
+\textbf{Application in engineering.} The network is deployed on a commercial microcontroller with a neural processing unit (STM32N6) for colorectal tissue classification, a task for portable digital microscopes. Off-the-shelf Vision Mamba backbones could not be deployed with the current toolchain, and we show why. MicroPathMamba compiles with 75\% of its epochs on the neural processing unit, reaches 96.07\% accuracy in 8-bit integers and runs in 29.07\,ms per image on a real board.
+
+\textbf{What we do not claim.} Carefully quantized lightweight convolutional networks reach the same 8-bit accuracy, several at lower latency. Knowledge distillation did not help, and the state-space stage brought no accuracy benefit over three folds and three seeds. We report these as results.
+
+\textbf{Replicability.} All experiments use public datasets (NCT-CRC-HE-100K and CRC-VAL-HE-7K), and the code, models and predictions are public. Their address is on the title page only, because the journal uses double-anonymized review.
+
+This manuscript has not been published and is not under consideration elsewhere. All authors have approved the manuscript and agree with its submission. The authors declare no competing interests.
+
+\closing{Yours sincerely,}
+\end{letter}
+\end{document}

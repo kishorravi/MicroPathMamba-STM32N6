@@ -1,0 +1,611 @@
+%% Anonymised manuscript for Engineering Applications of Artificial Intelligence (double-anonymized review).
+%% Same results as paper/manuscript.tex (v36). Build everything with paper/eaai/build.sh.
+%% No author names, affiliations or repository address in this file: they are in title_page_eaai.tex.
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,graphicx,xcolor}
+\usepackage[section]{placeins}
+\usepackage{rotating,pdflscape,float,longtable}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={}}
+\newtheorem{proposition}{Proposition}
+\journal{Engineering Applications of Artificial Intelligence}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{From Vision Mamba to Microcontroller Neural Processing Unit: A Hardware-Oriented State-Space Architecture and Deployment Study for Colorectal Histopathology Classification}
+
+\begin{abstract}
+Portable digital microscopes need tissue classifiers that run on a microcontroller. Vision Mamba models capture long-range context at linear cost but rely on custom graphics-processor kernels. The contribution in artificial intelligence is MicroPathMamba, a 2.35-million-parameter network that pairs a pretrained convolutional backbone with a bidirectional selective state-space mixer, which we rewrite as a static matrix product and prove equal to the recurrence. The application in engineering is the deployment of nine-class colorectal tissue classification on the STM32N6 microcontroller and its neural processing unit. Training used 100\,000 public image patches; testing used 7\,180 patches from separate patients of the same centre (one fold and seed). Off-the-shelf Mamba backbones do not deploy: their scan unrolls into thousands of sequential nodes, which stops the compiler or prevents 8-bit quantization. MicroPathMamba compiles with 75\% of its epochs (compiled execution steps) on the neural processing unit and fits in on-chip memory. With 8-bit integers it reaches 96.07\% accuracy (95.63\% when distilled from the best Mamba teacher, which reaches 97.02\%) and runs in 29.07\,$\pm$\,0.04\,ms per image on a real board. Distillation did not help, and over three folds and three seeds the state-space stage brings no accuracy benefit over the same network without it (95.08\,$\pm$\,0.65\% against 94.96\,$\pm$\,0.48\%). With calibration chosen on validation data, the best lightweight networks reach the same 8-bit accuracy, several at lower latency. The contribution is a deployable Mamba-style mixer, not an accuracy gain; energy (estimated 7--8\,mJ) and on-board accuracy on real patches remain to be measured.
+\end{abstract}
+
+\begin{keyword}
+State space models \sep Model quantization \sep Neural processing unit \sep Edge computing \sep Digital pathology \sep Colorectal cancer
+\end{keyword}
+\end{frontmatter}
+
+%% ------------------------------------------------------------------------------
+\section{Introduction}
+Colorectal cancer is among the most frequently diagnosed and deadliest malignancies worldwide, and histopathological examination of H\&E-stained tissue remains the diagnostic reference standard. Deep networks now classify colorectal tissue patches with high accuracy~\citep{kather2019}. Most of these systems, however, assume a GPU workstation or a cloud service. Low-resource laboratories and portable digital-microscopy devices instead need on-device inference, where latency, privacy and connectivity constraints rule out the cloud.
+
+Selective state space models (SSMs), popularised by Mamba~\citep{gu2023mamba}, model long sequences in linear time. Their vision variants, Vision Mamba~\citep{zhu2024vim}, VMamba~\citep{liu2024vmamba} and the hybrid MambaVision~\citep{hatamizadeh2025mambavision}, reach Transformer-level accuracy at lower cost. In histopathology, Mamba-based classifiers such as Vim4Path~\citep{nasirisarvi2024vim4path}, MedMamba~\citep{yue2024medmamba} and XtraLight-MedMamba~\citep{sultana2026xtralight} have reported strong results. All of them run on GPUs.
+
+Moving these models to microcontrollers is not straightforward. Their selective scan is implemented as a custom CUDA/Triton kernel with no standard ONNX export path~\citep{xu2025mambalite}. Their weights exceed microcontroller memory by an order of magnitude. And SSM activations are known to be fragile under INT8 quantization~\citep{chiang2025quamba}. Recent work has run small Mamba models on microcontrollers for keyword spotting, activity recognition~\citep{xu2025mambalite} and EEG~\citep{tegon2026femba}. To our knowledge, no study has examined whether a vision Mamba can be compiled for a microcontroller neural processing unit (NPU), or what is lost in doing so, for histopathology.
+
+\subsection{Contributions}
+The contribution in artificial intelligence is a selective state-space mixer in a static matrix form that an NPU compiler can map, with an analysis of its cost and of its behaviour under INT8 quantization. The application in engineering is the deployment of colorectal tissue classification on an STM32N6 microcontroller, measured on a real board. In detail:
+\begin{enumerate}
+\item \textbf{Controlled benchmark.} We compare MambaVision-T/T2/S with size-matched CNN and Transformer baselines on colorectal tissue classification. VMamba-T is not included in the accuracy comparison because it has not been trained; it is analysed for deployability only (Tier~B), which depends on the exported graph and not on trained weights. The protocol is identical for every model: a fixed patch-level split, independent held-out testing on separate patients from the same centre, calibration, and paired statistical testing. The main tables report one run (fold~0, seed~1) per model; three folds $\times$ three seeds are reported for the student, its CNN ablation and three lightweight baselines, and three seeds for the mixer ablations (Section~\ref{sec:interim}).
+\item \textbf{Deployability analysis.} We analyse the exported graphs of two off-the-shelf Mamba backbones (MambaVision-T and VMamba-T), the lightweight baselines and the student on the STM32N6 Neural-ART toolchain, quantifying memory, NPU/CPU operator mapping and failure modes of off-the-shelf Mamba backbones.
+\item \textbf{MicroPathMamba.} We propose an NPU-oriented hybrid state-space network. Its weight-tied bidirectional selective scan is a known matrix (a special case of Hydra's quasiseparable mixer~\citep{hwang2024hydra} and of the LION-S mask~\citep{afzal2025lion}); we contribute a deployment-oriented analysis of it: a mask-free, overflow-free closed form, its identification as an AR(1) correlation matrix, an exact description of what INT8 quantization does to it, and a rewrite whose exponent is a constant-weight matrix product that the NPU compiler can map (Propositions~\ref{prop:eq}--\ref{prop:struct}).
+\item \textbf{Compiler-level deployment analysis of the student.} We quantize MicroPathMamba to INT8 and report the accuracy lost to quantization, the memory footprint and the NPU/CPU operator mapping produced by ST Edge AI Core for the STM32N6. We did not have a board of our own; the student and its CNN ablation were measured with trained INT8 weights on a real STM32N6570-DK in ST's board farm (120 inferences per configuration, with board/host logit agreement), and so were the six lightweight baselines, with the same protocol. Energy and on-board accuracy on real patches are left to future work; the measurement scripts and firmware loop are released with the code.
+\item \textbf{Secondary: knowledge distillation, a negative result.} We test whether distilling from the Mamba teacher helps the student and report that, with a standard recipe, it does not, together with a diagnosis of why (Section~\ref{sec:kd}).
+\end{enumerate}
+
+%% ------------------------------------------------------------------------------
+\section{Related work}
+\subsection{Colorectal tissue classification}
+The NCT-CRC-HE-100K and CRC-VAL-HE-7K datasets~\citep{kather2019} are the standard benchmark for nine-class colorectal tissue classification. CNNs~\citep{he2016resnet}, vision Transformers~\citep{dosovitskiy2021vit,liu2021swin} and pathology foundation models~\citep{chen2024uni} all report high accuracy on them. Because internal accuracy is close to saturation, testing on held-out patients and efficiency are now the more informative axes. The benchmark grew out of an earlier eight-class texture set of 5\,000 colorectal patches, on which hand-crafted texture descriptors reached 87.4\% accuracy~\citep{kather2016texture}. Stain variation between laboratories is the main threat to external validity; \citet{tellez2019stain} showed across four organs and nine laboratories that stain colour augmentation should always be used and that normalisation adds little on top of it. Self-supervised pretraining on histopathology images has since replaced ImageNet initialisation as the strongest starting point: contrastive pretraining on 57 unlabelled histopathology datasets outperformed ImageNet features in linear evaluation~\citep{ciga2022ssl}, CTransPath combined a CNN with a Swin Transformer pretrained by semantically relevant contrastive learning~\citep{wang2022ctranspath}, and a CVPR benchmark of four self-supervised methods, with the NCT-CRC-HE-100K/CRC-VAL-HE-7K pair as one of its four classification tasks, found domain-aligned pretraining better than ImageNet in linear, fine-tuning and low-label settings~\citep{kang2023benchmarking}. Masked-image-modelling pretraining (iBOT, Phikon) was evaluated on the same NCT-CRC-HE test set~\citep{filiot2023phikon}, and the pathology foundation models UNI~\citep{chen2024uni}, Virchow~\citep{vorontsov2024virchow} and the vision--language model CONCH, which includes CRC100k among its zero-shot tasks~\citep{lu2024conch}, scale this approach to hundreds of thousands or millions of slides. These models are far too large for a microcontroller, which is the gap this work addresses: we ask how much of the accuracy of a modern backbone survives in a network that fits in a few megabytes and compiles for an NPU.
+
+\subsection{Vision state space models}
+Mamba~\citep{gu2023mamba} introduced input-dependent (selective) SSM parameters. Mamba-2~\citep{dao2024ssd} showed that selective SSMs with scalar decay are equivalent to a structured masked attention, a property known as state space duality (SSD). Hydra~\citep{hwang2024hydra} generalises SSD to bidirectional sequence mixing with quasiseparable matrices, LION~\citep{afzal2025lion} builds bidirectional linear attention with a selective decay mask, and VSSD~\citep{shi2024vssd} makes SSD non-causal for vision by discarding the decay magnitudes. For images, Vim~\citep{zhu2024vim} scans bidirectionally, VMamba~\citep{liu2024vmamba} uses four-direction 2D selective scanning, and MambaVision~\citep{hatamizadeh2025mambavision} combines convolutional early stages with Mamba and attention blocks in later stages.
+
+\subsection{Tiny machine learning and Mamba on microcontrollers}
+MCUNet~\citep{lin2020mcunet} co-designed networks and inference engines for microcontrollers. NPU-equipped devices such as the STM32N6 now run INT8 CNNs in real time. The STM32N6 pairs an Arm Cortex-M55 core at 800\,MHz with the Neural-ART Accelerator, an NPU that STMicroelectronics developed in-house and rates at up to 600\,GOPS at 1\,GHz~\citep{st2024stm32n6,st2026stm32n6series}; \citet{giordano2025eyetracking} used it to run a CNN for event-based eye tracking with 385\,$\mu$s end-to-end latency. MambaLite-Micro~\citep{xu2025mambalite} ran a hand-written C Mamba runtime on STM32H7 and ESP32 for audio and activity data in FP32. FEMBA~\citep{tegon2026femba} deployed a quantized bidirectional Mamba for EEG on a RISC-V microcontroller. Quamba~\citep{chiang2025quamba} studied post-training quantization of selective SSMs. Our work differs in three ways: it targets vision, uses a commercial NPU compiler rather than a custom runtime, and addresses histopathology.
+
+%% ------------------------------------------------------------------------------
+\section{Methods}
+\subsection{Datasets and evaluation protocol}
+NCT-CRC-HE-100K contains 100\,000 Macenko-normalised~\citep{macenko2009} $224\times224$ H\&E patches from 86 slides, in nine classes (ADI, BACK, DEB, LYM, MUC, MUS, NORM, STR, TUM)~\citep{kather2019}. CRC-VAL-HE-7K contains 7\,180 patches from 50 patients who do not overlap with those of NCT-CRC-HE-100K~\citep{kather2019}. It comes from the NCT tissue bank, one of the two sources of the training set, and is used only for independent held-out testing on separate patients from the same centre (CRC-VAL-HE-7K; class distribution in Fig.~S5).
+
+We create one stratified three-fold split (seed 123) and reuse it for every model. The planned protocol trains each model on every fold with three seeds (seeds 1--3); the main results are from fold~0 and seed~1 only (the three-fold, three-seed runs of the student, its CNN ablation, three lightweight baselines and the mixer ablations are kept separate in Section~\ref{sec:interim}), so internal accuracy is the fold-0 validation accuracy rather than a cross-validated mean. Patient identifiers are not available for NCT-CRC-HE-100K, so the internal split is patch-level and likely optimistic. We therefore treat CRC-VAL-HE-7K as the primary result.
+
+We report accuracy, balanced accuracy, macro precision, recall, specificity and F1, Matthews correlation coefficient (MCC), Cohen's $\kappa$, one-vs-rest macro AUC and expected calibration error (ECE, 15 bins)~\citep{guo2017calibration}. With $\mathrm{TP}_k$, $\mathrm{FP}_k$ and $\mathrm{FN}_k$ the per-class counts on $n$ patches and $K=9$ classes, macro-F1 and balanced accuracy are
+\begin{equation}
+\mathrm{F1}_{\mathrm{macro}}=\frac1K\sum_{k=1}^{K}\frac{2\,\mathrm{TP}_k}{2\,\mathrm{TP}_k+\mathrm{FP}_k+\mathrm{FN}_k},\qquad
+\mathrm{BA}=\frac1K\sum_{k=1}^{K}\frac{\mathrm{TP}_k}{\mathrm{TP}_k+\mathrm{FN}_k}.
+\label{eq:f1}
+\end{equation}
+For $K$ classes, MCC is computed from the confusion matrix $C$ (rows true, columns predicted) with row sums $t_k$, column sums $p_k$ and $c=\operatorname{tr}C$ correct predictions:
+\begin{equation}
+\mathrm{MCC}=\frac{c\,n-\sum_k p_k t_k}{\sqrt{\big(n^2-\sum_k p_k^2\big)\big(n^2-\sum_k t_k^2\big)}}.
+\label{eq:mcc}
+\end{equation}
+It equals 1 for perfect prediction and is not inflated by the class imbalance of CRC-VAL-HE-7K. Calibration is measured by grouping the patches by top-class confidence $\hat p_i=\max_k\sigma(z_i)_k$ into $B=15$ equal-width bins $S_b$:
+\begin{equation}
+\mathrm{ECE}=\sum_{b=1}^{B}\frac{|S_b|}{n}\,\Big|\,\frac{1}{|S_b|}\sum_{i\in S_b}\mathbf{1}[\hat y_i=y_i]-\frac{1}{|S_b|}\sum_{i\in S_b}\hat p_i\,\Big|.
+\label{eq:ece}
+\end{equation}
+Temperature scaling replaces $\sigma(z)$ by $\sigma(z/T)$ with one scalar $T>0$ per model, fitted by minimising the negative log-likelihood $-\frac1{n_{\mathrm{val}}}\sum_i\ln\sigma(z_i/T)_{y_i}$ on the internal validation fold only~\citep{guo2017calibration}; it does not change any prediction. For two models evaluated on the same patches, let $n_{10}$ be the number of patches only the first classifies correctly and $n_{01}$ the number only the second does. The exact McNemar test~\citep{dietterich1998} uses the binomial distribution of $n_{10}$ given $n_{10}+n_{01}$ under equal error rates,
+\begin{equation}
+p=\min\!\Big(1,\;2\sum_{k=0}^{\min(n_{10},n_{01})}\binom{n_{10}+n_{01}}{k}2^{-(n_{10}+n_{01})}\Big),
+\label{eq:mcnemar}
+\end{equation}
+and for $m$ comparisons the Holm procedure multiplies the $j$-th smallest $p$-value by $m-j+1$ and enforces monotonicity. Bootstrap confidence intervals resample the 7\,180 patches with replacement and recompute the paired difference on each resample. With one run per model, the main tables report single-run values. On the held-out set we add paired bootstrap 95\% confidence intervals (2\,000 resamples) and exact McNemar tests against the distilled student~\citep{dietterich1998}, Holm-corrected over the seventeen models compared with it.
+
+\subsubsection{Stain-variation robustness check}
+No additional cohort was used. Instead, every CRC-VAL-HE-7K patch was perturbed at test time and all
+models were evaluated on identical perturbed images (perturbations seeded per image): HED-space stain
+jitter~\citep{tellez2018whole} at three strengths ($\sigma = 0.01, 0.02, 0.04$; each haematoxylin, eosin and
+DAB channel scaled by $\mathcal{U}(1-\sigma, 1+\sigma)$ and shifted by $\mathcal{U}(-\sigma, \sigma)$),
+brightness/contrast/saturation ($\pm 20\%$) and hue ($\pm 0.05$) jitter, JPEG re-compression (quality 50 and 30),
+Gaussian blur ($\sigma = 1$~px) and a $1.75\times$ magnification change (central 128~px resized to 224~px).
+We report the change in macro-F1 against the clean images; paired differences between models use
+2{,}000 bootstrap resamples of the images. No model was retrained.
+
+\subsection{Teachers and baselines (Tier A)}
+The Mamba teachers are MambaVision-T, -T2 and -S~\citep{hatamizadeh2025mambavision}. VMamba-T~\citep{liu2024vmamba} was planned as a fourth teacher but has not been trained, so it appears only in the deployability analysis, and its accuracy is left to future work. The size-matched baselines are ConvNeXt~V2-T~\citep{woo2023convnextv2}, Swin-T~\citep{liu2021swin}, EfficientViT-B1~\citep{cai2023efficientvit} and ResNet-50~\citep{he2016resnet}. The microcontroller-class baselines are MobileNetV4-Conv-S and -Conv-M~\citep{qin2024mobilenetv4}, MobileNetV3-Small~\citep{howard2019mobilenetv3}, MobileOne-S0~\citep{vasu2023mobileone}, EfficientNet-Lite0 (the mobile variant of EfficientNet~\citep{tan2019efficientnet}), RepViT-M0.9~\citep{wang2024repvit} and FastViT-T8~\citep{vasu2023fastvit}. All of them, and the student backbone, start from ImageNet-1k weights; only MicroPathMamba-tiny is trained from scratch.
+
+Every model shares one training recipe: AdamW (learning rate $3\times10^{-4}$, weight decay 0.05), a one-cycle schedule, 30 epochs with early stopping (patience 8) on validation loss, batch size 64, label smoothing 0.1, mixed precision, and identical augmentation (random resized crop at scale 0.8--1, horizontal and vertical flips, $90^\circ$ rotation, mild colour jitter). Training curves are in Fig.~S6.
+
+\subsection{Deployability analysis (Tier B)}
+Each architecture is exported to ONNX (opset 17) with a static $1\times3\times224\times224$ input, quantized to INT8 (QDQ format, per-channel weights), and analysed with ST Edge AI Core 4.0.1 for the STM32N6 Neural-ART target. Whether a graph compiles and which operators it contains do not depend on the weights, so this analysis was run before training finished, with architecture-only weights (ImageNet or random) and synthetic calibration data. The trained INT8 models were compiled later for the board runs (Section~\ref{sec:boardfarm}). Their activation buffers can differ from the values in Table~\ref{tab:tierB}, because the compiler version differs (4.1.0) and because buffer allocation depends on the calibrated ranges for some models; for the trained models, Table~\ref{tab:board} is the reference. MambaVision's CUDA selective scan is replaced by the mathematically identical pure-PyTorch reference scan before export. We record the following for each model:
+\begin{itemize}
+\item whether analysis succeeds;
+\item weight and activation memory;
+\item the fraction of compute epochs mapped to the NPU versus software on the Cortex-M55;
+\item the operators that fall back or are unsupported.
+\end{itemize}
+
+\subsection{MicroPathMamba (Tier C)}
+\subsubsection{Selective SSM and its matrix form}
+Given a token sequence $x_t\in\mathbb{R}^{P}$, $t=1,\dots,L$, a selective SSM with scalar decay $A<0$ per head computes
+\begin{equation}
+h_t = a_t\,h_{t-1} + \Delta_t B_t x_t^{\top}, \qquad y_t = C_t^{\top} h_t, \qquad a_t = \exp(\Delta_t A),
+\label{eq:rec}
+\end{equation}
+where $h_t\in\mathbb{R}^{N\times P}$ is the hidden state, and $B_t, C_t\in\mathbb{R}^{N}$ and the step $\Delta_t>0$ are produced from the input. In MicroPathMamba the tokens are the $L=7\times7=49$ positions of the final feature map, read in raster order; the mixer input $\tilde x_t\in\mathbb{R}^{160}$ is split into $H=4$ heads of $P=40$ channels, and the state size is $N=16$. The input-dependent parameters are
+\begin{equation}
+\begin{gathered}
+B_t = W_B\tilde x_t+b_B,\qquad C_t = W_C\tilde x_t+b_C,\\
+\Delta_{t,h} = \Delta_{\max}\,\sigma\!\left(w_h^{\top}\tilde x_t+b_h\right),\qquad A_h=-\exp(\lambda_h),
+\end{gathered}
+\label{eq:param}
+\end{equation}
+with $\sigma(u)=1/(1+\exp(-u))$, $\Delta_{\max}=0.5$ and $\lambda_h$ initialised to $\ln 1,\ln 6,\ln 11,\ln 16$. $B_t$ and $C_t$ are shared by the heads; $\Delta$ and $A$ are per head, and we drop the head index $h$ below. Because $\Delta_t\in(0,\Delta_{\max})$ and $A<0$, every per-step decay $a_t=\exp(\Delta_tA)$ lies in $(\exp(\Delta_{\max}A),1)$, so the recurrence is contractive and its range is known before calibration. A softplus step, as in Mamba, is unbounded above and gives the quantizer no such guarantee.
+
+Starting from $h_0=0$ and unrolling~\eqref{eq:rec},
+\begin{equation}
+\begin{gathered}
+h_t=\sum_{s=1}^{t}\Big(\prod_{k=s+1}^{t}a_k\Big)\Delta_sB_sx_s^{\top},\\
+y_t=\sum_{s=1}^{t}\underbrace{\exp(\,c_t-c_s)}_{M_{ts}}\,\big(C_t^{\top}B_s\big)\,\Delta_s\,x_s,
+\qquad c_t=\sum_{k\le t}\Delta_kA,
+\end{gathered}
+\label{eq:unroll}
+\end{equation}
+since $\prod_{k=s+1}^{t}a_k=\exp\big(\sum_{k=s+1}^{t}\Delta_kA\big)=\exp(c_t-c_s)$. Stacking the tokens as rows gives the causal matrix form $Y=(M\odot CB^{\top})(\Delta\odot X)$, with $M_{ij}=\exp(c_i-c_j)$ for $i\ge j$ and $0$ otherwise~\citep{dao2024ssd}, where $C,B\in\mathbb{R}^{L\times N}$, $X\in\mathbb{R}^{L\times P}$ and $\Delta\odot X$ scales row $t$ of $X$ by $\Delta_t$. The mixer adds a learned per-head skip term, $Y\leftarrow Y+D\,X$.
+
+\begin{proposition}\label{prop:eq}
+Let $\overrightarrow{y}$ be the output of the forward recurrence~\eqref{eq:rec}, and $\overleftarrow{y}$ the output of the backward recurrence $g_t=a_{t+1}g_{t+1}+\Delta_tB_tx_t^{\top}$ for $t=L,\dots,1$, with $g_{L+1}=0$ (so the undefined $a_{L+1}$ never enters), $\overleftarrow{y}_t=C_t^{\top}g_t$, and $h_0=0$ for the forward recurrence. Then the bidirectional output $\overrightarrow{y}+\overleftarrow{y}-\operatorname{diag}(CB^{\top})(\Delta\odot X)$ equals
+\begin{equation}
+Y_{\mathrm{bi}} = \big(\exp(-|c\,\mathbf{1}^{\top}-\mathbf{1}\,c^{\top}|)\odot CB^{\top}\big)\,(\Delta\odot X),
+\qquad c = (\Delta\odot A)\,U,
+\label{eq:bi}
+\end{equation}
+where $U$ is the constant upper-triangular matrix of ones.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The forward recurrence contributes the lower triangle $\exp(c_i-c_j)$ ($i\ge j$). The backward recurrence contributes $\prod_{k=i+1}^{j}a_k=\exp(c_j-c_i)$ for $j\ge i$. Because $A<0$ and $\Delta>0$, $c$ is decreasing, so both terms equal $\exp(-|c_i-c_j|)$. The diagonal appears in both and is subtracted once. Multiplying by $U$ realises the cumulative sum. We verified the identity numerically to a relative error of $10^{-15}$ (repository test; Fig.~S1).
+\end{proof}
+
+The matrix in~\eqref{eq:bi} is not new: it is the weight-tied case of Hydra's quasiseparable mixer~\citep{hwang2024hydra} and equals the LION-S selective mask~\citep{afzal2025lion}, which both construct from two masked triangles. What the closed form adds is practical. Causal SSD code exponentiates $c_i-c_j$ and must mask the upper triangle with $-\infty$ \emph{before} the exponential, because there $c_i-c_j>0$; with $\Delta\le0.5$, $|A|\le16$ and $L=49$ the argument reaches about 200, so exponentiating first overflows in FP32 and FP16. In~\eqref{eq:bi} every argument is $\le0$, every entry lies in $(0,1]$, and no mask or \texttt{Where} operator is needed. Equation~\eqref{eq:bi} replaces the recurrence and the cumulative-sum operator with \emph{MatMul, Mul, Sub, Abs} and \emph{Exp} on a fixed $L\times L$ matrix ($L=49$); the reference scan instead unrolls into thousands of sequential nodes (Fig.~S2).
+
+\subsubsection{Cost of the matrix form}
+Per mixer, Eq.~\eqref{eq:bi} costs one product $CB^{\top}$ shared by the heads, $H$ element-wise decay matrices and $H$ products with the values, whereas two sequential scans of~\eqref{eq:rec} update and read an $N\times P$ state per token, head and direction:
+\begin{equation}
+\begin{gathered}
+\mathrm{MAC}_{\mathrm{matrix}} = L^2N + HL^2P = O(L^2),\\
+\mathrm{MAC}_{\mathrm{scan}} = \underbrace{2}_{\text{directions}}\cdot\underbrace{2}_{\text{update, read-out}}\cdot\,HLNP = 4HLNP = O(L).
+\end{gathered}
+\label{eq:cost}
+\end{equation}
+The matrix form is therefore cheaper whenever $L<4HNP/(N+HP)$, i.e.\ $L<58$ for our sizes. At $L=49$, $H=4$, $N=16$, $P=40$, the matrix form needs $49^2\cdot16+4\cdot49^2\cdot40=38\,416+384\,160=422\,576\approx0.42$\,M MACs per mixer, against $4\cdot4\cdot49\cdot16\cdot40=501\,760\approx0.50$\,M for the bidirectional scan (the crossover follows from $L^2(N+HP)=4HLNP$, i.e.\ $176L=10\,240$). The matrix form also evaluates $HL^2=9\,604$ exponentials, and it is a handful of parallel operators instead of $2L$ sequential steps. The two mixers together account for under 1\,M of the student's 0.32\,G MACs (Fig.~S3; the budget of every architecture is in Fig.~S4). The quadratic term is what limits the approach to short token sequences: at $L=196$ ($14\times14$ tokens) the matrix form would cost 3.4 times the scan, and memory for the $H$ decay matrices grows as $HL^2$. These counts are for the default graph. The deployed all-INT8 graph computes the exponent with the constant-operand MatMul of Proposition~\ref{prop:struct}(iii) instead of a cumulative sum and a subtraction, which adds $H\cdot L\cdot L^2=4\cdot49\cdot49^2=470\,596\approx0.47$\,M MACs per mixer, so a deployed mixer costs about $0.42+0.47=0.89$\,M MACs, still under 2\,M for both mixers.
+
+\begin{proposition}\label{prop:struct}
+Let $M_{ij}=\exp(-|c_i-c_j|)$ with $a_t=\exp(\Delta_tA)\in(0,1)$. Then
+(i) $M$ is the correlation matrix of the non-stationary AR(1) process $z_1\sim\mathcal N(0,1)$, $z_{t}=a_{t}z_{t-1}+\sqrt{1-a_t^2}\,\varepsilon_t$ for $t\ge2$, with innovations $\varepsilon_t\sim\mathcal N(0,1)$ independent of each other and of $z_1$ (so $\operatorname{Var}z_t=1$ for all $t$); hence $M\succ0$, $\det M=\prod_{t\ge2}(1-a_t^2)$ and $M^{-1}$ is tridiagonal;
+(ii) quantizing $M$ by Eq.~\eqref{eq:quant} with step $s$, zero point $z$ mapping the real value 0 exactly to an integer, and round-half-up to nearest (no clipping inside $[0,1]$), sets $M_{ij}$ to $0$ exactly when $M_{ij}<s/2$, i.e.\ when $|c_i-c_j|>\ln(2/s)$ (ties at $M_{ij}=s/2$ round up), and the surviving entries of each row form one contiguous band around the diagonal;
+(iii) $|c_i-c_j|=\sum_k W_{k,(i,j)}\,\Delta_k|A|$ with the constant matrix $W_{k,(i,j)}=\mathbf{1}[\min(i,j)<k\le\max(i,j)]$.
+\end{proposition}
+Part (i) gives the positional part of the mixer an interpretation: a large $|A|$ means a short correlation length. Part (ii) says that INT8 turns the global mixer into a data-dependent sliding window; at the initial decays ($|A|=1,6,11,16$) the four heads keep about 42, 9, 5 and 4 of 49 tokens for $s=1/255$. This is why we also evaluate a variant with the decay in floating point. Part (iii) lets the exponent be computed as one MatMul with a constant second operand, followed by a Clip at $\ln 510\approx6.24$ (beyond which INT8 gives 0 anyway); no \texttt{Sub} or \texttt{Abs} remain, and the clipped range gives an INT8 step of $0.025$ on the exponent. All three parts are verified numerically in the repository (\texttt{tests/test\_ssd\_properties.py}).
+
+How much of this reaches the NPU is an empirical question, and the answer is mixed. In the ST Edge AI Core 4.0.1 analysis of the default INT8 student, 96 of 128 epochs (75\%) run entirely on the NPU, 4 are hybrid and 28 run in software on the Cortex-M55. The software epochs are the decay sub-graph of both mixers (Sub, Abs, Mul and Exp, which the default quantizer leaves in floating point) together with twelve small convolutions and their Transpose/Split glue; the CNN ablation without SSM blocks maps all 56 of its epochs to the NPU (Table~\ref{tab:tierB}). Using part (iii) to quantize the decay as well gives an all-INT8 graph. On the board it is not faster: the default graph runs in 29.07\,ms with 67\% of the time on the NPU, the all-INT8 graph in 30.62\,ms with 65\%, because a floating-point Sigmoid and its (de)quantization take the place of the decay on the CPU (Section~\ref{sec:boardfarm}).
+
+\subsubsection{Architecture}
+MicroPathMamba (Fig.~\ref{fig:arch}) has two parts:
+\begin{itemize}
+\item \textbf{Convolutional stages.} The feature extractor of an ImageNet-pretrained MobileNetV2-1.0~\citep{sandler2018mobilenetv2} (inverted residuals, BatchNorm, ReLU6, 1.81\,M parameters) reduces the $224\times224$ input to a $7\times7\times320$ map, which a $1\times1$ convolution projects to 160 channels. Pretraining puts the student on the same footing as the ImageNet-initialised baselines, and MobileNetV2 blocks are a native workload for the STM32N6 NPU.
+\item \textbf{Mamba blocks.} Two MambaVision-style blocks follow. Each block applies BatchNorm, a $1\times1$ projection into two halves, and a $3\times3$ depthwise convolution with SiLU on each half. One half passes through the SSD mixer~\eqref{eq:bi} (4 heads, state size $N=16$). The other half takes a symmetric non-SSM branch, as in MambaVision~\citep{hatamizadeh2025mambavision}. The halves are concatenated, projected back with a $1\times1$ convolution, and followed by a convolutional MLP.
+\end{itemize}
+
+Three choices make the network quantization-friendly:
+\begin{itemize}
+\item BatchNorm replaces LayerNorm, so it folds into adjacent convolutions;
+\item the step size is bounded as $\Delta=\Delta_{\max}\,\sigma(\cdot)$ with $\Delta_{\max}=0.5$, instead of softplus;
+\item $A=-\exp(A_{\log})$ is constant-folded at export.
+\end{itemize}
+The network has 2.35\,M parameters, i.e.\ about 2.4\,MB at one byte per weight; compiled for the target, its weights and constants take 2.60\,MB. One variant isolates the state-space stage: the same network without the SSM blocks (\emph{MicroPathMamba-CNN}). A second variant, \emph{MicroPathMamba-tiny}, replaces the pretrained backbone with a 0.95\,M-parameter convolutional backbone trained from scratch.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{Figure_1.pdf}
+\caption{MicroPathMamba. An ImageNet-pretrained MobileNetV2-1.0 backbone reduces a $224\times224$ H\&E patch to $7\times7\times320$; a $1\times1$ projection maps it to 160 channels and two SSD-Mamba blocks mix the 49 tokens globally before the classifier. Inset: the selective scan in the mixer is computed as the static matrix product of Eq.~\eqref{eq:bi}, using only MatMul, Mul, Sub, Abs, Exp and Sigmoid.}
+\label{fig:arch}
+\end{figure*}
+
+\subsubsection{Knowledge distillation}\label{sec:methods-kd}
+The student is trained on the same folds with
+\begin{equation}
+\mathcal{L}=(1-\alpha)\,\mathrm{CE}_{\epsilon}(z_s,y)+\alpha\,\tau^{2}\,\mathrm{KL}\!\left(\sigma(z_t/\tau)\,\|\,\sigma(z_s/\tau)\right),
+\label{eq:kd}
+\end{equation}
+where $z_s,z_t\in\mathbb{R}^{K}$ are the student and teacher logits for the $K=9$ classes, $\sigma(z)_k=\exp(z_k)/\sum_{l}\exp(z_l)$ is the softmax, $\mathrm{KL}(p\,\|\,q)=\sum_k p_k\ln(p_k/q_k)$, and $\mathrm{CE}_{\epsilon}(z,y)=-\sum_k \tilde y_k\ln\sigma(z)_k$ is the cross-entropy with label smoothing, $\tilde y_k=(1-\epsilon)\,\mathbf{1}[k=y]+\epsilon/K$. The factor $\tau^2$ keeps the gradient of the soft term on the same scale as the hard term when $\tau$ changes~\citep{hinton2015kd}. We use $\alpha=0.7$, $\tau=4$ and $\epsilon=0.1$; the models without distillation are trained with $\mathrm{CE}_{\epsilon}$ alone ($\alpha=0$). The teacher $z_t$ is the best Tier-A Mamba model trained on the same fold and seed, so it never sees the student's validation fold. Because distillation did not help in our first run (Section~\ref{sec:kd}), we have prepared, but not yet run, a follow-up that varies $\tau\in\{1,2\}$ and $\alpha\in\{0.3,0.5\}$, trains both students for the full schedule without early stopping, and distils from a teacher trained without label smoothing, which is known to remove the inter-class information distillation relies on~\citep{muller2019ls}.
+
+\subsubsection{Quantization and deployment}\label{sec:quant}
+The student is exported to ONNX and quantized to INT8 using the QDQ format with per-channel weights~\citep{jacob2018quantization}, calibrated on 512 training patches. A real tensor $x$ is represented by an 8-bit integer $q$ with scale $s>0$ and zero point $z$,
+\begin{equation}
+q=\operatorname{clip}\!\big(\lfloor x/s\rceil+z,\,-128,\,127\big),\qquad \hat x=s\,(q-z),
+\label{eq:quant}
+\end{equation}
+where $\lfloor\cdot\rceil$ rounds to the nearest integer. Weights are quantized symmetrically per output channel $k$, $s_k=\max_i|W_{k,i}|/127$ and $z_k=0$. Activations use one asymmetric scale per tensor, $s=(\beta-\alpha)/255$ and $z=-128-\lfloor\alpha/s\rceil$, where the clipping range $[\alpha,\beta]$ (always containing 0) comes from calibration: MinMax takes the smallest and largest value observed on the calibration patches, percentile calibration takes the $p$-th percentile of $|x|$ ($p=99.9$ or $99.99$), and entropy calibration chooses the range that minimises the KL divergence between the histograms of $x$ and $\hat x$. Inside the range the rounding error is at most $s/2$; values outside it are clipped. A single extreme value therefore inflates $s$ under MinMax and leaves few integer levels for the bulk of the distribution, which is the failure analysed in Section~\ref{sec:tierC}. We measure the damage per tensor with the signal-to-quantization-noise ratio $\mathrm{SQNR}=10\log_{10}\big(\|x\|_2^2/\|x-\hat x\|_2^2\big)$\,dB. The decay matrix of Eq.~\eqref{eq:bi} has entries in $(0,1]$, so with $s=1/255$ an entry is stored as 0 when $\exp(-|c_i-c_j|)<s/2$, which is Proposition~\ref{prop:struct}(ii). We compare two variants:
+\begin{enumerate}
+\item the default ONNX Runtime QDQ graph, which leaves the element-wise decay operators (Sub, Abs, Exp on the $49\times49$ matrix) in floating point; this is the graph analysed in Tier~B;
+\item an all-INT8 graph in which the decay exponent is rewritten as one MatMul with a constant matrix followed by a Clip at $\ln(2\cdot255)$ (\texttt{export\_onnx.py --decay-mode linear}) and the decay operators are quantized as well, with the exponent range pinned to $[0,\ln 510]$ (\texttt{quantize\_onnx.py --npu-decay}); this is the graph benchmarked on the board farm.
+\end{enumerate}
+Both variants are produced for the distilled and for the undistilled student. The CNN ablation and the lightweight baselines are first quantized with the same recipe (MinMax, 512 patches), with no per-model tuning; this uniform recipe is the controlled comparison of Table~\ref{tab:tierC}. Because a single plain recipe can understate what a network reaches in INT8, every model is also quantized with a best-practical recipe (Table~\ref{tab:fairq}): per-channel INT8 weights as before, and the activation calibration chosen per model among MinMax (512 training patches) and percentile 99.9, percentile 99.99 and entropy calibration (128 training patches each; larger sets exceeded the memory of our host). The calibration is selected on 1\,080 fold-0 validation patches (120 per class), never on the test set, by highest validation accuracy; ties are broken by agreement with the FP32 predictions and then in the fixed order MinMax, percentile 99.99, percentile 99.9, entropy. The selected model is then evaluated once on all 7\,180 held-out patches.
+ST Edge AI Core compiles the model for the STM32N6570-DK (Cortex-M55 at 800\,MHz, Neural-ART NPU, 4.2\,MB on-chip RAM).
+
+INT8 accuracy is measured on the host with ONNX Runtime on all 7\,180 held-out patches (\texttt{evaluate.py}). Host INT8 accuracy can depend on the CPU: on x86 processors without VNNI instructions the optimised 8-bit kernels of ONNX Runtime can saturate in 16-bit intermediates, as its documentation warns, and on one such CPU they lowered the undistilled student from 96.07\% to 77.66\%. We therefore evaluated every released INT8 model a second time with graph optimisations disabled, so that the quantized graph is computed in floating point with its INT8 scales; all accuracies agree with the reported ones within 0.2\,pp. The INT8 accuracies of the retrained checkpoints in Section~\ref{sec:interim} are measured in this second way. Three accuracies are therefore reported for each student, and they answer different questions: the FP32 PyTorch evaluation of the saved checkpoint on the GPU at the end of training (Table~\ref{tab:tierA}; 94.85\% for the distilled student), the exported FP32 ONNX graph evaluated on the CPU with ONNX Runtime (94.90\%), and the INT8 ONNX graph evaluated with the same pipeline (95.63\%). The first two differ only through GPU versus CPU arithmetic (four patches); the quantization effect $\Delta$ in Table~\ref{tab:tierC} is the paired difference between the second and the third. The memory and operator mapping in Tables~\ref{tab:tierB} and~\ref{tab:tierC} come from the Tier-B analysis with \texttt{stedgeai analyze}; the memory of the trained INT8 models comes from the board runs. We did not have an STM32N6570-DK of our own. Latency was measured on a remote STM32N6570-DK through ST Edge AI Model Bench (ST Edge AI Developer Cloud board farm, ST Edge AI Core 4.1.0, CPU 800\,MHz, NPU 1\,GHz; Fig.~\ref{fig:board_toolchain}). For MicroPathMamba (both graphs) and the CNN ablation we deployed the trained INT8 models and ran four independent sessions of 30 inferences each (120 per configuration), reporting the mean, pooled SD and the minimum and maximum over all inferences. Model Bench generates its own inputs and returns only per-session summaries, so board/host agreement is the cosine similarity of the logits on those inputs, P95/P99 cannot be computed, and accuracy on real patches is measured on the host. The lightweight baselines were then deployed with their trained INT8 weights under the same protocol (MobileNetV4-Conv-M has only the earlier architecture-only run). Board-farm timings can differ from a locally built firmware, and we report no measured energy. The repository contains the on-target validation and energy-measurement procedure (\texttt{stm32/README.md}) for this purpose.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_2.pdf}
+\caption{(a) Schematic of the STM32N6570-DK target, not to scale. The figure shows the parts that
+matter for deployment: the Cortex-M55 (800\,MHz), which runs software epochs, and the Neural-ART NPU (1\,GHz), which runs
+hardware epochs. On-chip SRAM holds the activations (2.75\,MB usable with the default memory pools), external octo-SPI
+flash holds the INT8 weights, and external PSRAM takes any activations that spill over. (b) The deployment toolchain, from
+GPU training to on-board validation. Local analysis used ST Edge AI Core 4.0.1 and the board runs used 4.1.0.}
+\label{fig:board_toolchain}
+\end{figure}
+
+\subsubsection{Reproducibility}
+Table~S1 in the Supplementary Material lists the hardware, software versions, seeds, hyperparameters and quantization settings behind every reported number.
+
+%% ------------------------------------------------------------------------------
+\section{Results}
+\subsection{Tier A: accuracy of teachers and baselines}
+\begin{table}[!htbp]\centering\small
+\caption{Classification on CRC-VAL-HE-7K (held-out) and the internal fold-0 validation set. Preliminary: one run per model (fold~0, seed~1; ``runs'' gives the count), so no SD is given; ``Val Acc'' is the fold-0 validation accuracy, not a cross-validated mean. Best held-out accuracy in bold. $p$: exact McNemar test against the distilled student on the 7\,180 held-out patches, Holm-corrected over the seventeen models compared with it (including the five lightweight baselines of Tables~\ref{tab:tierB} and~\ref{tab:tierC}). Params and GMACs at $224^2$ with a 9-class head; $^{\dagger}$values reported by the original authors (fvcore cannot run or count the selective-scan kernels). $^{\S}$Trained on Google Colab (A100) with the same script and recipe.}
+\label{tab:tierA}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrcccccrc}
+\toprule
+Model & Params (M) & GMACs & Val Acc (\%) & Test Acc (\%) & Test macro-F1 & Test MCC & Test ECE & $p$ vs student & runs \\
+\midrule
+MambaVision-T & 31.80$^{\dagger}$ & 4.40$^{\dagger}$ & 99.59 & \textbf{97.02} & 0.959 & 0.966 & 0.097 & 1.47e-14 & 1 \\
+MambaVision-T2 & 35.10$^{\dagger}$ & 5.10$^{\dagger}$ & 99.36 & 96.69 & 0.950 & 0.962 & 0.087 & 7.14e-12 & 1 \\
+MambaVision-S & 50.10$^{\dagger}$ & 7.50$^{\dagger}$ & 99.15 & 95.84 & 0.937 & 0.952 & 0.085 & 0.00485 & 1 \\
+ConvNeXt V2-T & 27.87 & 4.47 & 99.82 & 96.57 & 0.951 & 0.961 & 0.068 & 5.46e-11 & 1 \\
+Swin-T$^{\S}$ & 27.53 & 4.51 & 99.81 & 94.43 & 0.917 & 0.936 & 0.057 & 0.705 & 1 \\
+EfficientViT-B1 & 7.51 & 0.53 & 99.84 & 96.28 & 0.947 & 0.957 & 0.075 & 1.69e-07 & 1 \\
+ResNet-50$^{\S}$ & 23.53 & 4.11 & 99.87 & 95.35 & 0.933 & 0.947 & 0.080 & 0.317 & 1 \\
+MobileNetV4-Conv-M & 8.45 & 0.84 & 99.13 & 93.40 & 0.918 & 0.925 & 0.095 & 2.50e-04 & 1 \\
+MobileNetV3-Small & 1.53 & 0.06 & 99.72 & 95.50 & 0.940 & 0.949 & 0.074 & 0.119 & 1 \\
+\midrule
+MicroPathMamba-tiny (from scratch) & 0.95 & 0.18 & 99.01 & 95.11 & 0.937 & 0.944 & 0.075 & 1.00 & 1 \\
+MicroPathMamba-CNN (no SSM) & 1.92 & 0.30 & 99.78 & 93.97 & 0.924 & 0.932 & 0.064 & 0.00485 & 1 \\
+MicroPathMamba (no KD) & 2.35 & 0.32 & 99.81 & 95.79 & 0.941 & 0.952 & 0.075 & 1.75e-04 & 1 \\
+\midrule
+\textbf{MicroPathMamba (KD)} & 2.35 & 0.32 & 99.71 & 94.85 & 0.932 & 0.941 & 0.086 & ref. & 1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+The Tier-A numbers are preliminary: they come from one fold and one seed (fold~0, seed~1) for 18 models (13 in Table~\ref{tab:tierA}, five lightweight baselines in Table~\ref{tab:tierC}). VMamba-T has not been trained and is excluded from all accuracy results. Three folds $\times$ three seeds were run for the student, its CNN ablation and three lightweight baselines, and three seeds for the mixer ablations (Section~\ref{sec:interim}); the remaining models are single runs.
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{Figure_3.pdf}
+\caption{External CRC-VAL-HE-7K performance of every model (Tier A): one run per model (fold~0, seed~1; preliminary); n = number of runs.}\label{fig:fig02_tierA_external_performance}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{Figure_4.pdf}
+\caption{Accuracy--efficiency trade-off: held-out accuracy against (a) parameters and (b) GMACs (one run per model, fold~0, seed~1); dashed line = Pareto front. $^\dagger$Mamba-teacher parameters and GMACs are the authors' published values (fvcore cannot count selective-scan kernels).}\label{fig:fig04_accuracy_vs_cost_pareto}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{Figure_5.pdf}
+\caption{Row-normalised confusion matrices (\%) on CRC-VAL-HE-7K (held-out test set), one run per model (fold~0, seed~1): MicroPathMamba (KD), MambaVision-T, RepViT-M0.9, ConvNeXt V2-T, and the deployed INT8 student (host ONNX).}\label{fig:fig05_confusion_matrices}
+\end{figure*}
+Table~\ref{tab:tierA} and Fig.~\ref{fig:fig02_tierA_external_performance} give the results, Fig.~\ref{fig:fig04_accuracy_vs_cost_pareto} relates accuracy to cost, and Fig.~\ref{fig:fig05_confusion_matrices} shows the confusion matrices. On the held-out set MambaVision-T is the most accurate model (97.02\%, macro-F1 0.959, MCC 0.966), followed by MambaVision-T2 (96.69\%), ConvNeXt~V2-T (96.57\%), RepViT-M0.9 (96.56\%), EfficientViT-B1 (96.28\%) and MobileNetV4-Conv-S (96.10\%). The larger MambaVision-S does not improve on them (95.84\%). MambaVision-T's lead over the strongest non-Mamba models is not significant on paired McNemar tests (Holm-corrected over all model pairs, $p=1.0$ against MambaVision-T2, ConvNeXt~V2-T and RepViT-M0.9, $p=0.12$ against EfficientViT-B1), but it is significant against MobileNetV4-Conv-S ($p=0.008$), the remaining lightweight baselines and both students. MobileNetV4-Conv-M is the weakest trained model (93.40\%), below its smaller sibling MobileNetV4-Conv-S; its validation loss fluctuated strongly between epochs (0.15--0.49), so this single run may understate the architecture. The 0.95\,M-parameter MicroPathMamba-tiny, trained from scratch, reaches 95.11\%, not significantly different from the distilled student ($p=1.0$) and above the pretrained CNN ablation (Section~\ref{sec:ablation}). The two baselines trained on Colab are below the leading group: ResNet-50 reaches 95.35\% (macro-F1 0.933, MCC 0.947) and Swin-T 94.43\% (macro-F1 0.917, MCC 0.936), the lowest held-out accuracy of the large models although its validation accuracy (99.81\%) is as high as the others'. Both are significantly below MambaVision-T ($p<10^{-7}$) and not significantly different from the distilled student ($p=0.32$ for ResNet-50 and $0.71$ for Swin-T). With one run per model these comparisons capture patch-level noise only, not seed-to-seed variation. All paired tests are in Figs.~S8 and~S9.
+
+Internal accuracy does not separate the models: every fold-0 validation accuracy lies between 99.01\% and 99.89\%, consistent with the patch-level split being optimistic. The held-out drop is therefore the informative quantity. It ranges from 2.6\,pp for MambaVision-T to 5.8\,pp for MicroPathMamba-CNN; MambaVision-T and -T2 have the smallest drops (2.6 and 2.7\,pp), followed by ConvNeXt~V2-T, MambaVision-S and RepViT-M0.9 (3.2--3.3\,pp), although the internal accuracies of the MambaVision backbones (99.15--99.59\%) are among the lowest (Fig.~S7). All models are under-confident on the held-out set: their mean top-class confidence (86--90\%) is 4 to 10 points below their accuracy, which is expected after training with label smoothing (ECE 0.057--0.097, highest for MambaVision-T). Temperature scaling fitted on the internal validation fold alone therefore sharpens the outputs ($T=0.44$--$0.56$) and reduces ECE to 0.019--0.050 (Figs.~S13 and~S14). It does not improve every calibration measure: the negative log-likelihood rises for six of the 18 models (e.g.\ from 0.286 to 0.382 for Swin-T), because the errors that remain become more confident (Table~S4). The two hardest classes are the same for every model: stroma (F1 0.69--0.84) and smooth muscle (0.71--0.89), which are confused with each other; the third is debris for most models (Fig.~S10 and Table~S2). Background, lymphocytes and tumour are near ceiling for all models. Stroma has the lowest sensitivity for every model except MobileNetV4-Conv-M (smooth muscle, 77.2\%), with values from 61.0\% (Swin-T), 61.8\% (MicroPathMamba-CNN) and 62.0\% (MambaVision-S) to 83.8\% (MambaVision-T), and the muscle--stroma pair is the largest two-way confusion for every model except the CNN ablation and MobileNetV4-Conv-M, whose largest confusion is between adipose tissue and muscle (149 adipose patches called muscle for the CNN). All per-class figures come from single runs (fold~0, seed~1); sensitivity and specificity are in Table~S3, the most frequent errors in Fig.~S11 and ROC and precision--recall curves in Fig.~S12.
+
+\subsection{Tier B: deployability on the STM32N6}\label{sec:tierB}
+\begin{table}[!htbp]\centering\small
+\caption{ST Edge AI Core 4.0.1 analysis for the STM32N6 Neural-ART target (STM32N6570-DK memory pool, INT8, $224^2$), from architecture-only weights and synthetic calibration; Table~\ref{tab:board} gives the memory of the trained models. Weights execute in place from external flash for every model; ``Activ.\ on-chip'': all activations fit the on-chip RAM with no spill to external PSRAM. NPU epochs: share of Neural-ART epochs run fully on the NPU. CPU-fallback ops: most frequent operators in software or hybrid epochs (Quantize/Dequantize omitted). $^{\ddagger}$Deployment failed, reported as a result, not as missing data. MambaVision-T: the INT8 graph stops with a Neural-ART compiler internal error and the FP32 graph gave no result within 3.5\,h. VMamba-T: post-training INT8 quantization either drops the scan (with pre-processing) or does not finish within 4\,CPU-hours (without), and the FP32 graph stops with a Neural-ART compiler internal error.}
+\label{tab:tierB}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Model & Status & Weights (MB) & Activ. (MB) & Activ. on-chip & NPU epochs (\%) & CPU-fallback ops \\
+\midrule
+VMamba-T & fail$^{\ddagger}$ & -- & -- & -- & -- & INT8 quantization not possible \\
+MambaVision-T & fail$^{\ddagger}$ & -- & -- & -- & -- & compiler internal error \\
+MobileNetV3-Small & OK & 1.56 & 1.58 & yes & 74 & HardSigmoid (float, SE) \\
+MobileNetV4-Conv-M & OK & 8.83 & 1.38 & yes & 100 & none \\
+MobileNetV4-Conv-S & OK & 2.50 & 0.53 & yes & 100 & none \\
+MobileOne-S0 & OK & 1.08 & 1.00 & yes & 100 & none \\
+EfficientNet-Lite0 & OK & 3.70 & 2.01 & yes & 100 & none \\
+RepViT-M0.9 & OK & 4.63 & 2.58 & yes & 100 & none \\
+FastViT-T8 & OK & 3.33 & 3.88 & no & 100 & none (1.15 MB activations in PSRAM) \\
+MicroPathMamba-CNN (no SSM) & OK & 2.17 & 2.01 & yes & 100 & none \\
+MicroPathMamba (ours) & OK & 2.60 & 2.01 & yes & 75 & SSM decay Sub/Abs/Mul/Exp (float), 12 small Conv \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{Figure_6.pdf}
+\caption{Tier B deployability on the STM32N6570-DK (ST Edge AI Core v4.0.1-20581, INT8, default N6 memory pool; architecture-only weights, synthetic calibration). (a) Memory placement reported by the analyser: activations in on-chip RAM, activations that spill to external PSRAM, and weights executed in place from external flash. (b) Share of Neural-ART epochs mapped to the NPU, hybrid, or CPU software, with the most frequent fallback operators (Quantize/Dequantize omitted). Failed analyses are reported as results.}\label{fig:fig18_stm32_memory_and_npu_mapping}
+\end{figure*}
+
+All lightweight convolutional baselines and MicroPathMamba compile for the Neural-ART target (Table~\ref{tab:tierB} and Fig.~\ref{fig:fig18_stm32_memory_and_npu_mapping}).
+With ST's default memory pools every model keeps its INT8 weights in external octo-SPI flash, and the activations of
+all models except FastViT-T8 fit in on-chip RAM; FastViT-T8 places 1.15\,MB of activations in external PSRAM,
+because the default pools expose only 2.75\,MB of on-chip RAM to activations (cpuRAM2 and npuRAM3--6). This applies to the architecture-only graph analysed here; the trained INT8 FastViT-T8 needs 1.76\,MB of activations and runs entirely from on-chip RAM (Table~\ref{tab:board}).
+The re-parameterised CNNs (MobileNetV4-Conv-S/M, MobileOne-S0, EfficientNet-Lite0, RepViT-M0.9) and FastViT-T8 map
+every compute epoch to the NPU. MobileNetV3-Small runs 74\,\% of its epochs on the NPU: the hard-sigmoid gates of its
+squeeze-and-excitation blocks execute in floating point on the Cortex-M55. In the later board run of the trained graph the CPU share of its inference time was below 0.1\,\% (Table~\ref{tab:board}).
+
+MicroPathMamba needs 2.60\,MB of weights and 2.01\,MB of activations, and 75\,\% of its 128 epochs run on the NPU.
+Its software epochs are the decay term of the state-space mixer (Sub, Abs, Mul and Exp, kept in floating point) and
+twelve small convolutions; its convolutional ablation without SSM blocks maps entirely to the NPU, so the SSM stage
+is the only source of CPU fallback. On a physical STM32N6570-DK (ST Edge AI Model Bench, ST Edge AI Core 4.1.0,
+Cortex-M55 at 800\,MHz, NPU at 1\,GHz), the trained INT8 MicroPathMamba runs in 29.07\,ms per image with the default graph and in 30.62\,ms with the all-INT8 decay graph (120 inferences each; Section~\ref{sec:boardfarm}). Its activations (1.44\,MB) fit in the NPU RAMs alone.
+
+The off-the-shelf Mamba backbones are a different case. Exporting MambaVision-T with the reference selective scan
+unrolls the 49-token recurrence into an 8\,190-node graph (894 Einsum and 2\,652 Gather operators). Its INT8 model
+stops the Neural-ART compiler with an internal error, and the FP32 analysis did not finish within 3.5\,h, so
+MambaVision-T cannot be deployed with this toolchain. VMamba-T, exported as an untrained graph because it has not been trained for this task, fails for the same structural reason: its four-direction scan unrolls further, to 83\,183 nodes
+(149\,MB in FP32), which standard post-training quantization cannot handle: with graph pre-processing,
+onnxruntime returns a 666-node model in which the scan branches are gone, and without it quantization did not
+finish after more than four CPU-hours. VMamba-T therefore cannot even be prepared for INT8 deployment, and its FP32 graph stops the Neural-ART compiler
+with the same class of internal error as MambaVision-T.
+These failures are a property of the sequential scan, not of the state-space model itself: writing the same scan
+in matrix form, as in MicroPathMamba, gives a static graph that the compiler maps largely onto the NPU.
+
+\subsection{Tier C: quantization and compiled footprint of the student}\label{sec:tierC}
+\begin{table}[!htbp]\centering\small
+\caption{INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1) and compiled footprint for the STM32N6 Neural-ART target (ST Edge AI Core 4.0.1). FP32 and INT8 are the exported ONNX graphs evaluated with the same ONNX Runtime pipeline on the host, so $\Delta$ (percentage points) is a paired difference; host FP32 accuracies differ from Table~\ref{tab:tierA} by at most 0.18\,pp (GPU vs.\ CPU evaluation). Every model uses the same recipe (QDQ, per-channel INT8 weights, MinMax calibration on 512 training patches). Weights and activations from the Tier-B analysis (Table~\ref{tab:tierB}; the trained models' memory on the board is in Table~\ref{tab:board}); NPU epochs: share of compiled epochs executed in hardware. $^{*}$All-INT8 decay graph: memory from the board-farm run (Core 4.1.0, Table~\ref{tab:tierB_board}); not analysed with Core 4.0.1.}
+\label{tab:tierC}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Model & FP32 Acc (\%) & INT8 Acc (\%) & $\Delta$ (pp) & INT8 MCC & INT8 AUC & Weights (MB) & Activ. (MB) & NPU epochs (\%) \\
+\midrule
+MobileNetV3-Small & 95.50 & 41.23 & -54.28 & 0.369 & 0.741 & 1.56 & 1.58 & 74 \\
+MobileNetV4-Conv-S & 96.09 & 78.96 & -17.13 & 0.769 & 0.951 & 2.50 & 0.53 & 100 \\
+MobileOne-S0 & 94.68 & 91.53 & -3.15 & 0.903 & 0.985 & 1.08 & 1.00 & 100 \\
+EfficientNet-Lite0 & 95.53 & 96.02 & 0.49 & 0.955 & 0.997 & 3.70 & 2.01 & 100 \\
+RepViT-M0.9 & 96.74 & 4.96 & -91.78 & 0.004 & 0.517 & 4.63 & 2.58 & 100 \\
+FastViT-T8 & 94.96 & 93.36 & -1.60 & 0.924 & 0.992 & 3.33 & 3.88 & 100 \\
+MicroPathMamba-CNN & 93.94 & 94.44 & 0.50 & 0.937 & 0.993 & 2.17 & 2.01 & 100 \\
+MicroPathMamba, no KD & 95.77 & 96.07 & 0.31 & 0.955 & 0.996 & 2.60 & 2.01 & 75 \\
+MicroPathMamba, KD & 94.90 & 95.63 & 0.72 & 0.950 & 0.994 & 2.60 & 2.01 & 75 \\
+MicroPathMamba, no KD, all-INT8 decay$^{*}$ & 95.77 & 96.10 & 0.33 & 0.955 & 0.996 & 2.69 & 1.44 & -- \\
+MicroPathMamba, KD, all-INT8 decay$^{*}$ & 94.90 & 95.63 & 0.72 & 0.950 & 0.994 & 2.69 & 1.44 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsubsection{Quantization}
+INT8 quantization does not cost the two deployed MicroPathMamba checkpoints accuracy (Table~\ref{tab:tierC} and Fig.~S16). The distilled student goes from 94.90\% to 95.63\% (MCC 0.942 to 0.950) and the undistilled student from 95.77\% to 96.07\% (MCC 0.952 to 0.955); macro AUC stays at 0.994--0.996. Quantizing the decay sub-graph as well (all-INT8 graph) changes accuracy by at most 0.03\,pp, so the sliding-window effect of Proposition~\ref{prop:struct}(ii) does not hurt this task. The gains are not noise for these checkpoints: on paired exact McNemar tests INT8 corrects 72 and breaks 20 patches for the distilled student ($p=5\times10^{-8}$) and corrects 40 and breaks 18 for the undistilled one ($p=0.005$), and FP32 and INT8 predictions agree on 98.7\% and 99.2\% of patches. Most corrected patches are adipose tissue that the FP32 model calls muscle (93 such errors become 54 for the distilled student, 30 become 17 without distillation), the same confusion that drives the distillation regression of Section~\ref{sec:kd}. We read this as quantization perturbing a decision boundary that is fragile for one class on the held-out set, not as INT8 improving the model in general; it comes from one fold and one seed. The CNN ablation (+0.50\,pp) and EfficientNet-Lite0 (+0.49\,pp) are equally robust. The other baselines are not, under the uniform recipe: MobileOne-S0 loses 3.15\,pp and FastViT-T8 1.6\,pp, MobileNetV4-Conv-S loses 17\,pp, MobileNetV3-Small falls to 41\% and RepViT-M0.9 to chance.
+
+\subsubsection{Best-practical INT8}
+These collapses are calibration artefacts, not limits of the architectures. Preprocessing is identical for all models and reproduces the FP32 accuracies, and a per-layer comparison of FP32 and INT8 activations (ONNX Runtime \texttt{qdq\_loss\_debug}) shows the loss starting at activations whose MinMax range is set by a few extreme values (e.g.\ ReLU outputs in MobileNetV4-Conv-S with a signal-to-quantization-noise ratio near 3\,dB), so that most values fall into a handful of INT8 levels. Clipping the range at the 99.9th percentile removes the problem (Table~\ref{tab:fairq}): with the calibration chosen on validation patches, RepViT-M0.9 reaches 96.04\% ($-0.70$\,pp), MobileNetV4-Conv-S 95.49\% ($-0.60$\,pp), MobileOne-S0 94.15\% and MobileNetV3-Small 91.14\% ($-4.36$\,pp). For FastViT-T8 the pre-declared rule picked percentile 99.99 from a two-way tie on the validation set, and this choice is worse on the test set than MinMax (91.46\% vs.\ 93.36\%); we report it as selected rather than switching after seeing the test result. EfficientNet-Lite0, the CNN ablation and both students keep MinMax, for which no other method did better on validation. With best-practical calibration, three baselines (EfficientNet-Lite0 96.02\%, RepViT-M0.9 96.04\%, MobileNetV4-Conv-S 95.49\%) match the undistilled student in INT8 (96.07\%) within 0.6\,pp, and the accuracy advantage of MicroPathMamba over the strongest lightweight CNNs and hybrids therefore does not survive fair quantization. The two deployed students needed no calibration tuning, whereas four of the six baselines did. A retrained student behaves the same way (95.77\% to 95.52\% with MinMax; Section~\ref{sec:interim}); the baselines were not re-quantized from other seeds. Quantization-aware training was not attempted.
+
+\begin{table}[!htbp]
+\centering
+\caption{Uniform versus best-practical INT8 post-training quantization on CRC-VAL-HE-7K (all 7\,180 patches, fold~0, seed~1; host ONNX Runtime, QDQ, per-channel INT8 weights). Uniform: MinMax calibration on 512 training patches for every model (as in Table~\ref{tab:tierC}). Best-practical: activation calibration chosen per model among MinMax, percentile 99.9, percentile 99.99 and entropy (128 training patches for the last three) by accuracy on 1\,080 fold-0 validation patches, never on the test set; ties broken by agreement with FP32, then in a fixed order. $\Delta$: paired difference to the FP32 ONNX graph, percentage points. Preliminary: one checkpoint per model.}
+\label{tab:fairq}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccclccc}
+\toprule
+ & & \multicolumn{2}{c}{Uniform (MinMax)} & \multicolumn{4}{c}{Best-practical} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+Model & FP32 Acc (\%) & INT8 Acc (\%) & $\Delta$ (pp) & Calibration & INT8 Acc (\%) & $\Delta$ (pp) & INT8 MCC \\
+\midrule
+MobileNetV3-Small & 95.50 & 41.23 & -54.28 & Percentile 99.9 & 91.14 & -4.36 & 0.899 \\
+MobileNetV4-Conv-S & 96.09 & 78.96 & -17.13 & Percentile 99.9 & 95.49 & -0.60 & 0.948 \\
+MobileOne-S0 & 94.68 & 91.53 & -3.15 & Percentile 99.99 & 94.15 & -0.53 & 0.933 \\
+EfficientNet-Lite0 & 95.53 & 96.02 & +0.49 & MinMax & 96.02 & +0.49 & 0.955 \\
+RepViT-M0.9 & 96.74 & 4.96 & -91.78 & Percentile 99.9 & 96.04 & -0.70 & 0.955 \\
+FastViT-T8 & 94.96 & 93.36 & -1.60 & Percentile 99.99 & 91.46 & -3.50 & 0.904 \\
+MicroPathMamba-CNN & 93.94 & 94.44 & +0.50 & MinMax & 94.44 & +0.50 & 0.937 \\
+MicroPathMamba, no KD & 95.77 & 96.07 & +0.31 & MinMax & 96.07 & +0.31 & 0.955 \\
+MicroPathMamba, KD & 94.90 & 95.63 & +0.72 & MinMax & 95.63 & +0.72 & 0.950 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{On-board measurements on the STM32N6570-DK (ST Edge AI Model Bench; ST Edge AI Core 4.1.0; Cortex-M55 at 800\,MHz,
+Neural-ART NPU at 1\,GHz; default Neural-ART profile). Trained INT8 models, quantized with per-channel QDQ and MinMax calibration
+on 512 training patches. Latency: 4 independent sessions $\times$ 30 inferences (n = 120) per configuration; mean and pooled SD,
+with the minimum and maximum over all 120 inferences. Board--host agreement compares the board's INT8 logits with the host ONNX Runtime
+model on the same inputs. Host accuracy is on all 7\,180 CRC-VAL-HE-7K patches.}
+\label{tab:tierB_board}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Configuration & Latency (ms) & Min / max (ms) & NPU / CPU (\%) & Flash (KB) & RAM (KB) & Cos. / SNR (dB) & Host acc. (\%) \\
+\midrule
+MicroPathMamba, FP32 decay        & 29.07 $\pm$ 0.04 & 29.00 / 29.19 & 66.9 / 32.5 & 2814 & 1472 & 0.9941 / 16.9 & 96.07 \\
+MicroPathMamba, INT8 decay$^\dagger$ & 30.62 $\pm$ 0.03 & 30.58 / 30.77 & 65.0 / 33.6 & 2990 & 1472 & 0.9993 / 26.2 & 95.63 \\
+MicroPathMamba-CNN (no SSM)       & 17.07 $\pm$ 0.004 & 17.06 / 17.08 & 100.0 / 0.0 & 2295 & 1470 & 0.9999 / 39.1 & 94.44 \\
+\bottomrule
+\end{tabular}}
+\\[2pt]
+\footnotesize FP32-decay row: undistilled weights (host accuracy of the default INT8 graph). $^\dagger$Distilled weights; the two students share one graph, so latency and memory do not depend on the weights.
+Flash = weights in external octo-SPI flash plus runtime library; RAM = activations, all in on-chip npuRAM (no PSRAM).
+\end{table}
+
+\subsubsection{On-board measurements with trained weights}\label{sec:boardfarm}
+On the STM32N6570-DK, the trained INT8 MicroPathMamba (default graph, decay in floating point) runs in 29.07\,ms per image (SD 0.04\,ms; 120 inferences over four
+independent board sessions; range 29.00--29.19\,ms), or 34.4 images/s (Table~\ref{tab:tierB_board}; tool screenshots in Figs.~S17--S21). The NPU accounts for
+67\,\% of the time and the Cortex-M55 for 33\,\%. The CPU share is the decay matrix $\exp(-|c_i-c_j|)$ of the two
+state-space blocks, computed in floating point (Sub, Abs, Mul and Exp, about 4\,ms per block). Moving the decay to INT8
+does not help: that graph is 1.6\,ms slower, because a floating-point sigmoid (2.3\,ms per block) and its
+(de)quantization steps take the decay's place on the CPU. The convolutional ablation without SSM blocks runs entirely on
+the NPU in 17.07\,ms, so the two SSM blocks cost 12.0\,ms. All three configurations keep their 1.44\,MB of activations in
+on-chip NPU RAM and their weights (2.1--2.7\,MB) in external flash. Latency is very stable: the SD within a session is
+0.04\,ms or less, and the four session means differ by less than 0.03\,ms.
+
+The board's outputs agree with the host ONNX Runtime model on the same inputs: the cosine similarity of the logits is 0.994
+(FP32 decay), 0.999 (INT8 decay) and 0.9999 (CNN). These values were identical in every session, so the on-board execution is
+deterministic.
+
+\subsubsection{Limitations of the on-board measurements}
+ST Edge AI Model Bench runs \texttt{stedgeai validate} over a
+115\,200-baud serial link with generated inputs (fixed seed). It does not accept user-supplied input patches, so we
+could not compare predicted classes between board and host on real histology patches. Classification accuracy is
+therefore reported from the host INT8 model, and the board check is limited to logit agreement. The tool reports only
+mean, minimum, maximum and SD per session, not per-inference timings, so P95 and P99 cannot be computed. We report the
+maximum over 120 inferences as an upper bound instead. Requests for more than about 30 inferences per session exceeded the
+service's time limit. Model Bench and the STM32N6570-DK board farm do not measure power, so we do not report a measured energy per inference (a literature-based estimate follows). Measuring it needs a physical board with an external power monitor (for example an STLINK-V3PWR), which we
+leave to future work.
+
+\subsubsection{Estimated energy per inference}
+Because energy was not measured, we give a literature-based estimate, labelled as such. \citet{bonazzi2026memorywall} measured the STM32N6 on its VDDCORE rail (0.89\,V, Nordic PPK2 at 100\,kHz) in the same Overdrive configuration (Cortex-M55 at 800\,MHz, NPU at 1\,GHz, ST Edge AI Core 4.0.0, ONNX Runtime QDQ INT8 models) for four small CNNs at $64\times64$ input. Their energies and latencies imply a mean core-rail power of about 0.25--0.28\,W during inference, of which 65--118\,mW is above idle. Multiplying by our measured latencies gives an \emph{estimated} 7.3--8.1\,mJ per inference on the core rail (1.9--3.4\,mJ above idle) for MicroPathMamba with the default graph (29.07\,ms), 7.7--8.6\,mJ (2.0--3.6\,mJ) with the all-INT8 decay graph (30.62\,ms) and 4.3--4.8\,mJ (1.1--2.0\,mJ) for the CNN ablation (17.07\,ms). These figures assume that our models draw the same power as theirs. That is uncertain: our input is $224\times224$, a third of MicroPathMamba's time is spent on the Cortex-M55 rather than the NPU, and the estimate excludes the external flash, PSRAM and the rest of the board. It is an order-of-magnitude guide, not a measurement, and no efficiency claim rests on it.
+
+\subsubsection{On-board latency and memory of all Tier-C models}
+Table~\ref{tab:board} compares the student with the lightweight baselines on the same kind of board (real STM32N6570-DK in ST's board farm, ST Edge AI Model Bench, ST Edge AI Core 4.1.0, Cortex-M55 at 800\,MHz, NPU at 1\,GHz, default Neural-ART profile). All trained models were measured with their trained INT8 graphs as used for the host accuracies (best-practical calibration for the baselines, MinMax for the students), in 4 sessions of 30 inferences (120 per model); board and host outputs agree on the generated inputs (cosine 0.9991--0.9998 for the baselines). Latency varies by less than 0.2\,\% within a model. An earlier pass with architecture-only weights and synthetic calibration (two inferences per model, column ``Arch-only'') gave the same latency to within about 0.1\,\% for MobileOne-S0, MobileNetV4-Conv-S, EfficientNet-Lite0 and the CNN ablation, was 4.5\,\% higher for MobileNetV3-Small, and clearly overestimated FastViT-T8 (38.2 vs.\ 26.5\,ms) and RepViT-M0.9 (36.8 vs.\ 29.9\,ms): with synthetic calibration their activation buffers were larger (3\,978 and 2\,352\,KB), and FastViT-T8 spilled to external PSRAM, whereas the trained graphs need 1\,764 and 2\,058\,KB and stay on chip. MicroPathMamba runs in 29.07\,ms (default graph), slower than the three fastest baselines (9.6--10.8\,ms), EfficientNet-Lite0 (22.85\,ms) and FastViT-T8 (26.5\,ms), and on par with RepViT-M0.9 (29.9\,ms); it is the only model with a non-negligible CPU share (33\,\% of the time, against $\le$0.1\,\% for every baseline). The two SSM blocks add 12.0\,ms over the otherwise identical CNN ablation (17.07\,ms) and almost no memory (2.81 vs.\ 2.30\,MB flash, 1.47\,MB RAM for both); this is the on-board price of the SSM stage, whose accuracy gain on fold~0 with one seed (1.6--1.8\,pp) was not reproduced over three folds and three seeds (Section~\ref{sec:interim}). Taking accuracy into account, EfficientNet-Lite0 matches the undistilled student (96.02\% vs.\ 96.07\% in INT8) at 22.85\,ms, with more flash (3.94 vs.\ 2.81\,MB). With best-practical calibration, MobileNetV4-Conv-S reaches 95.49\% at 10.8\,ms, about a third of the student's latency, and RepViT-M0.9 96.04\% at 29.9\,ms (Table~\ref{tab:fairq} and the last column of Table~\ref{tab:board}). On this task the SSM stage therefore does not give a better accuracy--latency trade-off than a lightweight CNN or hybrid that is quantized carefully.
+\begin{table}[!htbp]\centering\small
+\caption{On-board latency and memory on a real STM32N6570-DK (ST Model Bench board farm, ST Edge AI Core 4.1.0, CPU 800\,MHz, NPU 1\,GHz, default Neural-ART profile), sorted by trained latency. Trained: the trained INT8 graphs (best-practical calibration for the baselines, MinMax for the students), 4 sessions $\times$ 30 inferences, mean $\pm$ SD over the 120 inferences; flash and RAM are from these runs. Arch-only: an earlier run with architecture-only weights and synthetic calibration, two inferences, kept for comparison. Host INT8 Acc: accuracy of the trained INT8 model on CRC-VAL-HE-7K (host ONNX Runtime), not measured on the board; Best-practical: calibration chosen per model on validation data (Table~\ref{tab:fairq}); Uniform MinMax: the same MinMax recipe for every model (Table~\ref{tab:tierC}). $^{a}$Trained after the INT8 study; only the architecture-only run exists. $^{b}$Distilled / undistilled student. $^{c}$Synthetic calibration inflated the activation buffers (FastViT-T8: 3\,978\,KB, partly in external PSRAM); not representative of the trained model.}
+\label{tab:board}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrcc}
+\toprule
+ & \multicolumn{2}{c}{Latency (ms)} & & & \multicolumn{2}{c}{Host INT8 Acc (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){6-7}
+Model & Trained (mean $\pm$ SD) & Arch-only & Flash (KB) & RAM (KB) & Best-practical & Uniform MinMax \\
+\midrule
+MobileNetV3-Small & 9.61 $\pm$ 0.003 & 10.0 & 1\,655 & 931 & 91.14 & 41.23 \\
+MobileOne-S0 & 10.39 $\pm$ 0.003 & 10.4 & 1\,128 & 735 & 94.15 & 91.53 \\
+MobileNetV4-Conv-S & 10.78 $\pm$ 0.003 & 10.8 & 2\,607 & 539 & 95.49 & 78.96 \\
+MicroPathMamba-CNN (no SSM) & 17.07 $\pm$ 0.004 & 17.1 & 2\,295 & 1\,470 & 94.44 & 94.44 \\
+EfficientNet-Lite0 & 22.85 $\pm$ 0.005 & 22.8 & 3\,936 & 1\,470 & 96.02 & 96.02 \\
+FastViT-T8 & 26.48 $\pm$ 0.003 & 38.2$^{c}$ & 3\,522 & 1\,764 & 91.46 & 93.36 \\
+\textbf{MicroPathMamba} (default graph) & 29.07 $\pm$ 0.04 & -- & 2\,814 & 1\,472 & 95.63 / 96.07$^{b}$ & 95.63 / 96.07$^{b}$ \\
+RepViT-M0.9 & 29.93 $\pm$ 0.003 & 36.8$^{c}$ & 4\,769 & 2\,058 & 96.04 & 4.96 \\
+\textbf{MicroPathMamba} (all-INT8 decay) & 30.62 $\pm$ 0.03 & 30.6 & 2\,990 & 1\,472 & 95.63 / 96.10$^{b}$ & 95.63 / 96.10$^{b}$ \\
+MobileNetV4-Conv-M$^{a}$ & -- & 38.5 & 9\,250 & 784 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Does distillation help?}\label{sec:kd}
+No. In the one run available, the student distilled from MambaVision-T is less accurate on CRC-VAL-HE-7K than the same network trained with labels alone: 94.85\% against 95.79\% (paired difference 0.95\,pp, bootstrap 95\% CI 0.53--1.39; 156 patches only the undistilled student gets right, 88 only the distilled one; exact McNemar $p=1.6\times10^{-5}$). We report this as a negative result: this run gives no evidence that distillation helps, and it does not prove that distillation harms.
+
+The gap comes from one class. Removing adipose tissue (ADI) from the test removes the difference (0.17\,pp, $p=0.46$), whereas removing any other class leaves it significant. The distilled student labels 95 adipose patches as muscle, against 30 for the undistilled student and 6 for the teacher; adipose recall is 91.1\%, 95.4\% and 99.3\%, respectively. On these 95 patches the teacher is confident and correct (mean $P(\mathrm{ADI})=0.82$), yet the distilled student assigns 0.65 to muscle. Twenty-one of the undistilled student's 30 such errors are the same patches, so distillation pushed an already fragile part of the student's decision boundary in the wrong direction rather than copying a teacher error.
+
+Distillation also did not make the student more like its teacher. Against the teacher, the distilled student has lower top-1 agreement (94.4\% vs.\ 95.5\%), higher KL divergence (0.105 vs.\ 0.094) and is wrong more often on the patches the teacher classifies correctly (3.9\% vs.\ 2.9\% of them).
+
+Four properties of the recipe can explain the result, and none has been excluded yet. (i) Early stopping on validation NLL stopped the distilled run at epoch 26 with its best checkpoint from epoch 18, while the undistilled student used epoch 26 of 30; the temperature-4 objective makes the student less confident, so NLL plateaus earlier, and the two students are compared at different points of the learning-rate schedule. (ii) The teacher checkpoint is from epoch 13 and is \emph{less} accurate than the student on the internal fold (99.59\% vs.\ 99.81\%), where the soft targets are computed; its advantage is visible only out of distribution. (iii) The teacher was trained with label smoothing, and at $\tau=4$ its mean top-class probability is 0.26 (uniform is 0.11), so with $\alpha=0.7$ most of the loss pulls towards nearly flat targets~\citep{muller2019ls}. (iv) There is one run of each student. In the multi-seed runs (Section~\ref{sec:interim}) the held-out accuracy of a single model moves by up to 1.7\,pp between seeds of one fold, more than the 0.95\,pp difference seen here, so part or all of the gap may be training variance; the McNemar test above covers patch sampling only. The follow-up described in Section~\ref{sec:methods-kd} tests each of these. The INT8 results in Table~\ref{tab:tierC} add one observation: quantization corrects 39 of the distilled student's adipose-to-muscle errors, which again points to a boundary that is sensitive to small perturbations rather than to a systematic loss of information.
+
+\subsection{Stain-variation robustness check}\label{sec:stain}
+Mild colour variation (HED $\sigma = 0.01$, HSV jitter) cost every model at most 5.5 macro-F1 points
+(MicroPathMamba: $-2.6$ and $-1.7$). Strong stain jitter (HED $\sigma = 0.04$) degraded all models
+($-11.8$ to $-32.9$); ConvNeXt~V2-T was clearly the most stain-robust, and MicroPathMamba ($-24.9$) was in
+line with MambaVision-T ($-23.7$) and EfficientNet-Lite0 ($-23.5$). MicroPathMamba was more robust to JPEG
+re-compression than EfficientNet-Lite0 (quality 50: $+3.1$ points, 95\% CI $2.1$--$4.1$) and MambaVision-T
+($+3.7$, $2.6$--$4.8$), and less sensitive to magnification than MambaVision-T ($+6.0$, $4.8$--$7.2$).
+It was less robust than EfficientNet-Lite0 to magnification ($-5.8$, $-6.9$ to $-4.8$) and slightly to strong stain jitter ($-1.3$, $-2.6$ to $-0.2$). Its main weak point is defocus: blur cost $15.5$ points against $7.5$ for the identical backbone without the
+SSD stage (difference $-8.0$, $-9.1$ to $-7.0$) and $5.1$ for EfficientNet-Lite0, mostly as TUM$\to$LYM and
+MUS$\to$STR errors. Distillation halved the blur drop ($-8.5$). INT8 quantization, with either FP32 or
+all-INT8 decay, preserved the robustness profile of the FP32 student to within 0.7 points on every
+condition (Table~\ref{tab:stain}). None of the models was trained with stain or blur augmentation
+beyond mild colour jitter, so these numbers are a lower bound on what augmentation-aware training could reach.
+
+\begin{table}[!htbp]\centering\small
+\caption{Robustness on perturbed CRC-VAL-HE-7K (FP32 unless stated; fold~0, seed~1). Clean: macro-F1 (\%) on unperturbed images; other columns: change in macro-F1 (percentage points) under HED stain jitter ($\sigma=0.01, 0.02, 0.04$), brightness/contrast/saturation/hue jitter (HSV), JPEG re-compression (quality 50, 30), Gaussian blur ($\sigma=1$\,px) and a $1.75\times$ magnification change (Zoom). Mean: mean change over the eight conditions. Same perturbed images for every model. The seven Tier-A models trained after this analysis (MambaVision-T2, MambaVision-S, Swin-T, EfficientViT-B1, ResNet-50, MobileNetV4-Conv-M, MicroPathMamba-tiny) are not yet evaluated. Preliminary.}
+\label{tab:stain}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r rrrrrrrr r}
+\toprule
+Model & Clean & HED .01 & HED .02 & HED .04 & HSV & JPEG 50 & JPEG 30 & Blur & Zoom & Mean \\
+\midrule
+MambaVision-T & 95.9 & -3.8 & -8.4 & -23.7 & -2.7 & -12.3 & -14.5 & -7.2 & -21.7 & -11.8 \\
+ConvNeXt V2-T & 95.1 & -0.9 & -2.2 & -11.8 & -1.1 & -5.0 & -9.1 & -4.3 & -9.1 & -5.4 \\
+RepViT-M0.9 & 95.2 & -2.6 & -8.0 & -22.2 & -1.0 & -11.6 & -17.0 & -6.1 & -10.2 & -9.8 \\
+MobileNetV4-Conv-S & 94.6 & -3.9 & -13.4 & -32.1 & -1.6 & -3.3 & -5.6 & -4.6 & -9.9 & -9.3 \\
+EfficientNet-Lite0 & 94.2 & -2.8 & -8.1 & -23.5 & -1.0 & -11.8 & -15.6 & -5.1 & -9.9 & -9.7 \\
+MobileNetV3-S & 94.0 & -4.5 & -13.1 & -30.7 & -0.9 & -1.0 & -4.4 & -4.4 & -8.8 & -8.5 \\
+FastViT-T8 & 93.4 & -3.9 & -11.1 & -28.7 & -1.3 & -8.7 & -15.6 & -6.5 & -13.6 & -11.2 \\
+MobileOne-S0 & 93.1 & -5.5 & -15.4 & -32.9 & -1.6 & -12.8 & -23.2 & -4.7 & -15.2 & -13.9 \\
+MicroPathMamba-CNN (no SSM) & 92.3 & -3.1 & -8.8 & -25.0 & -1.4 & -8.0 & -14.6 & -7.5 & -14.0 & -10.3 \\
+MicroPathMamba (no KD) & 94.1 & -2.6 & -8.7 & -24.9 & -1.7 & -8.6 & -13.8 & -15.5 & -15.7 & -11.4 \\
+MicroPathMamba (KD) & 93.2 & -3.0 & -8.7 & -25.3 & -2.3 & -8.6 & -11.2 & -8.5 & -17.1 & -10.6 \\
+\midrule
+\quad INT8, FP32 decay (no KD) & 94.3 & -2.9 & -8.8 & -24.7 & -1.9 & -9.1 & -14.0 & -15.7 & -16.4 & -11.7 \\
+\quad INT8, all-INT8 decay (no KD) & 94.3 & -3.0 & -8.9 & -24.7 & -1.9 & -9.1 & -14.0 & -15.8 & -16.3 & -11.7 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Ablations}\label{sec:ablation}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{Figure_7.pdf}
+\caption{Ablation of the student on CRC-VAL-HE-7K: from-scratch tiny backbone with SSM blocks, no SSM blocks (CNN only), SSM without distillation, and SSM with distillation from MambaVision-T (one run each, fold~0, seed~1). MicroPathMamba-tiny: SSM blocks on a 0.95\,M-parameter backbone trained from scratch.}\label{fig:fig12_ablation_student}
+\end{figure*}
+This section compares two structural variants with the student in the main run (fold~0, seed~1); the effect of the SSM stage reported here was not reproduced over three folds and three seeds (Section~\ref{sec:interim}), so it should be read as a single-run result. Removing the two SSM blocks (MicroPathMamba-CNN, 1.92\,M parameters, 0.30 GMACs) lowers held-out accuracy from 95.79\% to 93.97\% for the undistilled network ($-1.82$\,pp, bootstrap 95\% CI $-2.30$ to $-1.36$; 219 patches fixed by the SSM stage and 88 broken; Holm-corrected McNemar $p=6\times10^{-12}$) at a cost of 0.43\,M parameters and 0.02 GMACs (Fig.~\ref{fig:fig12_ablation_student}). The gap persists after INT8 quantization (94.44\% vs.\ 96.07\%). It is concentrated in the two hardest tissue types: with the SSM stage, stroma sensitivity rises from 61.8\% to 72.2\% and adipose patches called muscle fall from 149 to 30, and macro-F1 rises from 0.924 (bootstrap 95\% CI 0.917--0.930) to 0.941 (0.935--0.948), with non-overlapping intervals. It also has a deployment price: the SSM stage is the only part of the network that runs off the NPU (Section~\ref{sec:tierB}). The second variant, MicroPathMamba-tiny, keeps the two SSM blocks but replaces the ImageNet-pretrained MobileNetV2 with a 0.95\,M-parameter backbone trained from scratch (0.18 GMACs). It reaches 95.11\% (macro-F1 0.937), 0.68\,pp below the pretrained undistilled student (Holm $p=0.67$) and 1.14\,pp above the pretrained CNN ablation without SSM blocks ($p=0.011$), with 40\% of the parameters and 55\% of the GMACs of the full student; its INT8 and on-board behaviour has not been measured yet. Ablations of the mixer itself (number of blocks, state size, heads, causal versus bidirectional scan, decay mask and attention) are reported over three seeds in Section~\ref{sec:interim}; the choice of teacher and the $\Delta$ parameterisation are not yet ablated.
+
+\subsection{Multi-fold and multi-seed runs}\label{sec:interim}
+This section reports the planned protocol for the student, its CNN ablation and three lightweight baselines (EfficientNet-Lite0, MobileNetV4-Conv-S and RepViT-M0.9): three folds $\times$ three seeds, nine runs per model. The nine mixer ablations were trained on fold~0 with the same three seeds (three runs per variant). All values are held-out CRC-VAL-HE-7K accuracy of the FP32 models (Table~\ref{tab:interim}).
+
+These runs use a packed trainer that trains several small models in one process on identical batches, with the same undistilled student and the same recipe as Table~\ref{tab:tierA} (AdamW, one-cycle schedule, mixed precision, label smoothing 0.1, early stopping with patience 8 on validation loss), so the models of one fold and seed are directly paired. They differ from the earlier runs in batch order, initialisation seed, memory layout and GPU and library versions. Their fold-0 numbers therefore differ from Table~\ref{tab:tierA} (95.10\% for seed~1 against 95.79\% for the undistilled student), by less than the student's own spread over the three packed seeds of fold~0 (95.10--95.77\%): we read this gap as run-to-run variance and do not mix the two sources in one table.
+
+\subsubsection{Three folds $\times$ three seeds}
+Over nine runs the student reaches 95.08\,$\pm$\,0.65\%, the CNN ablation without SSM blocks 94.96\,$\pm$\,0.48\%, EfficientNet-Lite0 95.66\,$\pm$\,0.77\%, MobileNetV4-Conv-S 95.39\,$\pm$\,0.46\% and RepViT-M0.9 95.20\,$\pm$\,0.51\% (mean $\pm$ sample SD). A single model moves by up to 1.7 points between seeds of one fold (EfficientNet-Lite0 on fold~1: 95.03\% to 96.74\%; the student on fold~1: 94.04\% to 95.60\%), more than any difference between the model means. Paired over the nine cells, the student is 0.12 points above its CNN ablation (it wins 5 of 9 cells; paired $t$-test $p=0.53$), and EfficientNet-Lite0, MobileNetV4-Conv-S and RepViT-M0.9 are 0.58, 0.31 and 0.12 points above the student ($p=0.06$, $0.22$ and $0.66$). The SSM stage therefore brings no measurable accuracy gain over the identical network without it, so the 1.8-point benefit of the single run in Section~\ref{sec:ablation} is not reproduced, and the student is not more accurate than any of the lightweight baselines; EfficientNet-Lite0 is ahead in 7 of 9 cells.
+
+\subsubsection{Mixer ablations, fold 0}
+No ablation separates from the default. The mean paired differences to the student lie between $-0.27$ (state size $N=4$) and $+0.41$ points ($N=8$), within one seed-to-seed SD (0.2--1.1 points), and only $N=32$ and the decay-free mixer are above the student for all three seeds (by 0.37 and 0.21 points on average). Removing the decay mask (95.72\%), the backward scan (95.40\%), one of the two blocks (95.38\%) or replacing the mixer by softmax attention (95.33\%) does not reduce accuracy on this task. INT8 quantization with the MinMax recipe of Section~\ref{sec:quant} is benign for all eleven fold-0, seed-3 checkpoints: accuracy changes by $-0.31$ to $+0.82$ points against FP32 (student 95.77\% to 95.52\%, CNN ablation 95.75\% to 96.49\%). Quantizing the decay with the linear NPU decay instead of keeping it in floating point changes accuracy by less than 0.05 points. The board latencies show where the cost lies. The decay mask is the main cost of the SSM stage: removing it, or replacing the mixer by attention, cuts latency to 20.5 and 20.8\,ms, because the floating-point decay runs on the Cortex-M55 (only 5--6\% of the time on the CPU instead of 33\%). That is 8--9\,ms less than the trained student and about 11\,ms less than the default configuration measured in the same architecture-only way (31.45\,ms). On the same two references, eight heads add 6--8\,ms, and one block or two heads save 5--8\,ms. State size and the causal scan do not change latency measurably. On this task and hardware the decay is therefore the costly part of the mixer and brings no measurable accuracy; a decay-free or single-block mixer is as accurate and 6--9\,ms faster than the trained student. Three seeds on one fold cannot rank variants whose differences are this small, and we do not claim that any of them is better than the default.
+
+\begin{landscape}
+\begin{table}[H]\centering\footnotesize
+\caption{Multi-fold and multi-seed results: held-out CRC-VAL-HE-7K accuracy (\%, FP32), packed trainer. (a) Student, CNN ablation and three lightweight baselines, three folds $\times$ three seeds; fold columns are the mean of the three seeds, Mean $\pm$ SD is over the nine runs (sample SD). (b) Mixer ablations on fold~0, seeds 1--3, mean $\pm$ sample SD over the three seeds. $\Delta$: mean paired difference to the student over the same cells, in percentage points. Each ablation changes one axis of the student (2 blocks, $N=16$, 4 heads, bidirectional scan, decay mask) and is trained from the same ImageNet-pretrained backbone. ``No decay mask'' sets the decay matrix to 1, which gives non-causal linear attention. Params and MMACs: PyTorch FlopCounter at $224\times224$ (one multiply--accumulate = 2 FLOPs). INT8: host ONNX Runtime accuracy of the fold-0 seed-3 checkpoint quantized with the recipe of Section~\ref{sec:quant} (QDQ, per-channel weights, MinMax on 512 training patches), with the decay sub-graph kept in floating point (dec.\ FP) or fully INT8 with the linear NPU decay of Proposition~\ref{prop:struct}(iii) (all); n/a: no decay. INT8 accuracies are computed with graph optimisations disabled (Section~\ref{sec:quant}) and compare with the seed-3 FP32 value. Board: latency on the STM32N6570-DK (Model Bench, ST Edge AI Core 4.1.0, 4 sessions $\times$ 30 inferences, INT8). $^{a}$Trained INT8 weights; the ablation variants were measured with architecture-only weights, and the default configuration measured that way ran 2.4\,ms slower (31.45\,ms) than the trained student with an identical graph, so differences below about 2.4\,ms (state size, causal scan) are no measurable effect. RAM is 1\,472\,KB for every variant.}
+\label{tab:interim}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrcrrrr}
+\toprule
+\multicolumn{9}{l}{\emph{(a) Three folds $\times$ three seeds (9 runs per model)}} \\
+Model & & & Fold 0 & Fold 1 & Fold 2 & Mean $\pm$ SD & $\Delta$ vs.\ student & Board (ms) \\
+\midrule
+\textbf{MicroPathMamba (student)} & & & 95.52 & 94.66 & 95.06 & 95.08 $\pm$ 0.65 & -- & 29.07$^{a}$ \\
+MicroPathMamba-CNN (no SSM blocks) & & & 95.27 & 94.91 & 94.69 & 94.96 $\pm$ 0.48 & $-$0.12 & 17.07$^{a}$ \\
+EfficientNet-Lite0 & & & 95.94 & 95.95 & 95.07 & 95.66 $\pm$ 0.77 & +0.58 & 22.85$^{a}$ \\
+MobileNetV4-Conv-S & & & 95.57 & 95.04 & 95.56 & 95.39 $\pm$ 0.46 & +0.31 & 10.78$^{a}$ \\
+RepViT-M0.9 & & & 95.15 & 94.81 & 95.66 & 95.20 $\pm$ 0.51 & +0.12 & 29.93$^{a}$ \\
+\midrule
+\multicolumn{9}{l}{\emph{(b) SSD-mixer ablations, fold~0, seeds 1--3 (3 runs per variant)}} \\
+Variant & Params (M) & MMACs & INT8 dec.\ FP & INT8 all & Seeds 1/2/3 & Mean $\pm$ SD & $\Delta$ vs.\ student & Board (ms) \\
+\midrule
+\textbf{Student (2 blocks, $N=16$, 4 heads, bidir.)} & 2.349 & 306.2 & 95.52 & 95.52 & 95.10/95.68/95.77 & 95.52 $\pm$ 0.36 & -- & 29.07$^{a}$ \\
+\midrule
+No SSM blocks (CNN) & 1.918 & 284.4 & 96.49 & n/a & 95.38/94.69/95.75 & 95.27 $\pm$ 0.54 & $-$0.24 & 17.07$^{a}$ \\
+One SSM block & 2.134 & 295.3 & 94.72 & 94.69 & 95.64/96.35/94.14 & 95.38 $\pm$ 1.13 & $-$0.14 & 22.98 \\
+State size $N=4$ & 2.341 & 305.8 & 94.88 & 94.88 & 95.10/95.45/95.18 & 95.24 $\pm$ 0.18 & $-$0.27 & 28.93 \\
+State size $N=8$ & 2.344 & 305.9 & 96.43 & 96.45 & 95.39/96.77/95.61 & 95.92 $\pm$ 0.74 & +0.41 & 28.89 \\
+State size $N=32$ & 2.359 & 306.8 & 96.35 & 96.35 & 95.14/96.17/96.34 & 95.88 $\pm$ 0.65 & +0.37 & 29.29 \\
+2 heads & 2.348 & 306.2 & 94.55 & 94.51 & 95.60/96.75/94.58 & 95.65 $\pm$ 1.09 & +0.13 & 24.35 \\
+8 heads & 2.350 & 306.3 & 96.24 & 96.20 & 94.67/95.67/95.82 & 95.39 $\pm$ 0.63 & $-$0.13 & 37.23 \\
+Causal (forward-only) scan & 2.349 & 306.2 & 95.74 & 95.72 & 96.05/94.89/95.27 & 95.40 $\pm$ 0.59 & $-$0.12 & 29.32 \\
+No decay mask (decay $=1$) & 2.349 & 306.2 & 96.20 & n/a & 95.54/95.81/95.82 & 95.72 $\pm$ 0.16 & +0.21 & 20.52 \\
+Softmax attention in the mixer slot & 2.379 & 307.9 & 95.10 & n/a & 95.28/95.61/95.11 & 95.33 $\pm$ 0.26 & $-$0.18 & 20.77 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\end{landscape}
+
+%% ------------------------------------------------------------------------------
+\section{Discussion}
+\subsection{What the Mamba backbone gains}
+In this run MambaVision-T is the most accurate model on the held-out set and has the smallest gap between internal and held-out accuracy, which is the property a screening aid needs when it meets slides from another laboratory. Its lead over ConvNeXt~V2-T and RepViT-M0.9 is about half a point and not significant for one run, so the present data do not show that the state-space backbone generalises better than a strong convolutional or hybrid network of similar or much smaller size. The two larger MambaVision variants do not change this picture: MambaVision-T2 (96.69\%) is statistically indistinguishable from MambaVision-T, and MambaVision-S (95.84\%) is lower than both, so in these single runs accuracy does not grow with backbone size. Seed replicates are needed before the question can be answered, and whether VMamba-T, which we did not train, behaves differently is left to future work.
+
+\subsection{Why the Mamba backbones cannot be deployed as they stand}
+Tier~B gives a clear negative answer for both off-the-shelf backbones, and the reason is structural rather than a matter of size. Exporting the selective scan without its CUDA kernel unrolls it into thousands (MambaVision-T) or tens of thousands (VMamba-T) of sequential Einsum and Gather nodes (VMamba-T exported as an untrained graph). That graph either cannot be quantized with standard post-training tools or stops the Neural-ART compiler. Even if they compiled, their weights (tens of megabytes) would run from external flash with most activations outside on-chip RAM. These are results about the current toolchain (ST Edge AI Core 4.0.1, onnxruntime post-training quantization), not about every possible implementation, and a vendor kernel for the scan would change them.
+
+\subsection{What the matrix form buys}
+Writing the bidirectional scan as one $49\times49$ matrix removes the recurrence from the graph. MicroPathMamba compiles, fits its activations in on-chip RAM, and keeps 75\% of its epochs on the NPU; on a real board one inference of the trained model takes 29.07\,ms, 12.0\,ms more than the identical CNN and 6.2\,ms more than EfficientNet-Lite0, which reaches the same INT8 accuracy (Tables~\ref{tab:tierB_board} and~\ref{tab:board}). The cost is concentrated in the mixer: in the default INT8 graph its element-wise decay runs in floating point on the CPU, about 4\,ms per block. The all-INT8 rewrite of Proposition~\ref{prop:struct}(iii) quantizes the decay without any loss of host-side accuracy, but it does not make the board faster (30.62\,ms), because a floating-point Sigmoid takes its place on the CPU; mapping that Sigmoid to the NPU is the obvious next optimisation. Whether the SSM stage is worth its price is not settled in its favour. On fold~0 with one seed it adds 1.8 points over the identical CNN and keeps them through INT8, for 0.02 GMACs, but this does not survive replication: over three folds $\times$ three seeds the student reaches 95.08\,$\pm$\,0.65\% and the CNN ablation 94.96\,$\pm$\,0.48\%, a paired difference of 0.12 points with the sign changing between cells (Section~\ref{sec:interim}). We therefore make no accuracy claim for the SSM stage. The mixer ablations point the same way: dropping the decay mask, which is what keeps the mixer partly on the CPU, costs no FP32 accuracy on fold~0 and saves 8--9\,ms on the board. Quantization itself was benign for both deployed students, for the CNN ablation and for the retrained checkpoints of Section~\ref{sec:interim}, whereas three of the six lightweight baselines lost between 17 and 92 points under the same plain MinMax recipe. Percentile calibration chosen on validation data removes most of these losses (MobileNetV3-Small still loses 4.4 points; Table~\ref{tab:fairq}), after which EfficientNet-Lite0, RepViT-M0.9 and MobileNetV4-Conv-S are within 0.6 points of the undistilled student. The claim we can support is therefore narrow: the matrix-form SSM stage makes a Mamba-style mixer deployable, and its checkpoints quantize without calibration tuning, but on this task it does not beat a well-quantized lightweight CNN or hybrid in INT8 accuracy, and on the board it is slower than every lightweight baseline except RepViT-M0.9, with which it is on par.
+
+\subsection{What distillation did not do}
+In the main run the undistilled student is 1.2 points below MambaVision-T and the distilled one 2.2 points below, so distillation, in the form we used, widened rather than closed the gap (Section~\ref{sec:kd}), by an amount that is within the seed-to-seed variation of the multi-seed runs (up to 1.7 points within one fold, Section~\ref{sec:interim}). We do not know yet whether a different recipe closes it.
+
+\subsection{Clinical framing}
+A network of this size could run inside a microscope-attached device and flag regions that look like tumour or that the model is unsure about, leaving the diagnosis to the pathologist. Confidence-based referral makes this concrete (Fig.~S15): deferring the 10\% least confident patches to a pathologist raises the undistilled student's accuracy on the remaining patches from 95.8\% to 98.7\% and routes 72\% of its errors to review. The errors that remain are the risk: 57 of the undistilled student's errors have confidence above 0.9, against 8 for the distilled student and 10 for MambaVision-T, but this mostly reflects lower confidence overall: only 30\% of the distilled student's predictions exceed 0.9, against 75\% without distillation. Ranking patches by confidence, the two students are similar (AURC 0.010 and 0.011), and at 90\% coverage the undistilled student keeps the higher accuracy (98.7\% against 98.1\%). A fixed confidence threshold therefore cannot be carried over from one model to another. Nothing in this study shows clinical benefit: the evidence is patch-level, on one public held-out cohort from the same centre, without on-board accuracy measurement. Table~S5 gives the accuracy at fixed coverage for both students and the four most accurate models.
+
+\subsection{Limitations}
+Several limitations bound these conclusions. First, NCT-CRC-HE-100K has no patient identifiers, so the internal split is at patch level: patches from one slide can appear in both training and validation, which explains the near-saturated internal accuracies and is why we treat CRC-VAL-HE-7K, which comes from different patients, as the primary result. Second, the study uses only NCT-CRC-HE-100K and CRC-VAL-HE-7K. CRC-VAL-HE-7K is our only held-out cohort, so what we report is independent held-out testing on separate patients from the same centre (CRC-VAL-HE-7K), not external validation. It comes from the same tissue bank and was colour-normalised with the same Macenko procedure, so reviewers may reasonably regard both sets as one source, and colour variation between real microscopes and laboratories is covered only by simulated stain, colour, compression, blur and magnification perturbations of CRC-VAL-HE-7K (Section~\ref{sec:stain}), not by a second laboratory's slides. Third, we had no STM32N6570-DK of our own. All on-board numbers come from ST Model Bench runs on boards in ST's board farm. The student, its CNN ablation and six lightweight baselines were run with trained weights, 120 inferences each, but Model Bench feeds generated inputs, so board/host agreement is checked on the logits of those inputs, the trained models' accuracy on real patches was measured only on the host with ONNX Runtime, and only the maximum over 120 inferences, not P95/P99, can be given. MobileNetV4-Conv-M has only an earlier architecture-only run, and the compiler analysis of Tier~B also used architecture-only weights. Fourth, energy per inference was not measured; the figure we give is an estimate from published STM32N6 power measurements~\citep{bonazzi2026memorywall}, so no efficiency claim beyond latency and memory is made. Fifth, all results are preliminary: the main tables are one fold and one seed per model, the three-fold, three-seed runs (Section~\ref{sec:interim}) cover only the student, its CNN ablation and three lightweight baselines, and the mixer ablations only fold~0, and VMamba-T was not trained, so no accuracy claim is made for it. Sixth, the INT8 comparison with the baselines rests on one checkpoint per model; beyond it, INT8 was checked only for one more seed of the student and its ablations. Host INT8 accuracy also depends on the integer kernels of the CPU (Section~\ref{sec:quant}), so it should be confirmed on the target itself. Finally, the study classifies patches; whole-slide aggregation and any clinical validation are outside its scope, and the system is a research prototype, not a diagnostic device.
+
+\section{Conclusion}
+Off-the-shelf Vision Mamba backbones cannot currently be deployed on the STM32N6: once the selective scan is exported without its GPU kernel, the VMamba-T graph cannot be quantized to INT8 and both VMamba-T and MambaVision-T stop the Neural-ART compiler (VMamba-T was analysed as an untrained graph, since deployability depends on the graph, not the weights). Rewriting the bidirectional scan as a static matrix product removes that obstacle. MicroPathMamba, a 2.35\,M-parameter network built this way, compiles for the NPU with 75\% of its epochs in hardware and fits in on-chip RAM; in INT8 it reaches 95.63\% (distilled) and 96.07\% (undistilled) accuracy on CRC-VAL-HE-7K against 97.02\% for MambaVision-T, and on a real board the trained INT8 model runs in 29.07\,ms per inference, stable to 0.04\,ms over 120 inferences. The deployed checkpoints quantize without calibration tuning, and so do a retrained student and its ablation variants (within 1 point of FP32). Lightweight CNNs and hybrids quantized with percentile calibration reach the same INT8 accuracy (95.5--96.0\%), several of them at lower latency, so the contribution is deployability of a Mamba-style mixer on a microcontroller NPU rather than an accuracy gain over the best lightweight models. Distillation from the Mamba teacher did not help in our run, and over three folds and three seeds the SSM stage shows no accuracy benefit over the same network without it, while no mixer ablation, including removing the costly decay mask, changes accuracy measurably. Apart from the three-fold, three-seed runs of the student, its CNN ablation and three lightweight baselines, the results rest on one fold and one seed per model; seed replicates for the larger models, on-board accuracy on real patches and energy measurements are the next steps.
+
+%% ------------------------------------------------------------------------------
+\section*{Ethics statement}
+This study used only the publicly available, de-identified NCT-CRC-HE-100K and CRC-VAL-HE-7K datasets~\citep{kather2019}. No new human tissue or data were collected, so no further ethical approval or informed consent was required.
+
+\section*{Data and code availability}
+NCT-CRC-HE-100K and CRC-VAL-HE-7K are publicly available (Zenodo record 1214456). Code, the ST Edge AI analysis results, the board measurements, the trained ONNX models (FP32 for the two students; INT8 for the students, the CNN ablation and the lightweight baselines), the exact fold assignment, the calibration-selection scripts, and the validation and held-out predictions with their labels for all 18 fold-0, seed-1 models are available in a public code repository. The PyTorch checkpoints of 16 of these 18 models and of 10 multi-seed runs, the FP32 ONNX graphs and the predictions on the perturbed images are attached to a release of the same repository. The checkpoints of Swin-T, ResNet-50 and the other multi-seed runs are available from the corresponding author on request. Checkpoints fine-tuned from ConvNeXt~V2 and MambaVision weights carry the non-commercial licences of those weights.
+
+The repository address is withheld here for double-anonymized review and is given on the title page.
+
+The file \texttt{provenance/PROVENANCE.md} in the repository traces each table and figure to its data split, training seed, software environment, model file and script, and states what is missing (Section~S6 of the Supplementary Material). Two scripts recompute the numbers from the released files: \texttt{check\_numbers.py} for the tables and \texttt{check\_prose.py} for the text, including every number in the abstract, highlights and conclusion.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export, analysis and figure-drawing scripts, including the scripts that draw the schematic diagrams in Figs.~\ref{fig:arch} and~\ref{fig:board_toolchain}. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from experiment code and logs; Section~S6 of the Supplementary Material states which of these are released.
+
+%% ------------------------------------------------------------------------------
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+\end{document}

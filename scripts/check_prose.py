@@ -1,6 +1,7 @@
 """Compare the numbers in the manuscript text with values recomputed from the source results.
 
 python scripts/check_prose.py [--out provenance/prose_report.md]
+python scripts/check_prose.py --eaai          # the EAAI submission version in paper/eaai/
 
 Each claim below is a piece of manuscript text with {} in place of every number, plus the values that must stand
 there. The values are computed from predictions/, stm32/ and provenance/, never typed in. A number matches when the
@@ -252,7 +253,7 @@ near = lambda x, tol: ("~", x, tol)  # noqa: E731  bootstrap limit or a value th
 
 
 # ------------------------------------------------------------------ claims
-def claims():
+def claims(eaai=False):
     vals = {m: acc(m, "val") for m in models()}
     drops = {m: drop(m) for m in models()}
     H = ("highlights", [
@@ -270,6 +271,22 @@ def claims():
          "without it ({} ± {}% against {} ± {}%)", [3, len(G(S_)) / 3, G(S_).mean(), sd(G(S_)), G(C_).mean(), sd(G(C_))]),
         ("energy (estimated {}--{} mJ)", [mj(STU["mean_ms"], w) for w in CORE_W]),
     ])
+    if eaai:                                      # its abstract may not use undefined acronyms, so it is worded differently
+        A = ("abstract", [
+            ("a {}-million-parameter network", [params(NOKD)]),
+            ("[nine]-class colorectal", [len(np.unique(Y))]),
+            ("Training used {} public image patches; testing used {} patches", [100000, len(Y)]),
+            ("([one] fold and seed)", [1]),
+            ("prevents {}-bit quantization", [8]),
+            ("compiles with {}% of its epochs", [tb(NOKD, "npu_epochs_pct")]),
+            ("With {}-bit integers it reaches {}% accuracy ({}% when distilled from the best Mamba teacher, which reaches {}%)",
+             [8, q(NK8), q(KD8), acc(MVT)]),
+            ("runs in {} ± {} ms per image", [STU["mean_ms"], STU["pooled_sd_ms"]]),
+            ("over [three] folds and [three] seeds the state-space stage brings no accuracy benefit over the same network "
+             "without it ({} ± {}% against {} ± {}%)", [3, len(G(S_)) / 3, G(S_).mean(), sd(G(S_)), G(C_).mean(), sd(G(C_))]),
+            ("reach the same {}-bit accuracy", [8]),
+            ("energy (estimated {}--{} mJ)", [mj(STU["mean_ms"], w) for w in CORE_W]),
+        ])
     C = ("conclusion", [
         ("MicroPathMamba, a {} M-parameter network built this way, compiles for the NPU with {}% of its epochs in hardware",
          [params(NOKD), tb(NOKD, "npu_epochs_pct")]),
@@ -552,9 +569,9 @@ NAMES = (r"NCT-CRC-HE-100K|CRC-VAL-HE-7K|CRC100k|STM32N6570-DK|STM32N6\w*|INT8|F
 def normalise(t):
     t = re.sub(r"(?<!\\)%.*", "", t)
     t = re.sub(r"\\begin\{(table|figure|landscape|tabular)\}.*?\\end\{\1\}", " ", t, flags=re.S)
-    t = re.sub(r"\\(cite|label|InputIfFileExists)\{[^}]*\}(\{\}\{\})?", "", t)
-    t = re.sub(r"\\ref\{[^}]*\}", "REF", t)
-    t = re.sub(r"\\(emph|textbf|texttt|paragraph|subsection|section)\*?\{([^{}]*)\}", r"\2", t)
+    t = re.sub(r"\\(cite|label|InputIfFileExists)\{[^}]*\}(\{\}\{\})?", "", t.replace(r"\citep{", r"\cite{"))
+    t = re.sub(r"\\ref\{[^}]*\}|(?<=[.~ ])S\d+(?!\w)", "REF", t)       # S1, S2, ...: supplement of the EAAI version
+    t = re.sub(r"\\(emph|textbf|texttt|paragraph|subsubsection|subsection|section)\*?\{([^{}]*)\}", r"\2", t)
     t = re.sub(r"(?<=\d)\\,(?=\d)", "", t)
     for a, b in ((r"\operatorname", ""), (r"\mathrm", ""), (r"\times", "×"), (r"\pm", "±"), (r"\tau", "tau"), (r"\sigma", "sigma"),
                  (r"\%", "%"), (r"\&", "&"), (r"\,", " "), (r"\ ", " "), ("~", " "), ("$", ""), (r"\item", " ")):
@@ -563,14 +580,15 @@ def normalise(t):
     return re.sub(r"\s+", " ", t)
 
 
-def sections():
-    t = (ROOT / "paper/manuscript.tex").read_text()
+def sections(eaai=False):
+    t = (ROOT / ("paper/eaai/manuscript_eaai.tex" if eaai else "paper/manuscript.tex")).read_text()
+    hl = (ROOT / "paper/eaai/highlights_eaai.txt").read_text().replace("%", r"\%") if eaai else None
     cut = lambda a, b: normalise(t[t.index(a):t.index(b)])      # noqa: E731
-    return {"highlights": cut(r"\begin{highlights}", r"\end{highlights}").replace(r"\begin{highlights}", ""),
+    return {"highlights": normalise(hl) if eaai else cut(r"\begin{highlights}", r"\end{highlights}").replace(r"\begin{highlights}", ""),
             "abstract": cut(r"\begin{abstract}", r"\end{abstract}").replace(r"\begin{abstract}", ""),
             "results": cut(r"\section{Results}", r"\section{Discussion}"),
             "discussion": cut(r"\section{Discussion}", r"\section{Conclusion}"),
-            "conclusion": cut(r"\section{Conclusion}", r"\section*{CRediT")}
+            "conclusion": cut(r"\section{Conclusion}", r"\section*{Ethics" if eaai else r"\section*{CRediT")}
 
 
 def pattern(template):
@@ -611,9 +629,10 @@ def compare(printed, value):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
+    ap.add_argument("--eaai", action="store_true", help="check paper/eaai/ instead of paper/manuscript.tex")
     a = ap.parse_args()
-    text, stats, bad, lost, open_ = sections(), {}, [], [], {}
-    for sec, items in claims():
+    text, stats, bad, lost, open_ = sections(a.eaai), {}, [], [], {}
+    for sec, items in claims(a.eaai):
         body, covered, n = text[sec], [], 0
         for template, values in items:
             hits = list(re.finditer(pattern(template), body))

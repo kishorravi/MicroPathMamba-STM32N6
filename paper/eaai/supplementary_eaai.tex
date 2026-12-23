@@ -1,0 +1,355 @@
+%% Anonymised supplementary material for manuscript_eaai.tex. Build with paper/eaai/build.sh.
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,graphicx,xcolor,longtable}
+\usepackage[section]{placeins}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.6}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\title{Supplementary Material\\[4pt]\large From Vision Mamba to Microcontroller Neural Processing Unit: A Hardware-Oriented State-Space Architecture and Deployment Study for Colorectal Histopathology Classification}
+\author{}\date{}
+\begin{document}
+\maketitle
+
+\section{Reproducibility settings}
+Table~\ref{tab:repro} lists the hardware, software versions, seeds, hyperparameters and quantization settings behind every reported number.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Reproducibility settings.}
+\label{tab:repro}
+\begin{tabular}{p{0.27\linewidth}p{0.68\linewidth}}
+\toprule
+Item & Setting \\
+\midrule
+Training hardware & Kaggle notebook, NVIDIA Tesla T4 (16\,GB), mixed precision; Swin-T and ResNet-50: Google Colab, NVIDIA A100, same script and recipe \\
+Training software & Kaggle default Python 3.13 image (Dec.\ 2026) with \texttt{timm}, \texttt{onnx}, \texttt{onnxruntime} installed at run time; exact PyTorch/\texttt{timm} versions were not logged for the fold-0, seed-1 runs. \texttt{train.py} now records them, the git commit and the working-tree status in \texttt{env.json} \\
+Code version & 16 of the 18 fold-0, seed-1 models: one of two recorded commits, clean working tree (verified against the saved clones; \path{provenance/run_commits.csv}) \\
+Host evaluation and quantization & CPU; PyTorch 2.16.0, \texttt{timm} 1.0.32, ONNX 1.24.0, ONNX Runtime 1.29.0 \\
+Data split & One stratified three-fold patch-level split of NCT-CRC-HE-100K (\texttt{make\_folds.py}, seed 123; exact file in \path{provenance/folds/}); main tables: fold~0 \\
+Training seeds & Seed 1, fold~0 (main tables); seeds 1, 2, 3 (Table~8) \\
+Optimiser and schedule & AdamW, learning rate $3\times10^{-4}$, weight decay 0.05, one-cycle, 30 epochs, early stopping on validation loss (patience 8), batch 64 \\
+Regularisation and augmentation & Label smoothing 0.1; random resized crop (scale 0.8--1), horizontal/vertical flips, $90^\circ$ rotations, mild colour jitter \\
+Input & $224\times224$, ImageNet mean/std normalisation; all backbones ImageNet-1k initialised (MicroPathMamba-tiny: from scratch) \\
+Distillation & $\tau=4$, $\alpha=0.7$, teacher MambaVision-T (same fold and seed) \\
+Export & ONNX opset 17, static $1\times3\times224\times224$, re-parameterisable branches folded (\texttt{timm} \texttt{reparameterize\_model}) \\
+Quantization & ONNX Runtime static PTQ, QDQ format, INT8 per-channel weights, INT8 per-tensor activations; 512 calibration patches from the fold-0 training part. Uniform recipe: MinMax. Best-practical recipe: MinMax, percentile (99.9 / 99.99, 128 patches) or entropy (128 patches), chosen per model on 1\,080 fold-0 validation patches \\
+All-INT8 decay & \texttt{export\_onnx.py --decay-mode linear}, \texttt{quantize\_onnx.py --npu-decay} (exponent range pinned to $[0,\ln 510]$) \\
+Deployment toolchain & ST Edge AI Core 4.0.1-20581 (\texttt{stedgeai analyze}, STM32N6570-DK memory pool); ST Edge AI Core 4.1.0 (ST Model Bench, board farm) \\
+Board & STM32N6570-DK, Cortex-M55 800\,MHz, Neural-ART NPU 1\,GHz, weights in external octo-flash \\
+Code & Public repository; address on the title page (withheld for double-anonymized review) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Model structure and cost}
+Fig.~\ref{fig:figM1_ssd_equivalence} verifies the matrix form numerically. Figs.~\ref{fig:figM3_onnx_operator_inventory}--\ref{fig:figM4_params_vs_gmacs_budget} give the operator inventory, the cost breakdown of the student and the size and compute of every architecture.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S1.pdf}
+\caption{(a) The NPU-friendly matrix form of the bidirectional selective scan reproduces the sequential recurrence to machine precision (float64) and to $\sim$1e-6 in float32 for every sequence length (median and worst over random draws); (b) decay matrix and (c) full token-mixing matrix of one head for a random 49-token input.}\label{fig:figM1_ssd_equivalence}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S2.pdf}
+\caption{Operator inventory of the exported static-shape ONNX graphs (batch 1, 224$\times$224). The student adds only MatMul, Mul, Sub, Abs, Exp, Sigmoid, Transpose and reshaping ops to the convolutional backbone: no Loop, Scan, CumSum, If or Einsum. Which of these the NPU executes is measured in the Tier B analysis.}\label{fig:figM3_onnx_operator_inventory}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Figure_S3.pdf}
+\caption{Where MicroPathMamba's parameters and multiply-accumulates are: the two SSD-Mamba blocks on 49 tokens add global token mixing for a small share of the compute.}\label{fig:figM2_student_param_mac_breakdown}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{Figure_S4.pdf}
+\caption{Model size and compute of every architecture at 224$\times$224; the shaded band is what fits the STM32N6's 4.2 MB internal RAM as INT8 weights. Faded stars: student variants (no-SSM, from-scratch, and a 1.5$\times$ wide version that was not trained). The MambaVision teachers (31.8--50.1\,M parameters, 4.4--7.5 GMACs as published) are not drawn.}\label{fig:figM4_params_vs_gmacs_budget}
+\end{figure}
+
+\FloatBarrier
+\section{Additional accuracy results}
+Figs.~\ref{fig:fig01_class_distribution}--\ref{fig:fig07_roc_pr_curves} and Tables~\ref{tab:perclass} and~\ref{tab:extperclass} complement Section~4.1 of the main text. All results are preliminary: one run per model (fold~0, seed~1).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{Figure_S5.pdf}
+\caption{Class distribution of the internal (NCT-CRC-HE-100K, shown for the fold-0 validation part of the stratified split) and held-out (CRC-VAL-HE-7K) sets; the held-out set is imbalanced, so balanced accuracy and macro-F1 are reported alongside accuracy.}\label{fig:fig01_class_distribution}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Figure_S6.pdf}
+\caption{Training dynamics (one run per model, fold~0, seed~1). The best checkpoint is selected on internal validation loss with early stopping. The distilled student's training loss includes the distillation term, so its scale differs from the cross-entropy-only runs.}\label{fig:fig11_training_curves}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{Figure_S7.pdf}
+\caption{Internal (fold-0 patch-level validation, optimistic: no patient IDs) versus held-out accuracy; the gap quantifies the domain shift each model suffers.}\label{fig:fig03_internal_vs_external_gap}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{Figure_S8.pdf}
+\caption{Paired accuracy difference of every model relative to the distilled student on the same 7,180 held-out patches (fold-0/seed-1 models), with 95\% paired-bootstrap CI and Holm-corrected exact McNemar significance (* p<.05, ** p<.01, *** p<.001).}\label{fig:fig13_paired_differences_forest}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Figure_S9.pdf}
+\caption{All pairwise exact McNemar tests between models on CRC-VAL-HE-7K (fold-0/seed-1), Holm--Bonferroni corrected over all pairs.}\label{fig:fig14_pairwise_mcnemar}
+\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{Per-class F1 on CRC-VAL-HE-7K (FP32, fold~0, seed~1; one run per model). Classes: adipose (ADI), background (BACK), debris (DEB), lymphocytes (LYM), mucus (MUC), smooth muscle (MUS), normal mucosa (NORM), cancer-associated stroma (STR), tumour epithelium (TUM). Best value per class in bold. Preliminary.}
+\label{tab:perclass}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+Model & ADI & BACK & DEB & LYM & MUC & MUS & NORM & STR & TUM & Macro \\
+\midrule
+MambaVision-T & \textbf{0.994} & \textbf{1.000} & \textbf{0.984} & 0.989 & 0.983 & \textbf{0.895} & 0.972 & \textbf{0.838} & 0.979 & 0.959 \\
+MambaVision-T2 & 0.993 & \textbf{1.000} & 0.925 & \textbf{0.996} & 0.986 & 0.886 & 0.975 & 0.803 & 0.981 & 0.950 \\
+MambaVision-S & 0.993 & \textbf{1.000} & 0.974 & 0.983 & \textbf{0.990} & 0.860 & 0.960 & 0.698 & 0.975 & 0.937 \\
+ConvNeXt V2-T & 0.989 & \textbf{1.000} & 0.971 & 0.991 & 0.986 & 0.867 & \textbf{0.981} & 0.787 & 0.983 & 0.951 \\
+Swin-T & 0.980 & \textbf{1.000} & 0.869 & 0.993 & 0.960 & 0.824 & 0.971 & 0.689 & 0.970 & 0.917 \\
+EfficientViT-B1 & 0.989 & \textbf{1.000} & 0.948 & 0.992 & 0.973 & 0.852 & 0.981 & 0.805 & 0.981 & 0.947 \\
+ResNet-50 & 0.975 & \textbf{1.000} & 0.920 & 0.989 & 0.984 & 0.829 & 0.970 & 0.750 & 0.979 & 0.933 \\
+MobileNetV4-Conv-M & 0.924 & \textbf{1.000} & 0.900 & 0.994 & 0.965 & 0.715 & 0.969 & 0.816 & 0.983 & 0.918 \\
+MobileNetV3-Small & 0.965 & \textbf{1.000} & 0.933 & 0.995 & 0.964 & 0.842 & 0.981 & 0.798 & 0.983 & 0.940 \\
+MobileNetV4-Conv-S & 0.990 & \textbf{1.000} & 0.977 & 0.993 & 0.966 & 0.841 & 0.976 & 0.788 & 0.983 & 0.946 \\
+MobileOne-S0 & 0.963 & \textbf{1.000} & 0.954 & 0.991 & 0.957 & 0.808 & 0.953 & 0.767 & 0.984 & 0.931 \\
+EfficientNet-Lite0 & 0.956 & \textbf{1.000} & 0.974 & 0.988 & 0.980 & 0.842 & 0.977 & 0.785 & 0.977 & 0.942 \\
+RepViT-M0.9 & 0.980 & \textbf{1.000} & 0.975 & 0.992 & 0.989 & 0.888 & 0.976 & 0.783 & 0.978 & 0.951 \\
+FastViT-T8 & 0.957 & \textbf{1.000} & 0.958 & 0.995 & 0.975 & 0.811 & 0.972 & 0.757 & 0.978 & 0.934 \\
+\midrule
+MicroPathMamba-tiny (from scratch) & 0.967 & \textbf{1.000} & 0.927 & 0.991 & 0.962 & 0.874 & 0.948 & 0.793 & 0.968 & 0.937 \\
+MicroPathMamba-CNN (no SSM) & 0.932 & \textbf{1.000} & 0.942 & 0.976 & 0.985 & 0.801 & 0.963 & 0.743 & 0.970 & 0.924 \\
+MicroPathMamba (no KD) & 0.976 & \textbf{1.000} & 0.940 & 0.973 & 0.987 & 0.857 & 0.974 & 0.784 & 0.979 & 0.941 \\
+MicroPathMamba (KD) & 0.953 & \textbf{1.000} & 0.921 & 0.983 & 0.979 & 0.802 & 0.973 & 0.795 & \textbf{0.984} & 0.932 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Per-class sensitivity/specificity (\%) and macro-F1 (\%) on clean CRC-VAL-HE-7K (FP32, fold~0, seed~1). Preliminary.}
+\label{tab:extperclass}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l ccccccccc r}
+\toprule
+Model & ADI & BACK & DEB & LYM & MUC & MUS & NORM & STR & TUM & Macro-F1 \\
+\midrule
+MambaVision-T & 99.3/99.9 & 100.0/100.0 & 100.0/99.8 & 100.0/99.8 & 97.5/99.9 & 86.8/99.3 & 99.2/99.4 & 83.8/99.0 & 97.8/99.6 & 95.9 \\
+ConvNeXt V2-T & 98.5/99.8 & 100.0/100.0 & 100.0/99.7 & 99.8/99.8 & 97.7/99.9 & 87.3/98.7 & 98.2/99.8 & 76.2/98.9 & 98.9/99.5 & 95.1 \\
+RepViT-M0.9 & 96.5/99.9 & 100.0/100.0 & 99.1/99.8 & 98.7/100.0 & 98.9/99.8 & 98.1/98.0 & 99.6/99.5 & 66.3/99.8 & 98.2/99.4 & 95.1 \\
+MobileNetV4-Conv-S & 98.7/99.8 & 100.0/100.0 & 99.7/99.8 & 99.2/99.9 & 97.0/99.3 & 84.5/98.5 & 98.8/99.6 & 74.1/99.1 & 98.8/99.5 & 94.6 \\
+EfficientNet-Lite0 & 92.0/99.9 & 100.0/100.0 & 100.0/99.7 & 99.4/99.8 & 97.4/99.8 & 97.5/96.9 & 99.2/99.6 & 66.3/99.8 & 98.2/99.4 & 94.2 \\
+MobileNetV3-S & 93.4/99.9 & 100.0/100.0 & 98.2/99.4 & 99.8/99.9 & 97.0/99.3 & 91.7/97.6 & 98.7/99.7 & 70.3/99.6 & 98.9/99.5 & 94.0 \\
+FastViT-T8 & 92.1/99.9 & 100.0/100.0 & 98.5/99.6 & 100.0/99.9 & 96.4/99.8 & 92.4/96.8 & 99.2/99.4 & 65.3/99.5 & 98.6/99.4 & 93.4 \\
+MobileOne-S0 & 93.3/99.9 & 100.0/100.0 & 98.8/99.6 & 99.2/99.9 & 94.9/99.4 & 86.5/97.5 & 98.8/99.0 & 70.5/99.2 & 98.7/99.6 & 93.1 \\
+MicroPathMamba-CNN (no SSM) & 87.5/99.9 & 100.0/100.0 & 99.7/99.4 & 96.1/99.9 & 98.6/99.7 & 96.1/96.1 & 98.9/99.3 & 61.8/99.7 & 97.2/99.3 & 92.4 \\
+MicroPathMamba (no KD) & 95.4/100.0 & 100.0/100.0 & 99.4/99.4 & 97.5/99.7 & 99.0/99.7 & 90.7/98.1 & 99.1/99.5 & 72.2/99.2 & 97.2/99.7 & 94.1 \\
+MicroPathMamba (KD) & 91.1/100.0 & 100.0/100.0 & 100.0/99.2 & 97.8/99.9 & 97.5/99.7 & 88.2/97.1 & 99.1/99.5 & 73.9/99.3 & 98.1/99.7 & 93.2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Figure_S10.pdf}
+\caption{Per-class F1 on CRC-VAL-HE-7K (one run per model, fold~0, seed~1) for every model; rows sorted by mean F1. Stroma, muscle and debris are the hardest tissue types.}\label{fig:fig06_per_class_f1_heatmap}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S11.pdf}
+\caption{The ten most frequent student errors (true $\to$ predicted) on CRC-VAL-HE-7K, compared with the teacher; most are morphologically adjacent tissues (stroma/muscle, debris/lymphocytes, normal/tumour).}\label{fig:fig16_top_confusions}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S12.pdf}
+\caption{(a) One-vs-rest ROC and (b) precision--recall curves of the distilled student on CRC-VAL-HE-7K, per tissue class; (c) macro-average ROC of the key models (zoomed to FPR $\le$ 0.2).}\label{fig:fig07_roc_pr_curves}
+\end{figure}
+
+\FloatBarrier
+\section{Calibration, selective prediction and quantization}
+Calibration is in Figs.~\ref{fig:fig08_reliability_diagrams} and~\ref{fig:fig09_ece_before_after_temperature} and Table~\ref{tab:calib}, selective prediction in Fig.~\ref{fig:fig10_selective_prediction} and Table~\ref{tab:selective}, and INT8 quantization in Fig.~\ref{fig:fig17_int8_quantisation}.
+
+\begin{table}[!htbp]\centering\small
+\caption{Calibration on CRC-VAL-HE-7K before and after temperature scaling (FP32, fold~0, seed~1). $T$: temperature fitted on the fold-0 validation set. ECE with 15 bins; NLL and Brier score per patch. Preliminary.}
+\label{tab:calib}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{2}{c}{ECE} & \multicolumn{2}{c}{NLL} & \multicolumn{2}{c}{Brier} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Model & $T$ & before & after & before & after & before & after \\
+\midrule
+MambaVision-T & 0.49 & 0.097 & 0.019 & 0.196 & 0.127 & 0.058 & 0.051 \\
+MambaVision-T2 & 0.52 & 0.087 & 0.023 & 0.210 & 0.168 & 0.064 & 0.059 \\
+MambaVision-S & 0.53 & 0.085 & 0.027 & 0.216 & 0.167 & 0.072 & 0.070 \\
+ConvNeXt V2-T & 0.48 & 0.068 & 0.031 & 0.216 & 0.238 & 0.066 & 0.066 \\
+Swin-T & 0.48 & 0.057 & 0.050 & 0.286 & 0.382 & 0.100 & 0.105 \\
+EfficientViT-B1 & 0.46 & 0.075 & 0.029 & 0.214 & 0.214 & 0.065 & 0.065 \\
+ResNet-50 & 0.44 & 0.080 & 0.034 & 0.231 & 0.218 & 0.078 & 0.080 \\
+MobileNetV4-Conv-M & 0.56 & 0.095 & 0.043 & 0.626 & 0.625 & 0.115 & 0.113 \\
+MobileNetV3-Small & 0.50 & 0.074 & 0.033 & 0.227 & 0.219 & 0.075 & 0.077 \\
+MobileNetV4-Conv-S & 0.47 & 0.080 & 0.027 & 0.208 & 0.174 & 0.067 & 0.065 \\
+MobileOne-S0 & 0.44 & 0.074 & 0.038 & 0.266 & 0.289 & 0.091 & 0.092 \\
+EfficientNet-Lite0 & 0.45 & 0.075 & 0.034 & 0.229 & 0.230 & 0.077 & 0.079 \\
+RepViT-M0.9 & 0.45 & 0.078 & 0.026 & 0.205 & 0.193 & 0.063 & 0.060 \\
+FastViT-T8 & 0.46 & 0.075 & 0.040 & 0.245 & 0.277 & 0.085 & 0.090 \\
+\midrule
+MicroPathMamba-tiny (from scratch) & 0.54 & 0.075 & 0.029 & 0.229 & 0.195 & 0.081 & 0.081 \\
+MicroPathMamba-CNN (no SSM) & 0.46 & 0.064 & 0.044 & 0.259 & 0.277 & 0.096 & 0.102 \\
+MicroPathMamba (no KD) & 0.47 & 0.075 & 0.031 & 0.215 & 0.199 & 0.071 & 0.072 \\
+MicroPathMamba (KD) & 0.48 & 0.086 & 0.038 & 0.262 & 0.240 & 0.089 & 0.089 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S13.pdf}
+\caption{Reliability diagrams on CRC-VAL-HE-7K before (top) and after (bottom) temperature scaling fitted on the internal validation fold only; inset = confidence histogram. Before scaling, accuracy exceeds confidence in most bins (under-confidence).}\label{fig:fig08_reliability_diagrams}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{Figure_S14.pdf}
+\caption{Expected calibration error on the held-out set for every model, raw and after temperature scaling (temperature fitted on internal validation predictions).}\label{fig:fig09_ece_before_after_temperature}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S15.pdf}
+\caption{(a) Accuracy--coverage curves: accuracy on the patches kept when the least-confident ones are referred to a pathologist (AURC = area under the risk--coverage curve, lower is better). (b) Student confidence for correct versus wrong predictions.}\label{fig:fig10_selective_prediction}
+\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{Selective prediction on CRC-VAL-HE-7K (FP32, fold~0, seed~1): accuracy (\%) on the patches kept when the least confident ones are referred, at 100, 95, 90 and 80\% coverage (confidence = top softmax probability). AURC: area under the risk--coverage curve (lower is better). Preliminary.}
+\label{tab:selective}
+\begin{tabular}{lccccc}
+\toprule
+Model & 100\% & 95\% & 90\% & 80\% & AURC \\
+\midrule
+MambaVision-T & 97.02 & 98.62 & 99.21 & 99.29 & 0.0071 \\
+MambaVision-T2 & 96.69 & 98.26 & 98.58 & 98.59 & 0.0302 \\
+ConvNeXt V2-T & 96.57 & 98.04 & 98.64 & 98.82 & 0.0149 \\
+RepViT-M0.9 & 96.56 & 98.28 & 98.70 & 98.99 & 0.0213 \\
+\midrule
+MicroPathMamba (no KD) & 95.79 & 97.84 & 98.70 & 98.94 & 0.0114 \\
+MicroPathMamba (KD) & 94.85 & 96.86 & 98.11 & 98.92 & 0.0097 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_S16.pdf}
+\caption{Post-training INT8 quantization (QDQ, per-channel weights): (a) per-class recall of the distilled student before and after, (b) accuracy change of every model with the uniform MinMax recipe (512 calibration patches; bars and values) and with the best-practical calibration (black ticks; Table~4), (c) FP32 vs INT8 top-1 confidence of the student per patch.}\label{fig:fig17_int8_quantisation}
+\end{figure}
+
+\FloatBarrier
+\section{Tools used for training and on-board measurements}
+Figs.~\ref{fig:tool_screens}--\ref{fig:tool_screens5} are screenshots of the tools.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_S17.png}
+\caption{Tools used for the on-board measurements (1/5). ST Edge AI Model Bench run history: four sessions of 30 inferences each for each trained INT8 configuration on the STM32N6570-DK (empty columns removed). Account details were removed from all screenshots.}
+\label{fig:tool_screens}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_S18.png}
+\caption{Tools used (2/5). ST Edge AI Model Bench report for one run of MicroPathMamba INT8 (default graph), with latency, memory and the cumulative per-layer time split between the NPU (blue) and the CPU (purple).}
+\label{fig:tool_screens2}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_S19.png}
+\caption{Tools used (3/5). ST Edge AI Model Bench hardware usage and memory pools: activations in on-chip npuRAM, weights in external octo-SPI flash.}
+\label{fig:tool_screens3}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_S20.png}
+\caption{Tools used (4/5). Excerpt from the ST Edge AI Core \texttt{analyze} report for MicroPathMamba INT8, showing memory placement and the count of software, hybrid and hardware epochs.}
+\label{fig:tool_screens4}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{Figure_S21.png}
+\caption{Tools used (5/5). Google Colab notebook used to train Swin-T and ResNet-50 on an NVIDIA A100 GPU with the same script and recipe as the Kaggle runs.}
+\label{fig:tool_screens5}
+\end{figure}
+
+\FloatBarrier
+\section{Provenance of reported numbers}
+Table~\ref{tab:provenance} traces each table and figure to its data, seed, environment, model file and script. Table and figure numbers without an ``S'' refer to the main text.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.23\linewidth}p{0.04\linewidth}p{0.08\linewidth}p{0.08\linewidth}p{0.03\linewidth}p{0.30\linewidth}p{0.13\linewidth}@{}}
+\caption{Provenance of the reported numbers. D: data split; E: environment; M: model files (codes below). Status \emph{Recomputed}: a script reproduces the checked cells from saved outputs; \emph{Source file}: the source is identified but not recomputed; \emph{Gap}: something needed is missing.}\label{tab:provenance}\\
+\toprule
+Item & D & Seed & E & M & Script & Status \\
+\midrule
+\endfirsthead
+\toprule
+Item & D & Seed & E & M & Script & Status \\
+\midrule
+\endhead
+\raggedright Table~\ref{tab:repro}: Reproducibility settings & D1 & 1, 2 & E1, E2 & N & {\raggedright \path{train.py}, \newline \path{make_folds.py}\par} & Source file \\
+\raggedright Table~1: Tier A accuracy & D1 & 1 & E1 & C & {\raggedright \path{train.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:perclass}: Per-class F1 & D1 & 1 & E1 & C & {\raggedright \path{train.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:calib}: Temperature scaling & D1 & 1 & E1 & C & {\raggedright \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~2: STM32N6 compile analysis & D3 & -- & E3 & N & {\raggedright \path{export_onnx.py}, \newline \path{import_tierb.py}\par} & Recomputed \\
+\raggedright Table~3: INT8 accuracy and footprint & D1 & 1 & E2, E3, E7 & O & {\raggedright \path{quantize_onnx.py}, \newline \path{evaluate.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~4: Best-practical INT8 & D1 & 1 & E2, E7 & O & {\raggedright \path{calibration_selection/select.py}, \newline \path{calibration_selection/tiebreak.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~5: Student on the board & D3 & 1 & E4 & O & {\raggedright \path{stm32/board_repeated/pool_sessions.py}\par} & Source file \\
+\raggedright Table~6: On-board latency and memory & D3 & 1 & E4 & O & {\raggedright \path{stm32/board_repeated/}\par} & Recomputed \\
+\raggedright Table~7: Stain-variation check & D1 & 1 & E6 & C & {\raggedright \path{stain_robustness.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:extperclass}: Sensitivity and specificity per class & D1 & 1 & E1 & C & {\raggedright \path{stain_tables.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Table~8: Multi-fold and multi-seed runs, mixer ablations & D2 & 1, 2, 3 & E5 & C & {\raggedright \path{train_pack.py}, \newline \path{ablation_int8.sh}, \newline \path{build_interim_table.py}\par} & Recomputed \\
+\raggedright Table~\ref{tab:selective}: Selective prediction & D1 & 1 & E1 & C & {\raggedright \path{check_numbers.py}\par} & Recomputed \\
+\raggedright supp. tables: Full metrics, calibration, paired tests, student per class & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright supp. INT8: INT8 agreement table & D1 & 1 & E2 & O & {\raggedright \path{make_figures.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright supp. complexity: Parameters, GMACs, ONNX nodes & D3 & -- & E2 & N & {\raggedright \path{model_figures.py}, \newline \path{check_numbers.py}\par} & Recomputed \\
+\raggedright Data figures: Figures drawn from predictions and histories & D1 & 1 & E1 & C & {\raggedright \path{make_figures.py}\par} & Source file \\
+\raggedright Model figures: Architecture, equivalence, operator figures & D3 & -- & E6 & N & {\raggedright \path{arch_diagram.py}, \newline \path{model_figures.py}\par} & Source file \\
+\raggedright Screenshots: Model Bench and Colab screenshots & D3 & -- & E4 & N & {\raggedright manual captures\par} & Source file \\
+\raggedright Numbers in prose: Abstract, highlights, conclusion, text & D1, D2 & 1 to 3 & E1, E2, E4, E5 & C & {\raggedright \path{check_prose.py}\par} & Recomputed \\
+\bottomrule
+\end{longtable}
+\noindent\textbf{Codes.}
+\begin{description}\setlength{\itemsep}{0pt}
+\item[D1] Fold 0 of make\_folds.py (stratified 3-fold, seed 123, patch level) on NCT-CRC-HE-100K for training and validation; all 7,180 CRC-VAL-HE-7K patches for testing.
+\item[D2] As D1, but folds 0 to 2 of the same split are used as listed in interim/final\_grid\_results.md.
+\item[D3] No image data: the compiled graph only.
+\item[E1] Training: Kaggle T4 (Swin-T and ResNet-50: Colab A100), Python 3.13 image (digest sha256:fc720c15545e of kaggle-private-byod/python). The PyTorch and timm versions inside it were NOT LOGGED.
+\item[E2] Host evaluation and quantization: PyTorch 2.16.0, timm 1.0.32, ONNX 1.24.0, ONNX Runtime 1.29.0.
+\item[E3] ST Edge AI Core 4.0.1, stedgeai analyze.
+\item[E4] ST Edge AI Core 4.1.0, Model Bench, STM32N6570-DK.
+\item[E5] Multi-seed training with train\_pack.py: Colab L4 (PyTorch 2.14.1+cu130, timm 1.0.32; env.json in interim/run\_records/env\_colab\_l4.json; earlier runs wrote no env.json, see interim/run\_records/README.md) and Kaggle T4 x2 (PyTorch 2.11.0+cu130, timm 1.0.30; interim/run\_records/kaggle/$*$/env.json). INT8 of the ablations: Kaggle CPU, quantized with ablation\_int8.sh, evaluated as in E7.
+\item[E6] Environment NOT RECORDED.
+\item[E7] INT8 cross-check: Kaggle CPU without VNNI, graph optimisations disabled; ONNX Runtime 1.29.0, ONNX 1.24.0, PyTorch 2.11.0+cpu, timm 1.0.32.
+\item[C] PyTorch checkpoint, in the repository release (hashes and licences in checkpoints.csv). Swin-T, ResNet-50 and 62 of the 72 packed runs are not released.
+\item[O] ONNX files in models/ (hashes in models/SHA256SUMS).
+\item[N] No model file needed.
+\end{description}
+\noindent\textbf{Released material.}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The fold file is released (folds/folds.csv.gz); all six Kaggle training sessions used this file, byte for byte.
+\item run\_commits.csv gives the commit and working-tree status of every run. 16 of the 18 main runs are verified against their saved clones, all with a clean working tree. train.py and evaluate.py now record both in env.json.
+\item The repository release holds 26 PyTorch checkpoints, the FP32 ONNX graphs and the predictions on perturbed images.
+\item Validation and test predictions with labels are in predictions/.
+\end{itemize}
+\noindent\textbf{Remaining gaps.}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The commit of the packed runs of Table~8 was not recorded; for 10 of the 72 runs it is inferred from the start time. The commit of Swin-T and ResNet-50 is also inferred, and the state of their working tree is unknown.
+\item The checkpoints of Swin-T, ResNet-50 and 62 packed runs, and the test predictions of those 62 runs, are not released. Their per-run metrics are in interim/run\_records/.
+\item The exact PyTorch and timm versions of the fold-0, seed-1 training runs were not logged.
+\end{itemize}
+
+}
+\end{document}
