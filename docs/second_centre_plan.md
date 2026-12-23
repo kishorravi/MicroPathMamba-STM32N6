@@ -83,3 +83,17 @@ Made on 2026-12-23 after downloading the tiles and checking file counts and size
 3. Added as a second test set, secondary: the same authors' CURATED-TCGA-CRC-HE-VAL-20K (20 000 tiles from TCGA, several
    US centres), with the same mapping and endpoints.
 4. No slide identifiers are published, so confidence intervals are over tiles and too narrow, as foreseen.
+
+Made while the tests ran (2026-12-23), after the first Stanford scores had been seen:
+
+5. Eight of the nine pairs could be tested. The checkpoints of fold 1, seed 3 were not on the Drive; they are in a private
+   Kaggle dataset of another account. By the rule above, H1 is therefore exploratory. H2 uses the same eight pairs.
+6. Added as exploratory, not planned: H1 with the tiles at the training scale (eight pairs), and the
+   repeated runs of the three lightweight baselines on the Stanford tiles.
+7. H3 (few labels) was not run: it needs GPU training that has not been agreed. The Holm correction therefore covers the
+   two H2 tests only. With four comparisons the conclusion would be the same.
+
+## Results
+
+`provenance/second_centre/`: `tests.csv` (H1, H2), `packed_runs.csv` (macro-F1 of every run), `table_second_centre.csv`
+(released models). No test is significant. H1 leans towards the network without the SSM; H2 leans towards the student.

@@ -152,28 +152,29 @@ def main():
     for k, tag in (("stanford", "hOneStan"), ("stanford_scale", "hOneScale"), ("tcga", "hOneTcga"), ("H2 occ25", "hTwoA"), ("H2 occ50", "hTwoB")):
         x = next((y for y in h if y["test"] == k), None)
         macro[tag] = PEND if x is None else (f"{x['mean_diff']:+.2f} points (95\\% CI {x['ci95_lo']:+.2f} to {x['ci95_hi']:+.2f}, "
-                                             f"$p={x['p']:.2g}$, {x['pairs']} pairs)").replace("+", "$+$").replace(" -", " $-$").replace("(-", "($-$")
+                                             f"$p={x['p']:.{2 if x['p'] >= 0.095 else 3}f}$, {x['pairs']} pairs)").replace("+", "$+$").replace(" -", " $-$").replace("(-", "($-$")
         macro[tag] = "$-$" + macro[tag][1:] if macro[tag][0] == "-" else macro[tag]
-    # mean and sample SD of the paired multi-seed runs, on the runs that every model of the row's set has
+    # mean and sample SD of the paired multi-seed runs, each model on the runs it has
     five = [("efficientnet_lite0", "EfficientNet-Lite0"), ("mobilenetv4_s", "MobileNetV4-Conv-S"), ("repvit_m0_9", "RepViT-M0.9"),
             (B, "MicroPathMamba-CNN (no SSM)"), (A, r"\textbf{MicroPathMamba}")]
     sets, lines, multi = ("stanford", "stanford_scale", "tcga"), [], []
     for m, name in five:
         cells = []
         for k in sets:
-            rs = [r for r in both(k) if all((k, r, q) in got for q, _ in five)]
-            rs = rs if len(rs) >= 5 else both(k)
+            rs = both(k)
             x = np.array([got[k, r, m] for r in rs if (k, r, m) in got])
             y = np.array([got[k, r, A] for r in rs if (k, r, m) in got])
             ok = len(x) >= 5
             multi.append({"set": k, "model": m, "runs": len(x), "mean": x.mean() if ok else None, "sd": x.std(ddof=1) if ok else None,
                           "minus_student": (x - y).mean() if ok else None, "p": stats.ttest_rel(x, y).pvalue if ok and m != A else None})
             cells.append(f"{x.mean():.1f} $\\pm$ {x.std(ddof=1):.1f} & " + ("--" if m == A else f"${(x - y).mean():+.1f}$") if ok
-                         else ("-- & --" if k == "stanford_scale" and m not in (A, B) else PEND + " & " + PEND))
+                         else "-- & --")
         lines.append(f"{name} & " + " & ".join(cells) + r" \\")
     pd.DataFrame(multi).round(4).to_csv(prov / "multi_seed_summary.csv", index=False)
     n5 = {k: next(x["runs"] for x in multi if x["set"] == k and x["model"] == A) for k in sets}
-    macro["msRunsNote"] = f"{n5['stanford']}, {n5['stanford_scale']} and {n5['tcga']} runs per model in the three sets. "
+    c = [n5[k] for k in sets]
+    macro["msRunsNote"] = (f"{c[0]} runs per model" if len(set(c)) == 1 else f"{c[0]}, {c[1]} and {c[2]} runs per model in the three sets"
+                           ) + " (RepViT-M0.9: 7). "
     macro["msTable"] = "%\n" + "\n".join(lines) + "\n"
     gain = [v(m, "stanford_scale") - v(m, "stanford") for m, _, _ in MODELS if v(m, "stanford_scale") is not None]
     macro["gainMin"], macro["gainMax"] = num(min(gain)), num(max(gain))
