@@ -11,15 +11,20 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from common import CLASSES, PatchDataset, all_metrics, eval_tf, get_device, list_folder, predict, save_json
+from common import (CLASSES, PatchDataset, all_metrics, environment_info, eval_tf, get_device, list_folder, predict,
+                    save_json)
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 
-def onnx_predict(path, loader):
+def onnx_predict(path, loader, threads=0, float_qdq=False):
     import onnxruntime as ort
-    sess = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+    opt = ort.SessionOptions()
+    opt.intra_op_num_threads = threads
+    if float_qdq:
+        opt.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    sess = ort.InferenceSession(path, opt, providers=["CPUExecutionProvider"])
     P, Y = [], []
     for x, y in loader:
         for xi in x:   # static batch 1, as deployed
@@ -48,11 +53,15 @@ def main():
     ap.add_argument("--data", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--img", type=int, default=224); ap.add_argument("--bs", type=int, default=128)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--threads", type=int, default=0, help="ONNX Runtime threads (0: all cores)")
+    ap.add_argument("--float-qdq", action="store_true",
+                    help="disable ONNX Runtime graph optimisations, so an INT8 graph runs without integer kernels. "
+                         "Needed on CPUs without VNNI, where the integer kernels saturate and give wrong accuracies")
     a = ap.parse_args()
 
     dl = DataLoader(PatchDataset(list_folder(a.data), eval_tf(a.img)), a.bs, num_workers=a.workers)
     if a.onnx:
-        probs, ys = onnx_predict(a.onnx, dl)
+        probs, ys = onnx_predict(a.onnx, dl, a.threads, a.float_qdq)
     else:
         from models import build_model
         dev = get_device()
@@ -63,6 +72,7 @@ def main():
     np.savez_compressed(out / "preds.npz", probs=probs, labels=ys)
     res = all_metrics(probs, ys)
     save_json(res, out / "metrics.json")
+    save_json(environment_info(), out / "env.json")
     plot_cm(res["confusion_matrix"], out / "confusion_matrix.png")
     print({k: round(v, 4) for k, v in res.items() if isinstance(v, float)})
 

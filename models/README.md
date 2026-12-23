@@ -22,7 +22,15 @@ Accuracy is on CRC-VAL-HE-7K (host ONNX Runtime), as reported in the paper.
 | repvit_m0_9_int8.onnx / _int8_best.onnx | RepViT-M0.9 | MinMax / percentile 99.9 | 4.96 / 96.04 |
 | fastvit_t8_int8.onnx / _int8_best.onnx | FastViT-T8 | MinMax / percentile 99.99 | 93.36 / 91.46 |
 
-Not included: PyTorch checkpoints (`best.pt`), the Mamba teachers and the large baselines.
+The PyTorch checkpoints are too large for git and are attached to the release
+[v36-artifacts](https://github.com/kishorravi/MicroPathMamba-STM32N6/releases/tag/v36-artifacts): 16 of the 18 fold-0, seed-1
+models (all but Swin-T and ResNet-50) and 10 multi-seed runs, with the FP32 ONNX graphs of every Tier-C model.
+`provenance/checkpoints.csv` lists the SHA-256, accuracy and licence of each file. The checkpoints fine-tuned from
+MambaVision (CC BY-NC-SA 4.0) and ConvNeXt V2 (CC BY-NC 4.0) weights are for non-commercial use only.
+
+    python evaluate.py --model micropathmamba --ckpt micropathmamba_f0_s1.pt --data CRC-VAL-HE-7K --out results/student
+
+INT8 graphs need a CPU with VNNI in ONNX Runtime, or `evaluate.py --float-qdq`; without either the accuracies are wrong.
 
 The baselines are fine-tuned from ImageNet weights distributed with `timm`. The licence of each
 upstream model (for example Apple's for MobileOne and FastViT) continues to apply to these files.

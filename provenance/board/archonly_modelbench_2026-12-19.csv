@@ -1,0 +1,10 @@
+model,onnx,board,st_edge_ai_core,npu,latency_ms,flash_kb,ram_kb,macc,cos_board_vs_host,run_started
+MicroPathMamba,micropathmamba_int8_npudecay_ARCHONLY.onnx,STM32N6570-DK,4.1.0,yes (default profile),30.643,2989.9,1472.0,318.95M,0.998,2026-12-19 10:24
+MicroPathMamba-CNN (ablation),micropathmamba_cnn_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),17.069,2295.4,1470.0,295.65M,1.000,2026-12-19 16:30
+MobileNetV3-S,mobilenetv3_s_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),10.045,1655.4,931.0,57.71M,0.828,2026-12-19 16:28
+MobileNetV4-S,mobilenetv4_s_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),10.793,2607.3,539.0,187.05M,0.982,2026-12-19 16:28
+MobileNetV4-M,mobilenetv4_m_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),38.477,9249.8,784.0,833.17M,0.999,2026-12-19 16:27
+MobileOne-S0,mobileone_s0_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),10.394,1128.0,735.0,279.92M,1.000,2026-12-19 16:28
+EfficientNet-Lite0,efficientnet_lite0_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),22.817,3935.7,1470.0,394.61M,0.999,2026-12-19 16:29
+RepViT-M0.9,repvit_m0_9_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),36.841,4766.0,2352.0,824.02M,0.963,2026-12-19 16:29
+FastViT-T8,fastvit_t8_int8.onnx,STM32N6570-DK,4.1.0,yes (default profile),38.189,3522.2,3978.0,533.47M,0.682,2026-12-19 16:30

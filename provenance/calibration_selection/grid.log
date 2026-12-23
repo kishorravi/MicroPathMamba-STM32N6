@@ -1,0 +1,40 @@
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+mobilenetv4_s pct9999 91.76 36s
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 2048
+Percentile : (0.0010000000000047748,99.999)
+mobilenetv4_s pct99999 91.39 35s
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 90
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+mobilenetv4_s entropy 89.44 19s
+mobilenetv4_s mm_sym 42.78 21s
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 142
+Number of histogram bins : 2048
+Percentile : (0.010000000000005116,99.99)
+mobilenetv3_s pct9999 85.28 32s
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'percentile' algorithm ...
+Number of tensors : 142
+Number of histogram bins : 2048
+Percentile : (0.0010000000000047748,99.999)
+mobilenetv3_s pct99999 68.61 22s
+Collecting tensor data and making histogram ...
+Finding optimal threshold for each tensor using 'entropy' algorithm ...
+Number of tensors : 142
+Number of histogram bins : 128 (The number may increase depends on the data it collects)
+Number of quantized bins : 128
+mobilenetv3_s entropy 46.57 14s
+mobilenetv3_s mm_sym 14.72 10s
+bash: line 1:   628 Killed                  python3 /tmp/q/grid.py $m
+bash: line 1:   635 Killed                  python3 /tmp/q/grid.py $m
