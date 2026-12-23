@@ -13,7 +13,7 @@ from eval_second_centre import STRICT, score  # noqa: E402
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "/content/drive/MyDrive/MicroPathMamba/second_centre")
 SHORT = {"micropathmamba": "stu", "micropathmamba_cnn": "cnn", "efficientnet_lite0": "eff", "mobilenetv4_s": "mv4", "repvit_m0_9": "rep"}
-for d in ("stanford/resize", "tcga/resize", "occlusion/occ00", "occlusion/occ25", "occlusion/occ50"):
+for d in ("stanford/resize", "stanford/scale", "tcga/resize", "occlusion/occ00", "occlusion/occ25", "occlusion/occ50"):
     print(d)
     table = {}
     for f in sorted((root / d).glob("*_f?_s?.npz")):
