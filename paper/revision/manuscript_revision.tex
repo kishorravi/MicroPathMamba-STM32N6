@@ -16,6 +16,7 @@
 \newtheorem{proposition}{Proposition}
 \input{generated}
 \input{generated_equalise}
+\input{generated_all}
 \journal{Engineering Applications of Artificial Intelligence}
 
 \begin{document}
@@ -647,19 +648,63 @@ Quantization behaves differently from model to model. For the two networks deplo
 On the extended set the macro-F1 of the student is 64.9\%, mainly because 1\,451 of 2\,000 fibroconnective tiles are called muscle. That class consists largely of dense collagen, and cancer-associated stroma is only an approximate counterpart, so this figure measures the label mapping as much as the model.
 
 \begin{table}[!htbp]\centering\small
-\caption{Second-centre test of the released models: macro-F1 (\%), one run per model (fold~0, seed~1), no adaptation.}
+\caption{Primary comparison: all trained models at the second centre at the original scale. Strict macro-F1 (\%) with 95\% CI, and change from CRC-VAL-HE-7K in points.}
 \label{tab:second}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrcrrrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
- & CRC-VAL-HE-7K & \multicolumn{5}{c}{Stanford} & \multicolumn{2}{c}{TCGA} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-7}\cmidrule(lr){8-9}
-Model & six classes & strict (95\% CI) & change & INT8 & extended & train scale & strict & INT8 \\
+ & CRC-VAL-HE-7K & \multicolumn{2}{c}{Stanford} & \multicolumn{2}{c}{TCGA} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & same six classes & macro-F1 & change & macro-F1 & change \\
 \midrule
-\scTable
+\amPrimary
 \bottomrule
 \end{tabular}}
-\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright Strict: adipose, lymphoid, mucin, muscle, normal mucosa and tumour, with predictions over all nine training classes. Change: Stanford strict minus the same six classes of CRC-VAL-HE-7K, in points. INT8: best-practical calibration for the baselines and MinMax for the students, EfficientNet-Lite0 and the CNN ablation, graph optimizations disabled. Extended: eight classes. Train scale: tile at 0.5\,$\mu$m per pixel with mirrored borders. Intervals resample tiles, not slides, and are too narrow. --: not evaluated.\end{minipage}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright Six classes (adipose, lymphoid, mucin, muscle, normal mucosa, tumour), predictions over all nine training classes. One run per model (fold~0, seed~1), FP32, no retraining and no adaptation. Intervals resample tiles, not slides, and are too narrow. VMamba-T was never trained and cannot be tested.\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Sensitivity analysis: Stanford tiles at the training scale (0.5\,$\mu$m per pixel, published pixel size).}
+\label{tab:amscale}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & macro-F1 & gain over the original scale (95\% CI) & left to CRC-VAL-HE-7K \\
+\midrule
+\amScale
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright Same tiles and models as in Table~\ref{tab:second}; the 128-pixel tile is mirrored at its borders. Values in \% and points.\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Sensitivity analysis: TCGA tiles at the training scale, with an \emph{estimated} pixel size of 0.25\,$\mu$m.}
+\label{tab:amscaletcga}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & macro-F1 & gain over the original scale (95\% CI) & left to CRC-VAL-HE-7K \\
+\midrule
+\amScaleTcga
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright The pixel size of the TCGA tiles is not published, so this table depends on the estimate of Section~\ref{sec:methods-second} and is kept apart from Table~\ref{tab:amscale}.\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{INT8 at the second centre: strict macro-F1 (\%) of the INT8 graph and its difference from FP32 in points.}
+\label{tab:amint}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Stanford, original} & \multicolumn{2}{c}{Stanford, training scale} & \multicolumn{2}{c}{TCGA, original} & \multicolumn{2}{c}{TCGA, estimated scale} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Model & INT8 & diff. & INT8 & diff. & INT8 & diff. & INT8 & diff. \\
+\midrule
+\amInt
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright Best-practical calibration for MobileNetV4-Conv-S, RepViT-M0.9, FastViT-T8, MobileNetV3-Small and MobileOne-S0; MinMax for the others. Calibration used training images only. Graph optimizations disabled. The larger models have no INT8 graph.\end{minipage}
 \end{table}
 
 \subsubsection{Why the accuracy is lower}\label{sec:why}
@@ -797,6 +842,93 @@ The Supplementary Material (one PDF file) contains the reproducibility settings 
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the authors used Claude (Anthropic) in order to draft and edit parts of the manuscript text and to help write and review the training, export, analysis and figure-drawing scripts, including the scripts that draw the schematic diagrams in Figs.~\ref{fig:arch} and~\ref{fig:board_toolchain} and the graphical abstract. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. No generative AI tool was used to create or alter histology images or to produce experimental results; all reported numbers come from experiment code and logs; Section~S6 of the Supplementary Material states which of these are released.
+
+
+\clearpage
+\appendix
+\section{Second-centre test: results per class}\label{sec:app-second}
+Tables~\ref{tab:pcSO} to~\ref{tab:pcTT} give the precision and recall of every model and class, and Figs.~\ref{fig:cmSO} to~\ref{fig:cmTT} the confusion matrices. Precision counts only tiles of the six classes, so it depends on the equal class sizes at Stanford and on the class sizes of the TCGA set.
+
+\begin{table}[!htbp]\centering\small
+\caption{Precision and recall per class (\%), Stanford tiles at the original scale.}
+\label{tab:pcSO}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Precision} & \multicolumn{6}{c}{Recall} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Model & ADI & LYM & MUC & MUS & NORM & TUM & ADI & LYM & MUC & MUS & NORM & TUM \\
+\midrule
+\amStanfordOrig
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright --: not evaluated.\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Precision and recall per class (\%), Stanford tiles at the training scale.}
+\label{tab:pcST}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Precision} & \multicolumn{6}{c}{Recall} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Model & ADI & LYM & MUC & MUS & NORM & TUM & ADI & LYM & MUC & MUS & NORM & TUM \\
+\midrule
+\amStanfordTrain
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright --: not evaluated.\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Precision and recall per class (\%), TCGA tiles at the original scale.}
+\label{tab:pcTO}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Precision} & \multicolumn{6}{c}{Recall} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Model & ADI & LYM & MUC & MUS & NORM & TUM & ADI & LYM & MUC & MUS & NORM & TUM \\
+\midrule
+\amTcgaOrig
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright --: not evaluated.\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Precision and recall per class (\%), TCGA tiles at the estimated training scale.}
+\label{tab:pcTT}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Precision} & \multicolumn{6}{c}{Recall} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Model & ADI & LYM & MUC & MUS & NORM & TUM & ADI & LYM & MUC & MUS & NORM & TUM \\
+\midrule
+\amTcgaTrain
+\bottomrule
+\end{tabular}}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright --: not evaluated.\end{minipage}
+\end{table}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{confusion_stanford_resize.pdf}
+\caption{Confusion matrices, Stanford tiles at the original scale: share of each true class (\%) given each of the nine predicted classes. Values below 0.5\% are left blank.}\label{fig:cmSO}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{confusion_stanford_scale.pdf}
+\caption{Confusion matrices, Stanford tiles at the training scale: share of each true class (\%) given each of the nine predicted classes. Values below 0.5\% are left blank.}\label{fig:cmST}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{confusion_tcga_resize.pdf}
+\caption{Confusion matrices, TCGA tiles at the original scale: share of each true class (\%) given each of the nine predicted classes. Values below 0.5\% are left blank.}\label{fig:cmTO}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{confusion_tcga_scale.pdf}
+\caption{Confusion matrices, TCGA tiles at the estimated training scale: share of each true class (\%) given each of the nine predicted classes. Values below 0.5\% are left blank.}\label{fig:cmTT}
+\end{figure}
 
 %% ------------------------------------------------------------------------------
 \bibliographystyle{elsarticle-harv}
