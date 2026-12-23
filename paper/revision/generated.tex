@@ -1,0 +1,50 @@
+% Written by scripts/revision_tables.py; do not edit.
+\newcommand{\pend}{\textcolor{red}{[pending]}}
+\newcommand{\scTable}{%
+EfficientNet-Lite0 & 96.7 & 82.5 (81.8--83.1) & $-14.2$ & 83.2 & 67.7 & \pend & \pend & -- \\
+MobileNetV4-Conv-S & 96.9 & 81.9 (81.3--82.5) & $-15.0$ & 81.9 & 67.6 & \pend & \pend & -- \\
+RepViT-M0.9 & 98.3 & 79.0 (78.3--79.7) & $-19.3$ & \pend & 63.7 & \pend & \pend & -- \\
+FastViT-T8 & 96.1 & \pend & \pend & \pend & \pend & \pend & \pend & -- \\
+MobileNetV3-Small & 96.7 & 72.3 (71.6--73.0) & $-24.4$ & 61.3 & 60.6 & \pend & \pend & \pend \\
+MobileOne-S0 & 95.4 & 70.7 (69.9--71.5) & $-24.7$ & 65.2 & 58.9 & \pend & \pend & -- \\
+MicroPathMamba-CNN (no SSM) & 95.3 & 78.5 (77.7--79.2) & $-16.8$ & 78.1 & 62.9 & \pend & \pend & \pend \\
+\textbf{MicroPathMamba} (no KD) & 97.0 & 78.9 (78.1--79.5) & $-18.2$ & 78.3 & 64.9 & \pend & \pend & \pend \\
+MicroPathMamba (KD) & 95.5 & 78.6 (77.9--79.3) & $-17.0$ & 80.5 & 64.1 & \pend & \pend & \pend \\
+MicroPathMamba-tiny & 96.0 & 63.8 (63.1--64.5) & $-32.2$ & -- & 56.2 & \pend & \pend & -- \\
+}
+\newcommand{\sevenSixStu}{97.0}
+\newcommand{\stanStu}{78.9}
+\newcommand{\tcgaStu}{\pend}
+\newcommand{\scaleStu}{\pend}
+\newcommand{\stanQStu}{$-0.6$}
+\newcommand{\sevenSixCnn}{95.3}
+\newcommand{\stanCnn}{78.5}
+\newcommand{\tcgaCnn}{\pend}
+\newcommand{\scaleCnn}{\pend}
+\newcommand{\stanQCnn}{$-0.3$}
+\newcommand{\sevenSixEff}{96.7}
+\newcommand{\stanEff}{82.5}
+\newcommand{\tcgaEff}{\pend}
+\newcommand{\scaleEff}{\pend}
+\newcommand{\stanQEff}{$+0.7$}
+\newcommand{\sevenSixMfour}{96.9}
+\newcommand{\stanMfour}{81.9}
+\newcommand{\tcgaMfour}{\pend}
+\newcommand{\scaleMfour}{\pend}
+\newcommand{\stanQMfour}{$-0.0$}
+\newcommand{\sevenSixRep}{98.3}
+\newcommand{\stanRep}{79.0}
+\newcommand{\tcgaRep}{\pend}
+\newcommand{\scaleRep}{\pend}
+\newcommand{\stanQRep}{\pend}
+\newcommand{\stanDropMin}{14.2}
+\newcommand{\stanDropMax}{32.2}
+\newcommand{\tcgaDropMin}{\pend}
+\newcommand{\tcgaDropMax}{\pend}
+\newcommand{\dStanCnn}{$-$0.4 points (95\% CI $-$1.0 to $+$0.2)}
+\newcommand{\dStanEff}{$+$3.6 points (95\% CI $+$3.1 to $+$4.2)}
+\newcommand{\dStanMfour}{$+$3.1 points (95\% CI $+$2.4 to $+$3.8)}
+\newcommand{\hOneStan}{\pend}
+\newcommand{\hOneTcga}{\pend}
+\newcommand{\hTwoA}{\pend}
+\newcommand{\hTwoB}{\pend}
