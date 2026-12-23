@@ -109,17 +109,19 @@ Asked for after all results above were known, and written on 2026-12-23 before a
 **Endpoint.** Strict six-class macro-F1, as before; the change against the unmodified tiles with a paired bootstrap over tiles
 (2 000 resamples, too narrow because slides are unknown). No hypothesis test and no model choice.
 
-**Reference.** 300 random NCT-CRC-HE-100K training patches of each of the six classes. The same number of tiles per class
-describes each external set, so the class mix is equal. The labels are used for this balancing only.
+**Reference.** 300 random NCT-CRC-HE-100K training patches of each of the six classes. 1 800 random
+tiles of the six classes, drawn without looking at the label, describe each external set. No setting is tuned on external labels or scores.
 
-**Forward test: make the external tiles look like the training patches.** Stanford at the network scale used in the primary analysis and
-at the training scale; TCGA at the primary scale.
+**Forward test: make the external tiles look like the training patches.** Stanford at the scale of the primary
+analysis and at the training scale. TCGA only at the primary scale: its resolution is not published, so its tiles cannot be brought to
+the training scale and no scale correction is claimed for it.
 
 1. Colour, set level: one shift and gain per CIELAB channel for the whole set, matching mean and SD to the reference.
 2. Colour, tile level: Macenko normalisation of each tile to the reference stain vectors and concentrations.
 3. Sharpness: one unsharp mask (sigma 1 px) or Gaussian blur for the whole set, its strength set so that the mean SD of the
    Laplacian equals the reference.
 4. 1 and 3 together.
+5. 2 and 3 together. For Stanford at the training scale this is the full equalisation: scale, stain and sharpness.
 
 **Reverse test: make CRC-VAL-HE-7K look like the external tiles.** The six classes, with the colour (method 1), the sharpness
 (method 3) and both, of the Stanford and of the TCGA tiles at the primary scale. This shows what the difference costs when tissue, labels and
@@ -127,3 +129,13 @@ magnification stay the same.
 
 **Reading.** A difference counts as a contributor if removing it raises macro-F1 by at least 1 point with an interval above zero.
 Every condition is reported. The magnification result stays the reference point (+10.7 points for the student at Stanford).
+
+**Not testable here.** Tile selection and tissue preparation: no source gives the same tissue selected or prepared in two ways, and an
+image algorithm cannot undo either. They stay limitations.
+
+**TCGA scale (added later, before scoring).** The scanner and pixel size of the TCGA tiles are in none of the sources: not in the
+article, the dataset page, its metadata file, the tile files or their names, which carry no slide identifier. The size
+of lymphocyte nuclei gives an indirect estimate (`scripts/estimate_tile_scale.py`, 300 lymphoid tiles per set). The measure agrees where the
+pixel size is known: median 4.13 um on CRC-VAL-HE-7K and 4.37 um on Stanford. With the Stanford value the TCGA tiles are at 0.245 um/px, with the
+CRC-VAL-HE-7K value at 0.23. They are therefore also scored as if at 0.25 um/px: same tiles, resized to 128 px and mirrored to 224 px, for the three
+models, before and after, and with the stain and sharpness steps. This is an estimate for the set, not a scale per tile, and is reported as such.
